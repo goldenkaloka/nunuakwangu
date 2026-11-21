@@ -1,11 +1,13 @@
 from django.contrib import admin
 from django.db import connection
 from django.http import JsonResponse
+from django.templatetags.static import static
 from django.urls import path, include, re_path
 from django.conf import settings
-from django.conf.urls.static import static
+from django.conf.urls.static import static as static_files
 from django.shortcuts import render
 from apps.storefront.views import tanzania_regions_api
+from nunua_kwangu.seo import SITEMAPS, json_ld, robots_txt, sitemap_xml
 
 
 def healthz(request):
@@ -24,11 +26,48 @@ def landing_page(request):
     """
     from apps.stores.models import Store
     featured_stores = Store.objects.filter(is_active=True)[:6]
-    return render(request, 'landing.html', {'featured_stores': featured_stores})
+
+    base = settings.BASE_URL.rstrip('/')
+    request.seo = {
+        'title': 'Nunua Kwangu - Fungua Duka Lako la Mtandaoni Bure Tanzania',
+        'description': (
+            'Uza mtandaoni bila tozo. Weka bidhaa, share link ya @duka lako, '
+            'na pokea oda kupitia WhatsApp na mobile money kote Tanzania.'
+        ),
+        'canonical': f'{base}/',
+        'og_type': 'website',
+    }
+    structured_data = json_ld({
+        '@context': 'https://schema.org',
+        '@graph': [
+            {
+                '@type': 'Organization',
+                'name': settings.PLATFORM_NAME,
+                'url': f'{base}/',
+                'logo': f'{base}{static("pwa/icon-512.png")}',
+                'description': 'Jukwaa la bure la kufungua duka la mtandaoni Tanzania.',
+            },
+            {
+                '@type': 'WebSite',
+                'name': settings.PLATFORM_NAME,
+                'url': f'{base}/',
+                'inLanguage': 'sw-TZ',
+            },
+        ],
+    })
+
+    return render(request, 'landing.html', {
+        'featured_stores': featured_stores,
+        'structured_data': structured_data,
+    })
 
 urlpatterns = [
     # HEALTH CHECK (Docker / nginx)
     path('healthz', healthz, name='healthz'),
+
+    # SEO
+    path('robots.txt', robots_txt, name='robots_txt'),
+    path('sitemap.xml', sitemap_xml, {'sitemaps': SITEMAPS}, name='sitemap'),
 
     # 1. SUPERUSER ONLY (Django Admin)
     path('admin/', admin.site.urls),
@@ -54,5 +93,5 @@ urlpatterns = [
 ]
 
 if settings.DEBUG:
-    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
-    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)
+    urlpatterns += static_files(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static_files(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

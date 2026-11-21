@@ -1,6 +1,7 @@
 from django.shortcuts import render, get_object_or_404, redirect
 from django.http import JsonResponse
 from django.contrib import messages
+from django.conf import settings
 from django.db.models import F, Q
 
 from apps.stores.models import Store
@@ -9,6 +10,56 @@ from apps.orders.models import Order, OrderItem
 from apps.orders.cart import Cart
 from apps.orders.utils import generate_whatsapp_order_link
 from apps.gateways.payments import get_payment_gateway, payment_gateway_is_live
+from nunua_kwangu.seo import json_ld
+
+
+def _absolute(url):
+    if not url:
+        return None
+    if url.startswith('http://') or url.startswith('https://'):
+        return url
+    return f"{settings.BASE_URL.rstrip('/')}{url}"
+
+
+def _clip(text, limit=155):
+    text = ' '.join((text or '').split())
+    if len(text) <= limit:
+        return text
+    return text[: limit - 3].rstrip() + '...'
+
+
+def _store_url(store):
+    return f"{settings.BASE_URL.rstrip('/')}/@{store.slug}/"
+
+
+def _store_same_as(store):
+    links = []
+    if store.instagram_handle:
+        links.append(f"https://instagram.com/{store.instagram_handle.lstrip('@')}")
+    if store.tiktok_handle:
+        links.append(f"https://tiktok.com/@{store.tiktok_handle.lstrip('@')}")
+    return links
+
+
+def _store_schema(store, description):
+    schema = {
+        '@context': 'https://schema.org',
+        '@type': 'Store',
+        'name': store.name,
+        'url': _store_url(store),
+        'description': description,
+    }
+    if store.logo:
+        schema['image'] = _absolute(store.logo.url)
+    if store.location:
+        schema['address'] = store.location
+    if store.whatsapp_number:
+        schema['telephone'] = f"+{store.whatsapp_number.lstrip('+')}"
+    same_as = _store_same_as(store)
+    if same_as:
+        schema['sameAs'] = same_as
+    return schema
+
 
 def store_home_view(request, slug):
     # Handle both '@slug' or bare 'slug'
@@ -45,6 +96,20 @@ def store_home_view(request, slug):
 
     cart = Cart(request, store.id)
 
+    description = _clip(
+        store.bio
+        or f"Nunua {store.name} mtandaoni. Bidhaa halisi, bei nafuu na oda kupitia WhatsApp na mobile money."
+    )
+    request.seo = {
+        'title': f"{store.name} - Nunua Mtandaoni | Nunua Kwangu",
+        'description': description,
+        'canonical': _store_url(store),
+        'og_type': 'website',
+        'image': _absolute(store.logo.url) if store.logo else None,
+    }
+    if search_query or category_slug or sort_option:
+        request.seo['robots'] = 'noindex, follow'
+
     context = {
         'store': store,
         'banners': banners,
@@ -54,6 +119,7 @@ def store_home_view(request, slug):
         'search_query': search_query,
         'sort_option': sort_option,
         'cart': cart,
+        'structured_data': json_ld(_store_schema(store, description)),
     }
     return render(request, 'storefront/store_home.html', context)
 
@@ -68,11 +134,84 @@ def product_detail_view(request, slug, product_slug):
     cart = Cart(request, store.id)
     related_products = store.products.filter(is_active=True).exclude(id=product.id)[:4]
 
+    description = _clip(
+        product.description
+        or f"Nunua {product.name} kutoka {store.name} kwa TZS {product.final_price:,.0f}. Oda mtandaoni kwa mobile money au WhatsApp."
+    )
+    product_url = f"{settings.BASE_URL.rstrip('/')}/@{store.slug}/p/{product.slug}/"
+    store_url = _store_url(store)
+    images = []
+    if product.main_image:
+        images.append(_absolute(product.main_image.url))
+    for gallery in product.gallery_images.all()[:3]:
+        if gallery.image:
+            images.append(_absolute(gallery.image.url))
+
+    request.seo = {
+        'title': f"{product.name} - TZS {product.final_price:,.0f} | {store.name}",
+        'description': description,
+        'canonical': product_url,
+        'og_type': 'product',
+        'image': images[0] if images else None,
+    }
+
+    product_schema = {
+        '@type': 'Product',
+        'name': product.name,
+        'url': product_url,
+        'description': (product.description or description).strip(),
+        'sku': f'{store.slug}-{product.pk}',
+        'brand': {'@type': 'Brand', 'name': store.name},
+        'offers': {
+            '@type': 'Offer',
+            'url': product_url,
+            'priceCurrency': 'TZS',
+            'price': float(product.final_price),
+            'availability': (
+                'https://schema.org/InStock'
+                if product.in_stock
+                else 'https://schema.org/OutOfStock'
+            ),
+            'itemCondition': 'https://schema.org/NewCondition',
+            'seller': {'@type': 'Organization', 'name': store.name},
+        },
+    }
+    if images:
+        product_schema['image'] = images
+
+    breadcrumbs = {
+        '@type': 'BreadcrumbList',
+        'itemListElement': [
+            {
+                '@type': 'ListItem',
+                'position': 1,
+                'name': 'Nunua Kwangu',
+                'item': f"{settings.BASE_URL.rstrip('/')}/",
+            },
+            {
+                '@type': 'ListItem',
+                'position': 2,
+                'name': store.name,
+                'item': store_url,
+            },
+            {
+                '@type': 'ListItem',
+                'position': 3,
+                'name': product.name,
+                'item': product_url,
+            },
+        ],
+    }
+
     return render(request, 'storefront/product_detail.html', {
         'store': store,
         'product': product,
         'cart': cart,
-        'related_products': related_products
+        'related_products': related_products,
+        'structured_data': json_ld({
+            '@context': 'https://schema.org',
+            '@graph': [product_schema, breadcrumbs],
+        }),
     })
 
 def cart_add_view(request, slug, product_id):
@@ -132,6 +271,7 @@ def cart_clear_view(request, slug):
 def checkout_view(request, slug):
     cleaned_slug = slug.lstrip('@')
     store = get_object_or_404(Store, slug=cleaned_slug, is_active=True)
+    request.seo = {'robots': 'noindex, nofollow'}
     cart = Cart(request, store.id)
     gateway_live = payment_gateway_is_live()
 
@@ -260,6 +400,7 @@ def verify_payment_view(request, slug, order_number):
 def order_success_view(request, slug, order_number):
     cleaned_slug = slug.lstrip('@')
     store = get_object_or_404(Store, slug=cleaned_slug, is_active=True)
+    request.seo = {'robots': 'noindex, nofollow'}
     order = get_object_or_404(Order, store=store, order_number=order_number)
 
     pay_res = request.session.pop('latest_pay_res', None)

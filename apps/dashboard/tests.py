@@ -107,11 +107,11 @@ class DonatePageTests(TestCase):
         self.assertIn('<span>GIA</span>', content)
         self.assertIn('Nunua Kwangu', content)
 
-    def test_donate_page_shows_support_number(self):
+    def test_donate_page_does_not_show_support_number(self):
         response = self.render_donate()
         content = response.content.decode('utf-8')
 
-        self.assertIn('0616622485', content)
+        self.assertNotIn('0616622485', content)
 
     def test_donate_page_links_to_malipopay(self):
         """Kitufe kikuu kinapeleka kwenye link ya MalipoPay."""

@@ -1,6 +1,8 @@
 {% extends 'base.html' %}
 {% load static %}
 
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
 {% block extra_head %}
 <link rel="manifest" href="{% url 'dashboard:manifest' %}">
 <meta name="theme-color" content="#FFDD00">

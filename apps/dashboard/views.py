@@ -203,7 +203,6 @@ def settings_view(request):
 def subscription_view(request):
     store = request.user.store
     from django.conf import settings as django_settings
-    platform_support_phone = getattr(django_settings, 'PLATFORM_SUPPORT_PHONE', '0616622485')
     platform_donate_url = getattr(
         django_settings,
         'PLATFORM_DONATE_URL',
@@ -212,7 +211,6 @@ def subscription_view(request):
 
     context = {
         'store': store,
-        'platform_support_phone': platform_support_phone,
         'platform_donate_url': platform_donate_url,
     }
     return render(request, 'dashboard/subscription.html', context)

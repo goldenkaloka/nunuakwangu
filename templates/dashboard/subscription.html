@@ -42,8 +42,7 @@
 {% endblock %}
 
 {% block dashboard_content %}
-<div class="min-h-[70vh] flex flex-col items-center justify-center px-6 py-16 text-center relative overflow-hidden"
-     x-data="{ copied: false }">
+<div class="min-h-[70vh] flex flex-col items-center justify-center px-6 py-16 text-center relative overflow-hidden">
 
     <!-- Mapambo laini -->
     <div class="pointer-events-none absolute inset-0" aria-hidden="true">
@@ -67,8 +66,8 @@
     </p>
 
     <p class="dk-up mt-4 max-w-xs text-[12.5px] font-medium leading-relaxed text-slate-900/70" style="animation-delay: .14s">
-        Mchango wako hulipia <strong class="font-black text-slate-900">server na uboreshaji</strong> —
-        ili <strong class="font-black text-slate-900">duka lako libaki hewani</strong> na wateja wakupate kwa urahisi.
+        Mchango wako unatusaidia <strong class="font-black text-slate-900">kuboresha huduma zetu</strong> —
+        ili tuendelee <strong class="font-black text-slate-900">kukuhudumia kwa upendo na ubora</strong>.
     </p>
 
     <!-- CTA: MalipoPay -->
@@ -79,15 +78,6 @@
        style="animation-delay: .18s">
         Changia Sasa
     </a>
-
-    <!-- Namba ya simu kama njia ya pili -->
-    <button type="button"
-            class="dk-up mt-6 text-[13px] font-black text-slate-900/60 underline decoration-2 underline-offset-4 transition active:scale-95"
-            style="animation-delay: .24s"
-            @click="navigator.clipboard.writeText('{{ platform_support_phone }}'); copied = true; setTimeout(() => copied = false, 2200)">
-        <span x-show="!copied">{{ platform_support_phone }}</span>
-        <span x-show="copied" x-cloak class="dk-pop">Imenakiliwa</span>
-    </button>
 
 </div>
 {% endblock %}

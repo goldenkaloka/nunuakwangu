@@ -38,6 +38,7 @@ INSTALLED_APPS = [
     'django.contrib.sessions',
     'django.contrib.messages',
     'django.contrib.staticfiles',
+    'django.contrib.sitemaps',
     
     # Internal project apps
     'apps.accounts',
@@ -76,6 +77,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'apps.stores.context_processors.user_store_context',
+                'nunua_kwangu.context_processors.site_seo',
             ],
         },
     },
@@ -229,6 +231,7 @@ MALIPOPAY_BASE_URL = os.getenv('MALIPOPAY_BASE_URL', 'https://core-prod.malipopa
 MALIPOPAY_WEBHOOK_SECRET = os.getenv('MALIPOPAY_WEBHOOK_SECRET', '')
 
 BASE_URL = os.getenv('BASE_URL', 'http://localhost:8000')
+PLATFORM_NAME = os.getenv('PLATFORM_NAME', 'Nunua Kwangu')
 
 # --- Nunua Kwangu Platform Support / Donate Settings ---
 PLATFORM_SUPPORT_PHONE = os.getenv('PLATFORM_SUPPORT_PHONE', '0616622485')
