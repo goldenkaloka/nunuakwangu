@@ -1,0 +1,131 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Mipangilio ya Duka - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-2xl mx-auto space-y-6">
+
+    <div>
+        <h2 class="text-2xl font-black text-slate-900 tracking-tight">Mipangilio ya Duka Lako</h2>
+        <p class="text-xs text-slate-500 font-medium">Badili picha ya nembo, namba ya WhatsApp ya kupokea oda, viungo vya mitandao na Lipa Namba.</p>
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <form method="POST" enctype="multipart/form-data" class="space-y-6">
+            {% csrf_token %}
+
+            <!-- Store Brand Info -->
+            <div class="space-y-4">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-wider border-b border-slate-100 pb-2">1. Utambulisho wa Duka</h3>
+                
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Jina la Duka *</label>
+                        {{ form.name }}
+                        {% if form.name.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Store Link (Bio Link) *</label>
+                        {{ form.slug }}
+                        <span class="text-[11px] text-slate-400 font-medium font-mono">/@{{ store.slug }}</span>
+                        {% if form.slug.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.slug.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Picha / Nembo ya Duka (Logo)</label>
+                    {% if store.logo %}
+                    <div class="mb-2 flex items-center space-x-3">
+                        <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="w-12 h-12 rounded-2xl object-cover border border-slate-200">
+                        <span class="text-xs text-slate-400 font-medium">Logo ya sasa</span>
+                    </div>
+                    {% endif %}
+                    {{ form.logo }}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Maelezo Mafupi (Bio)</label>
+                    {{ form.bio }}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Mahali Lilipo Duka</label>
+                        {{ form.location }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Rangi ya Duka (Theme Color)</label>
+                        <div class="flex items-center space-x-3">
+                            {{ form.theme_color }}
+                            <span class="text-xs text-slate-400 font-medium">Rangi ya vibonye na mapambo</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Social Media & Contact -->
+            <div class="space-y-4 pt-4 border-t border-slate-100">
+                <h3 class="text-xs font-black text-slate-400 uppercase tracking-wider border-b border-slate-100 pb-2">2. Mawasiliano & Mitandao</h3>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Namba ya WhatsApp ya Kupokea Oda *</label>
+                        {{ form.whatsapp_number }}
+                        <span class="text-[11px] text-slate-400 font-medium">Mteja akiweka oda, taarifa hufika moja kwa moja kwenye namba hii</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Simu ya Kawaida</label>
+                        {{ form.phone_number }}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Instagram Handle</label>
+                        {{ form.instagram_handle }}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">TikTok Handle</label>
+                        {{ form.tiktok_handle }}
+                    </div>
+                </div>
+            </div>
+
+            <!-- Lipa Namba Details -->
+            <div id="lipa-namba" class="space-y-4 pt-4 border-t border-slate-100">
+                <div>
+                    <h3 class="text-xs font-black text-slate-400 uppercase tracking-wider border-b border-slate-100 pb-2">3. Namba ya Kupokelea Malipo (Lipa Namba)</h3>
+                    <p class="text-[11px] text-slate-500 font-medium mt-1">
+                        Namba hii itaonekana kwa wateja wako wakati wa kulipa — weka Till Number, Lipa Namba au namba ya simu yako ya kupokea pesa.
+                    </p>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Aina ya Namba</label>
+                        {{ form.lipa_namba_type }}
+                        <span class="text-[10px] text-slate-400">Mfano: M-Pesa Till, Tigo Lipa, au Simu</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Namba ya Malipo / Till *</label>
+                        {{ form.lipa_namba_number }}
+                        <span class="text-[10px] text-slate-400">Namba itakayotumiwa fedha</span>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Jina Lililosajiliwa</label>
+                        {{ form.lipa_namba_name }}
+                        <span class="text-[10px] text-slate-400">Jina linalotokea akituma</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-slate-100">
+                <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 shadow-sm active:scale-95">
+                    Hifadhi Mabadiliko
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

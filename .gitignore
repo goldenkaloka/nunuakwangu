@@ -1,0 +1,75 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+env/
+venv/
+ENV/
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib/
+lib64/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+
+# Django
+*.log
+local_settings.py
+*.sqlite3
+*.sqlite3-journal
+db.sqlite3
+db.sqlite3.*
+media/
+staticfiles/
+
+# Backups (db dumps, env snapshots)
+backups/
+*.bak
+*.orig
+*.rej
+
+# Environment (keep the templates)
+.env
+.env.*
+!.env.example
+!.env.production.example
+
+# Test / scratch directories
+_test*/
+_tm_*/
+_mk_test/
+
+# Secrets / keys
+*.pem
+id_rsa*
+id_ed25519*
+*.ppk
+
+# Docker
+.docker/
+
+# IDEs
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini

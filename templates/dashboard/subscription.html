@@ -1,0 +1,93 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Changia — {{ store.name }}{% endblock %}
+
+{% block extra_head %}
+{{ block.super }}
+<style>
+    [x-cloak] { display: none !important; }
+
+    /* Ukurasa mzima uwe njano — shell ya dashboard pia */
+    html, body,
+    body > div,
+    aside, header, nav, main {
+        background-color: #FFDD00 !important;
+    }
+
+    @keyframes dk-beat {
+        0%, 100% { transform: scale(1); }
+        14%      { transform: scale(1.16); }
+        28%      { transform: scale(1); }
+        42%      { transform: scale(1.10); }
+        56%      { transform: scale(1); }
+    }
+    @keyframes dk-up {
+        from { opacity: 0; transform: translateY(16px); }
+        to   { opacity: 1; transform: none; }
+    }
+    @keyframes dk-pop {
+        0%   { transform: scale(.7); opacity: 0; }
+        60%  { transform: scale(1.08); opacity: 1; }
+        100% { transform: scale(1); opacity: 1; }
+    }
+
+    .dk-beat { display: inline-flex; animation: dk-beat 2.4s ease-in-out infinite; }
+    .dk-up   { opacity: 0; animation: dk-up .7s cubic-bezier(.22, 1, .36, 1) forwards; }
+    .dk-pop  { animation: dk-pop .3s cubic-bezier(.34, 1.56, .64, 1) both; }
+
+    @media (prefers-reduced-motion: reduce) {
+        .dk-beat, .dk-up, .dk-pop { animation: none !important; opacity: 1 !important; transform: none !important; }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+<div class="min-h-[70vh] flex flex-col items-center justify-center px-6 py-16 text-center relative overflow-hidden"
+     x-data="{ copied: false }">
+
+    <!-- Mapambo laini -->
+    <div class="pointer-events-none absolute inset-0" aria-hidden="true">
+        <div class="absolute -top-24 -left-24 w-72 h-72 rounded-full bg-white/25 blur-3xl"></div>
+        <div class="absolute -bottom-28 -right-20 w-80 h-80 rounded-full bg-orange-300/30 blur-3xl"></div>
+    </div>
+
+    <!-- CHANG♥IA — moyo katikati ya neno -->
+    <h1 class="dk-up relative text-[52px] sm:text-7xl font-black text-slate-900 tracking-tighter leading-none flex items-center justify-center">
+        <span>CHAN</span>
+        <span class="dk-beat mx-1">
+            <svg class="w-[0.78em] h-[0.78em] text-slate-900 fill-current" viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 21s-6.716-4.35-9.192-8.02C.94 10.63 1.4 7.4 3.86 5.79c1.83-1.2 4.2-.9 5.64.6L12 8.8l2.5-2.41c1.44-1.5 3.81-1.8 5.64-.6 2.46 1.61 2.92 4.84 1.05 7.19C18.716 16.65 12 21 12 21z"/>
+            </svg>
+        </span>
+        <span>GIA</span>
+    </h1>
+
+    <p class="dk-up mt-3 text-xs font-black uppercase tracking-[0.25em] text-slate-900/60" style="animation-delay: .1s">
+        Nunua Kwangu
+    </p>
+
+    <p class="dk-up mt-4 max-w-xs text-[12.5px] font-medium leading-relaxed text-slate-900/70" style="animation-delay: .14s">
+        Mchango wako hulipia <strong class="font-black text-slate-900">server na uboreshaji</strong> —
+        ili <strong class="font-black text-slate-900">duka lako libaki hewani</strong> na wateja wakupate kwa urahisi.
+    </p>
+
+    <!-- CTA: MalipoPay -->
+    <a href="{{ platform_donate_url }}"
+       target="_blank"
+       rel="noopener"
+       class="dk-up mt-10 inline-flex items-center justify-center px-10 py-4 rounded-full bg-slate-900 text-[#FFDD00] text-base font-black tracking-tight transition active:scale-95 shadow-lg shadow-black/15"
+       style="animation-delay: .18s">
+        Changia Sasa
+    </a>
+
+    <!-- Namba ya simu kama njia ya pili -->
+    <button type="button"
+            class="dk-up mt-6 text-[13px] font-black text-slate-900/60 underline decoration-2 underline-offset-4 transition active:scale-95"
+            style="animation-delay: .24s"
+            @click="navigator.clipboard.writeText('{{ platform_support_phone }}'); copied = true; setTimeout(() => copied = false, 2200)">
+        <span x-show="!copied">{{ platform_support_phone }}</span>
+        <span x-show="copied" x-cloak class="dk-pop">Imenakiliwa</span>
+    </button>
+
+</div>
+{% endblock %}

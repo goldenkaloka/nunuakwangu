@@ -1,0 +1,164 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Nyumbani - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6" x-data="{ copied: false }">
+
+    <!-- Top Greeting & Bio Link Card (BMC Style) -->
+    <div class="bg-white border-2 border-slate-900 p-6 sm:p-7 rounded-3xl space-y-4 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div>
+                <div class="flex items-center space-x-2">
+                    <span class="inline-flex items-center space-x-1.5 text-xs px-3 py-1 rounded-full bg-[#FFDD00] text-black font-extrabold border border-black/10">
+                        <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
+                        <span>Duka Liko Hewani</span>
+                    </span>
+                    <span class="text-xs text-slate-500 font-bold">Waliotembelea: {{ store.views_count }}</span>
+                </div>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Habari, {{ request.user.username }}</h2>
+                <p class="text-xs sm:text-sm text-slate-600 font-medium mt-1">Weka link hii kwenye bio yako. Wateja wakiibonyeza, hufika moja kwa moja dukani kwako:</p>
+            </div>
+
+            <!-- BMC Pill Copy Box -->
+            <div class="flex items-center bg-[#FAF9F6] border-2 border-slate-900 rounded-full p-1.5 max-w-md w-full shadow-sm">
+                <input type="text" readonly value="{{ store_url }}" class="bg-transparent text-xs sm:text-sm font-extrabold text-slate-900 font-mono flex-1 px-3 focus:outline-none truncate">
+                <button @click="navigator.clipboard.writeText('{{ store_url }}'); copied = true; setTimeout(() => copied = false, 2000)" 
+                        class="px-5 py-2 bg-[#FFDD00] hover:bg-yellow-400 text-black text-xs font-black rounded-full transition flex-shrink-0 border border-black/10 active:scale-95 inline-flex items-center space-x-1">
+                    <span x-show="!copied">Nakili Link</span>
+                    <span x-show="copied" x-cloak class="inline-flex items-center space-x-1">
+                        <span>Imenakiliwa!</span>
+                        <svg class="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    </span>
+                </button>
+            </div>
+        </div>
+    </div>
+
+    {% if not store.lipa_namba_number %}
+    <!-- Ukumbusho: Namba ya Kupokelea Malipo Haijawekwa -->
+    <div class="bg-[#FFF8E1] border-2 border-amber-400 rounded-3xl p-5 sm:p-6 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+            <div class="flex items-start space-x-3">
+                <div class="w-10 h-10 rounded-2xl bg-amber-400 text-black flex items-center justify-center flex-shrink-0 border border-black/10">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                </div>
+                <div>
+                    <h3 class="text-sm sm:text-base font-black text-slate-900">Bado hujaweka namba yako ya malipo</h3>
+                    <p class="text-xs text-slate-700 font-medium mt-1 max-w-2xl">
+                        Kwa sasa wateja wako watalipa kwenye namba yako ya WhatsApp
+                        (<span class="font-extrabold font-mono">{{ store.whatsapp_number }}</span>).
+                        Kama unatumia Lipa Namba, Till, au namba nyingine ya kupokea pesa, iweke ili malipo yafike mahali sahihi.
+                    </p>
+                </div>
+            </div>
+            <a href="{% url 'dashboard:settings' %}#lipa-namba" class="inline-flex items-center justify-center px-5 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black rounded-full transition flex-shrink-0 active:scale-95">
+                Weka Namba &rarr;
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Metrics Grid (BMC White Rounded Cards) -->
+    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-500">Mauzo Yaliyolipwa</span>
+            <p class="text-xl sm:text-2xl font-black text-slate-900 mt-2">TZS {{ total_sales|floatformat:0 }}</p>
+            <span class="text-[11px] text-slate-400 font-medium mt-1">Kupitia mfumo</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-500">Oda Zinazosubiri</span>
+            <p class="text-xl sm:text-2xl font-black text-amber-500 mt-2">{{ pending_orders_count }}</p>
+            <a href="{% url 'dashboard:orders_list' %}?status=pending" class="text-[11px] font-extrabold text-slate-900 hover:underline mt-1">Tazama oda &rarr;</a>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-500">Jumla ya Oda</span>
+            <p class="text-xl sm:text-2xl font-black text-slate-900 mt-2">{{ total_orders_count }}</p>
+            <span class="text-[11px] text-slate-400 font-medium mt-1">Tangu uanze</span>
+        </div>
+
+        <div class="bg-white p-5 rounded-3xl border border-slate-200 shadow-sm flex flex-col justify-between">
+            <span class="text-xs font-bold text-slate-500">Bidhaa Zilizopo</span>
+            <p class="text-xl sm:text-2xl font-black text-slate-900 mt-2">{{ products_count }}</p>
+            <a href="{% url 'dashboard:product_create' %}" class="text-[11px] font-extrabold text-slate-900 hover:underline mt-1">+ Ongeza &rarr;</a>
+        </div>
+    </div>
+
+    <!-- Quick Action Cards (BMC Style) -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
+        <a href="{% url 'dashboard:product_create' %}" class="flex items-center space-x-3.5 p-4 sm:p-5 bg-white hover:bg-[#FAF9F6] border-2 border-slate-900 rounded-3xl transition shadow-sm group">
+            <div class="w-11 h-11 rounded-2xl bg-[#FFDD00] text-black font-black text-lg flex items-center justify-center border border-black/10 flex-shrink-0 group-hover:scale-105 transition">
+                +
+            </div>
+            <div>
+                <h4 class="text-sm font-black text-slate-900">Ongeza Bidhaa Mpya</h4>
+                <p class="text-xs text-slate-500 font-medium">Weka picha, bei na ofa</p>
+            </div>
+        </a>
+
+        <a href="{% url 'dashboard:banner_create' %}" class="flex items-center space-x-3.5 p-4 sm:p-5 bg-white hover:bg-[#FAF9F6] border border-slate-200 rounded-3xl transition shadow-sm group">
+            <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 flex-shrink-0 group-hover:scale-105 transition">
+                <svg class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
+            </div>
+            <div>
+                <h4 class="text-sm font-black text-slate-900">Weka Bango la Ofa</h4>
+                <p class="text-xs text-slate-500 font-medium">Matangazo ya punguzo kwenye bio</p>
+            </div>
+        </a>
+    </div>
+
+    <!-- Recent Orders Table (BMC Rounded White Card) -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 space-y-4 shadow-sm">
+        <div class="flex items-center justify-between">
+            <h3 class="text-sm sm:text-base font-black text-slate-900">Oda za Hivi Karibuni</h3>
+            <a href="{% url 'dashboard:orders_list' %}" class="text-xs font-extrabold text-slate-900 hover:underline">Tazama zote &rarr;</a>
+        </div>
+
+        {% if recent_orders %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs text-slate-700">
+                <thead class="text-slate-400 border-b border-slate-100 uppercase text-[10px] font-black">
+                    <tr>
+                        <th class="py-3 px-3">Oda</th>
+                        <th class="py-3 px-3">Mteja</th>
+                        <th class="py-3 px-3">Kiasi</th>
+                        <th class="py-3 px-3">Hadhi</th>
+                        <th class="py-3 px-3 text-right">Kitendo</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100 font-medium">
+                    {% for order in recent_orders %}
+                    <tr class="hover:bg-slate-50/70 transition">
+                        <td class="py-3 px-3 font-mono font-black text-slate-900">{{ order.order_number }}</td>
+                        <td class="py-3 px-3">
+                            <span class="font-extrabold text-slate-900">{{ order.customer_name }}</span>
+                            <span class="text-slate-400 block text-[10px] font-medium">{{ order.customer_phone }}</span>
+                        </td>
+                        <td class="py-3 px-3 font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</td>
+                        <td class="py-3 px-3">
+                            <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black
+                                {% if order.status == 'delivered' %}bg-emerald-100 text-emerald-800
+                                {% elif order.status == 'pending' %}bg-[#FFDD00]/30 text-amber-900
+                                {% else %}bg-slate-100 text-slate-700{% endif %}">
+                                {{ order.get_status_display }}
+                            </span>
+                        </td>
+                        <td class="py-3 px-3 text-right">
+                            <a href="{% url 'dashboard:order_detail' order.id %}" class="px-3 py-1 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-bold transition">
+                                Fungua
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <p class="text-xs text-slate-400 py-8 text-center font-medium">Bado hujapokea oda yoyote.</p>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}

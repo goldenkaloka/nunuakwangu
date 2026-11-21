@@ -1,0 +1,14 @@
+[
+  {
+    "store": 1,
+    "pending_balance": "39400.00",
+    "total_withdrawn": "295500.00",
+    "total_platform_fees": "5100.00"
+  },
+  {
+    "store": 5,
+    "pending_balance": "0.00",
+    "total_withdrawn": "0.00",
+    "total_platform_fees": "0.00"
+  }
+]

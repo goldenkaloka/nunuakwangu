@@ -1,0 +1,79 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}{{ title }} - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-lg mx-auto space-y-5">
+
+    <!-- Header & Back Button -->
+    <div class="flex items-center space-x-3">
+        <a href="{% url 'dashboard:banners_list' %}" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-full transition text-xs border border-slate-200 shadow-sm">
+            &larr; Rudi
+        </a>
+        <h2 class="text-xl font-black text-slate-900 tracking-tight">{{ title }}</h2>
+    </div>
+
+    <!-- Form Container -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+        <form method="POST" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Kichwa cha Bango / Ofa *</label>
+                {{ form.title }}
+                <span class="text-[11px] text-slate-400 font-medium">Mfano: PUNGUZO LA 30% WIKI HII</span>
+                {% if form.title.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.title.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Maelezo Madogo</label>
+                {{ form.subtitle }}
+                <span class="text-[11px] text-slate-400 font-medium">Mfano: Wahi sasa kabla mzigo haujaisha stoo</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Picha ya Bango (Landscape) *</label>
+                {% if banner and banner.image %}
+                <div class="mb-2 flex items-center space-x-3">
+                    <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="w-20 h-10 rounded-xl object-cover border border-slate-200">
+                    <span class="text-xs text-slate-400 font-medium">Picha ya sasa</span>
+                </div>
+                {% endif %}
+                {{ form.image }}
+                {% if form.image.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.image.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Unganisha na Bidhaa Maalum (Hiari)</label>
+                {{ form.product }}
+                <span class="text-[11px] text-slate-400 font-medium">Mteja akibonyeza bango hili, huelekezwa moja kwa moja kwenye bidhaa hii.</span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Maneno ya Kitufe</label>
+                    {{ form.cta_text }}
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Mpangilio</label>
+                    {{ form.display_order }}
+                </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+                <label class="flex items-center space-x-2.5 cursor-pointer">
+                    {{ form.is_active }}
+                    <span class="text-xs font-extrabold text-slate-800">Bango Liko Hewani (Active)</span>
+                </label>
+            </div>
+
+            <div class="pt-3">
+                <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 shadow-sm active:scale-95">
+                    Weka Bango Hewani
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

@@ -1,0 +1,94 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}{{ title }} - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-xl mx-auto space-y-5">
+
+    <!-- Header & Back Button -->
+    <div class="flex items-center space-x-3">
+        <a href="{% url 'dashboard:products_list' %}" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-full transition text-xs border border-slate-200 shadow-sm">
+            &larr; Rudi
+        </a>
+        <h2 class="text-xl font-black text-slate-900 tracking-tight">{{ title }}</h2>
+    </div>
+
+    <!-- Form Container (BMC White Rounded-3xl Card) -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-5 shadow-sm">
+        <form method="POST" enctype="multipart/form-data" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Jina la Bidhaa *</label>
+                {{ form.name }}
+                {% if form.name.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.name.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Bei Halisi (TZS) *</label>
+                    {{ form.price }}
+                    {% if form.price.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.price.errors.0 }}</p>{% endif %}
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Bei ya Punguzo (Ofa TZS)</label>
+                    {{ form.discount_price }}
+                    <span class="text-[10px] text-slate-400 font-medium">Iache wazi kama huna ofa</span>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Idadi Iliyopo Stoo *</label>
+                    {{ form.stock }}
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Kategoria</label>
+                    {{ form.category }}
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Nafasi ya Kuonekana Kwenye Duka</label>
+                {{ form.display_order }}
+                <span class="text-[10px] text-slate-400 font-medium">1 = anaonekana kwanza. Acha 999 kama haujali mpangilio.</span>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Picha Kuu ya Bidhaa *</label>
+                {% if product and product.main_image %}
+                <div class="mb-2 flex items-center space-x-3">
+                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="w-14 h-14 rounded-2xl object-cover border border-slate-200">
+                    <span class="text-xs text-slate-400 font-medium">Picha ya sasa</span>
+                </div>
+                {% endif %}
+                {{ form.main_image }}
+                {% if form.main_image.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.main_image.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Maelezo ya Bidhaa</label>
+                {{ form.description }}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <label class="flex items-center space-x-2.5 cursor-pointer">
+                    {{ form.is_active }}
+                    <span class="text-xs font-bold text-slate-800">Bidhaa Iko Hewani (Active)</span>
+                </label>
+                <label class="flex items-center space-x-2.5 cursor-pointer">
+                    {{ form.is_featured }}
+                    <span class="text-xs font-bold text-slate-800">Weka kama Bidhaa Pendwa ⭐</span>
+                </label>
+            </div>
+
+            <div class="pt-3">
+                <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                    Hifadhi Bidhaa &rarr;
+                </button>
+            </div>
+        </form>
+    </div>
+
+</div>
+{% endblock %}

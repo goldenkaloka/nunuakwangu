@@ -1,0 +1,74 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Mabango ya Ofa - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+
+    <!-- Header & Action -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Mabango ya Ofa</h2>
+            <p class="text-xs text-slate-500 font-medium">Weka mabango yenye ofa maalum yanayoonekana juu ya duka lako kuwavutia wateja.</p>
+        </div>
+        <a href="{% url 'dashboard:banner_create' %}" class="inline-flex items-center justify-center space-x-1.5 px-6 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
+            <span>+ Weka Bango Jipya</span>
+        </a>
+    </div>
+
+    <!-- Banners List -->
+    {% if banners %}
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for banner in banners %}
+        <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm">
+            <div class="relative aspect-[21/9] bg-[#FAF9F6] overflow-hidden">
+                <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="w-full h-full object-cover">
+                <div class="absolute inset-0 bg-gradient-to-t from-black/70 via-black/20 to-transparent flex flex-col justify-end p-4">
+                    <span class="inline-block self-start px-2.5 py-0.5 rounded-full bg-[#FFDD00] text-black font-black text-[10px] uppercase border border-black/10 mb-1">
+                        {{ banner.cta_text }}
+                    </span>
+                    <h3 class="text-base font-extrabold text-white leading-tight">{{ banner.title }}</h3>
+                    {% if banner.subtitle %}
+                    <p class="text-xs text-slate-200 font-medium mt-0.5">{{ banner.subtitle }}</p>
+                    {% endif %}
+                </div>
+            </div>
+
+            <div class="p-4 flex items-center justify-between border-t border-slate-100 text-xs">
+                <div class="text-slate-500">
+                    {% if banner.product %}
+                    Imeunganishwa na: <strong class="text-slate-900 font-extrabold">{{ banner.product.name }}</strong>
+                    {% else %}
+                    Bango la ujumla wa duka
+                    {% endif %}
+                </div>
+
+                <form method="POST" action="{% url 'dashboard:banner_delete' banner.id %}" onsubmit="return confirm('Una uhakika unataka kufuta bango hili?')">
+                    {% csrf_token %}
+                    <button type="submit" class="px-3.5 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-full text-xs font-bold transition border border-rose-100">
+                        Futa
+                    </button>
+                </form>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white border border-slate-200 rounded-3xl p-8 space-y-3 shadow-sm">
+        <div class="w-14 h-14 mx-auto rounded-full bg-[#FAF9F6] border border-slate-200 flex items-center justify-center text-slate-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M11 5.882V19.24a1.76 1.76 0 01-3.417.592l-2.147-6.15M18 13a3 3 0 100-6M5.436 13.683A4.001 4.001 0 017 6h1.832c4.1 0 7.625-1.234 9.168-3v14c-1.543-1.766-5.067-3-9.168-3H7a3.988 3.988 0 01-1.564-.317z"/></svg>
+        </div>
+        <div class="space-y-1">
+            <h3 class="text-base font-extrabold text-slate-900">Bado huna bango la ofa</h3>
+            <p class="text-xs text-slate-500 max-w-sm mx-auto">Mabango ya ofa huonekana juu kabisa kwenye duka lako ili kuwapa wateja sababu ya kuagiza haraka.</p>
+        </div>
+        <div class="pt-2">
+            <a href="{% url 'dashboard:banner_create' %}" class="inline-flex items-center space-x-1 px-6 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
+                <span>+ Weka Bango la Kwanza</span>
+            </a>
+        </div>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

@@ -1,0 +1,14 @@
+venv/
+__pycache__/
+*.py[cod]
+*.sqlite3
+*.sqlite3.*
+db.sqlite3*
+.env
+.git/
+.gitignore
+staticfiles/
+_test*/
+_tm_*/
+_mk_test/
+.pytest_cache/

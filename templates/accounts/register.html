@@ -1,0 +1,103 @@
+{% extends 'base.html' %}
+
+{% block title %}Fungua Duka Lako - Nunua Kwangu{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-4">
+    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+
+        <!-- Header -->
+        <div class="text-center space-y-1">
+            <a href="/" class="inline-block">
+                <span class="w-12 h-12 rounded-full bg-[#FFDD00] text-black flex items-center justify-center mx-auto mb-2 border border-black/10 shadow-sm">
+                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </span>
+            </a>
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Fungua Duka Lako</h1>
+            <p class="text-xs text-slate-500 font-medium">Inachukua sekunde 30 tu kuanza kuuza</p>
+        </div>
+
+        <form method="POST" class="space-y-4">
+            {% csrf_token %}
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Jina la Biashara au Duka</label>
+                {{ form.business_name }}
+                {% if form.business_name.errors %}
+                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.business_name.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Namba ya Simu (WhatsApp)</label>
+                {{ form.phone_number }}
+                {% if form.phone_number.errors %}
+                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.phone_number.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <!-- Namba ya Kupokelea Malipo (Lipa Namba) -->
+            <div class="pt-4 border-t border-slate-100 space-y-3">
+                <div class="flex items-center justify-between">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-500">Namba ya Kupokelea Malipo</p>
+                    <span class="text-[10px] font-bold text-slate-400">Hiari</span>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Aina ya Namba</label>
+                    {{ form.lipa_namba_type }}
+                    {% if form.lipa_namba_type.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.lipa_namba_type.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Lipa Namba / Till / Namba ya Simu</label>
+                    {{ form.lipa_namba_number }}
+                    {% if form.lipa_namba_number.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.lipa_namba_number.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-[10px] text-slate-400 font-medium mt-1">Ukiiacha wazi, tutatumia namba yako ya WhatsApp kupokea malipo.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Jina Lililosajiliwa kwenye Namba</label>
+                    {{ form.lipa_namba_name }}
+                    {% if form.lipa_namba_name.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.lipa_namba_name.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-[10px] text-slate-400 font-medium mt-1">Jina linaloonekana mteja akituma pesa. Ukiiacha wazi, tutatumia jina la duka.</p>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Nenosiri</label>
+                {{ form.password }}
+                {% if form.password.errors %}
+                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.password.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Thibitisha Nenosiri</label>
+                {{ form.password_confirm }}
+                {% if form.password_confirm.errors %}
+                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.password_confirm.errors.0 }}</p>
+                {% endif %}
+            </div>
+
+            <div class="pt-2">
+                <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                    Anza bure sasa &rarr;
+                </button>
+            </div>
+        </form>
+
+        <div class="text-center pt-2 border-t border-slate-100 text-xs text-slate-500 font-medium">
+            Tayari unalo duka? 
+            <a href="{% url 'accounts:login' %}" class="font-extrabold text-slate-900 hover:underline">Ingia hapa</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

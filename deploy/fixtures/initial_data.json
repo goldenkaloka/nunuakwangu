@@ -1,0 +1,1722 @@
+[
+{
+  "model": "accounts.user",
+  "pk": 1,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$OpkBpf0N0WVjPCYXYPr6FA$+QwLnjIYTRtapWzxVMq+cSuANE+6lXiTexKxthZLC90=",
+    "last_login": null,
+    "is_superuser": true,
+    "username": "admin",
+    "first_name": "",
+    "last_name": "",
+    "email": "admin@nunuakwangu.com",
+    "is_staff": true,
+    "is_active": true,
+    "date_joined": "2026-11-21T09:30:28.699Z",
+    "phone_number": null,
+    "is_seller": false,
+    "created_at": "2026-11-21T09:30:29.594Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 2,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$Be4O3VwysF8QDiqcbmoDPi$znnUXRu5YAzdqvrZpHlzaqkeUWiSDsuRKD3IVeDHcAk=",
+    "last_login": "2026-11-21T14:54:50.736Z",
+    "is_superuser": false,
+    "username": "juma",
+    "first_name": "Juma",
+    "last_name": "Bakari",
+    "email": "juma@example.com",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-21T09:30:29.638Z",
+    "phone_number": "0712345678",
+    "is_seller": true,
+    "created_at": "2026-11-21T09:30:29.639Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "accounts.user",
+  "pk": 6,
+  "fields": {
+    "password": "pbkdf2_sha256$870000$k4XBO1DeJ1noSu0zJdQSvI$0KI0KSd/pq+nkL1vfyyNe6lrJe7hHbpmNSK5ePXAMjk=",
+    "last_login": "2026-11-21T19:09:04.317Z",
+    "is_superuser": false,
+    "username": "jumanne",
+    "first_name": "",
+    "last_name": "",
+    "email": "",
+    "is_staff": false,
+    "is_active": true,
+    "date_joined": "2026-11-21T10:13:25.804Z",
+    "phone_number": "0616622485",
+    "is_seller": true,
+    "created_at": "2026-11-21T10:13:26.177Z",
+    "groups": [],
+    "user_permissions": []
+  }
+},
+{
+  "model": "stores.store",
+  "pk": 1,
+  "fields": {
+    "owner": 2,
+    "name": "Juma Fashions & Lifestyle",
+    "slug": "juma-fashions",
+    "logo": "",
+    "bio": "Nguo za kisasa, viatu & vifaa vya kijanja. Tunatuma mikoa yote ya Tanzania na Zanzibar! 🇹🇿📦",
+    "location": "Kariakoo, Dar es Salaam",
+    "whatsapp_number": "255712345678",
+    "phone_number": "",
+    "instagram_handle": "@juma_fashions",
+    "tiktok_handle": "@jumafashions_tz",
+    "theme_color": "#16A34A",
+    "lipa_namba_type": "M-Pesa Till",
+    "lipa_namba_number": "5432100",
+    "lipa_namba_name": "JUMA FASHIONS TILL",
+    "is_verified": true,
+    "is_active": true,
+    "views_count": 208,
+    "created_at": "2026-11-21T09:30:30.518Z",
+    "updated_at": "2026-11-21T09:30:30.518Z",
+    "trial_ends_at": null,
+    "subscription_expires_at": null,
+    "is_subscription_active": false
+  }
+},
+{
+  "model": "stores.store",
+  "pk": 5,
+  "fields": {
+    "owner": 6,
+    "name": "Jumanne Express Store",
+    "slug": "jumanne",
+    "logo": "",
+    "bio": "Karibu kwenye duka rasmi la jumanne!",
+    "location": "",
+    "whatsapp_number": "255616622485",
+    "phone_number": "",
+    "instagram_handle": "",
+    "tiktok_handle": "",
+    "theme_color": "#0F172A",
+    "lipa_namba_type": "",
+    "lipa_namba_number": "",
+    "lipa_namba_name": "",
+    "is_verified": true,
+    "is_active": true,
+    "views_count": 92,
+    "created_at": "2026-11-21T10:13:26.185Z",
+    "updated_at": "2026-11-21T11:54:32.507Z",
+    "trial_ends_at": null,
+    "subscription_expires_at": null,
+    "is_subscription_active": false
+  }
+},
+{
+  "model": "stores.banner",
+  "pk": 1,
+  "fields": {
+    "store": 1,
+    "title": "OFA YA WIKI HII - PUNGUZO LA HADI 30%!",
+    "subtitle": "Bofya hapa ujipatie Sneakers za kijanja kwa bei ya ofa leo!",
+    "image": "stores/banners/ofa_ya_wiki_-_30_off.jpg",
+    "product": 1,
+    "cta_text": "Pata Ofa Sasa",
+    "is_active": true,
+    "display_order": 1,
+    "created_at": "2026-11-21T09:30:30.871Z"
+  }
+},
+{
+  "model": "stores.banner",
+  "pk": 5,
+  "fields": {
+    "store": 5,
+    "title": "FLASH SALE YA WIKI - PUNGUZO HADI 35%",
+    "subtitle": "Pata simu za kisasa, AirPods, na vifaa bora kwa bei nafuu ya kipekee.",
+    "image": "stores/banners/banner_flash_sale_ya_wiki_-_pung_Z4iIn4Y.jpg",
+    "product": null,
+    "cta_text": "Nunua Ofa Hii",
+    "is_active": true,
+    "display_order": 1,
+    "created_at": "2026-11-21T11:54:32.626Z"
+  }
+},
+{
+  "model": "stores.banner",
+  "pk": 6,
+  "fields": {
+    "store": 5,
+    "title": "SNEAKERS ZA KIJANJA & VIATU 2026",
+    "subtitle": "Jordan 4, Yeezy Boost, na Air Force 1 asili. Vaa kwa hadhi ya juu.",
+    "image": "stores/banners/banner_sneakers_za_kijanja__via_aqXnJZw.jpg",
+    "product": null,
+    "cta_text": "Tazama Sneakers",
+    "is_active": true,
+    "display_order": 2,
+    "created_at": "2026-11-21T11:54:32.659Z"
+  }
+},
+{
+  "model": "stores.banner",
+  "pk": 7,
+  "fields": {
+    "store": 5,
+    "title": "MITINDO MIPYA & SUTI ZA KISASA",
+    "subtitle": "Mashati mepesi ya linen na suti za kiitaliano kwa bei nafuu ya Kariakoo.",
+    "image": "stores/banners/banner_mitindo_mipya__suti_za_k_zBtp3wU.jpg",
+    "product": null,
+    "cta_text": "Gundua Mitindo",
+    "is_active": true,
+    "display_order": 3,
+    "created_at": "2026-11-21T11:54:32.700Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 1,
+  "fields": {
+    "store": 1,
+    "name": "Viatu & Sneakers",
+    "slug": "viatu-sneakers",
+    "created_at": "2026-11-21T09:30:30.537Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 2,
+  "fields": {
+    "store": 1,
+    "name": "Nguo & Mashati",
+    "slug": "nguo-mashati",
+    "created_at": "2026-11-21T09:30:30.555Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 3,
+  "fields": {
+    "store": 1,
+    "name": "Vifaa & Watches",
+    "slug": "vifaa-watches",
+    "created_at": "2026-11-21T09:30:30.571Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 4,
+  "fields": {
+    "store": 5,
+    "name": "Elektroniki & Simu",
+    "slug": "elektroniki-simu",
+    "created_at": "2026-11-21T11:50:36.559Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 5,
+  "fields": {
+    "store": 5,
+    "name": "Viatu & Sneakers",
+    "slug": "viatu-sneakers",
+    "created_at": "2026-11-21T11:50:36.582Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 6,
+  "fields": {
+    "store": 5,
+    "name": "Nguo & Mitindo",
+    "slug": "nguo-mitindo",
+    "created_at": "2026-11-21T11:50:36.601Z"
+  }
+},
+{
+  "model": "products.category",
+  "pk": 7,
+  "fields": {
+    "store": 5,
+    "name": "Saa & Vifaa Vidogo",
+    "slug": "saa-vifaa-vidogo",
+    "created_at": "2026-11-21T11:50:36.619Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 1,
+  "fields": {
+    "store": 1,
+    "category": 1,
+    "name": "Air Jordan 4 Retro Black Cat",
+    "slug": "air-jordan-4-retro-black-cat",
+    "description": "Sneakers kali za kijanja, high quality guaranteed. Size 40 hadi 45 zinapatikana.",
+    "price": "85000.00",
+    "discount_price": "70000.00",
+    "stock": 12,
+    "main_image": "products/main/jordan_4_black_cat.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T09:30:30.740Z",
+    "updated_at": "2026-11-21T09:30:30.740Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 2,
+  "fields": {
+    "store": 1,
+    "category": 2,
+    "name": "Summer Linen Casual Shirt",
+    "slug": "summer-linen-casual-shirt",
+    "description": "Mashati ya linen mepesi na ya kuvutia kwa ajili ya hali ya hewa ya joto. Rangi: White, Beige, Sky Blue.",
+    "price": "35000.00",
+    "discount_price": "30000.00",
+    "stock": 5,
+    "main_image": "products/main/linen_shirt.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 32,
+    "created_at": "2026-11-21T09:30:30.775Z",
+    "updated_at": "2026-11-21T09:30:30.775Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 3,
+  "fields": {
+    "store": 1,
+    "category": 3,
+    "name": "Smart Watch Ultra Series 9",
+    "slug": "smart-watch-ultra-series-9",
+    "description": "Saa ya kidigitali yenye Bluetooth call, wireless charging, na kupima mapigo ya moyo na mazoezi.",
+    "price": "65000.00",
+    "discount_price": "55000.00",
+    "stock": 8,
+    "main_image": "products/main/smart_watch_ultra.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T09:30:30.806Z",
+    "updated_at": "2026-11-21T09:30:30.806Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 4,
+  "fields": {
+    "store": 1,
+    "category": 3,
+    "name": "Classic Leather Wallet & Belt Combo",
+    "slug": "classic-leather-wallet-belt-combo",
+    "description": "Seti ya pochi ya ngozi na mkanda imara wa kiume, nzuri kwa zawadi au matumizi binafsi.",
+    "price": "40000.00",
+    "discount_price": null,
+    "stock": 18,
+    "main_image": "products/main/wallet__belt.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T09:30:30.837Z",
+    "updated_at": "2026-11-21T09:30:30.837Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 17,
+  "fields": {
+    "store": 5,
+    "category": 4,
+    "name": "Apple iPhone 15 Pro Max 256GB Titanium",
+    "slug": "apple-iphone-15-pro-max-256gb-titanium",
+    "description": "Simu asili ya Apple ikiwa na chip ya A17 Pro, kamera yenye nguvu ya 48MP na muundo wa Titanium. Mteja akiagiza, huipata ndani ya saa 24 na warranty kamili ya mwaka 1.",
+    "price": "3200000.00",
+    "discount_price": "2850000.00",
+    "stock": 8,
+    "main_image": "products/main/apple_iphone_15_pro_max_256gb__4UDNMFi.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.757Z",
+    "updated_at": "2026-11-21T11:54:32.758Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 18,
+  "fields": {
+    "store": 5,
+    "category": 4,
+    "name": "Samsung Galaxy S24 Ultra 512GB AI",
+    "slug": "samsung-galaxy-s24-ultra-512gb-ai",
+    "description": "Simu yenye Galaxy AI, S-Pen iliyojengewa ndani, na skrini ya 6.8 inch Dynamic AMOLED 2X. Mteja akichagua simu hii, huifurahia kwa upigaji picha na kazi zote nzito.",
+    "price": "2950000.00",
+    "discount_price": "2650000.00",
+    "stock": 6,
+    "main_image": "products/main/samsung_galaxy_s24_ultra_512gb_u2To3hU.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.790Z",
+    "updated_at": "2026-11-21T11:54:32.790Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 19,
+  "fields": {
+    "store": 5,
+    "category": 4,
+    "name": "Apple AirPods Pro (2nd Gen) USB-C",
+    "slug": "apple-airpods-pro-2nd-gen-usb-c",
+    "description": "Vifaa vya masikioni vyenye Active Noise Cancellation na sauti halisi ya Spatial Audio. Mteja akiweka masikioni, hufurahia muziki bila kelele za nje.",
+    "price": "620000.00",
+    "discount_price": "540000.00",
+    "stock": 15,
+    "main_image": "products/main/apple_airpods_pro_2nd_gen_us_W4lYsJ0.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.816Z",
+    "updated_at": "2026-11-21T11:54:32.816Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 20,
+  "fields": {
+    "store": 5,
+    "category": 4,
+    "name": "Anker 20,000mAh PowerBank 65W Fast Charge",
+    "slug": "anker-20000mah-powerbank-65w-fast-charge",
+    "description": "Chaja ya dharura yenye uwezo mkubwa wa kuchaji simu na laptop kwa kasi ya 65W. Mteja akiwa safarini, huendelea kuwa hewani bila wasiwasi wa chaji.",
+    "price": "150000.00",
+    "discount_price": "120000.00",
+    "stock": 20,
+    "main_image": "products/main/anker_20000mah_powerbank_65w__rae3i89.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.844Z",
+    "updated_at": "2026-11-21T11:54:32.844Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 21,
+  "fields": {
+    "store": 5,
+    "category": 5,
+    "name": "Air Jordan 4 Retro \"Black Cat\" Premium",
+    "slug": "air-jordan-4-retro-black-cat-premium",
+    "description": "Sneakers maarufu za Black Cat zenye ubora wa juu wa ngozi ya suede. Mteja akizivaa hizi, huonekana maridadi na mwenye hadhi ya kipekee popote anapokwenda.",
+    "price": "220000.00",
+    "discount_price": "185000.00",
+    "stock": 14,
+    "main_image": "products/main/air_jordan_4_retro_black_cat_MJmybNb.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.877Z",
+    "updated_at": "2026-11-21T11:54:32.877Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 22,
+  "fields": {
+    "store": 5,
+    "category": 5,
+    "name": "Adidas Yeezy Boost 350 V2 \"Onyx\"",
+    "slug": "adidas-yeezy-boost-350-v2-onyx",
+    "description": "Viatu vyepesi na vyenye soli laini ya Boost inayopunguza uchovu wa miguu. Mteja akitembea navyo, hupata faraja ya juu kutwa nzima.",
+    "price": "195000.00",
+    "discount_price": "165000.00",
+    "stock": 18,
+    "main_image": "products/main/adidas_yeezy_boost_350_v2_ony_va1VgzO.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.904Z",
+    "updated_at": "2026-11-21T11:54:32.904Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 23,
+  "fields": {
+    "store": 5,
+    "category": 5,
+    "name": "Nike Air Force 1 '07 Triple White",
+    "slug": "nike-air-force-1-07-triple-white",
+    "description": "Sneakers za kitamaduni za rangi nyeupe zenye ngozi imara na muundo wa kudumu. Mteja akizivaa na nguo yoyote, hupendeza bila usumbufu.",
+    "price": "130000.00",
+    "discount_price": "110000.00",
+    "stock": 25,
+    "main_image": "products/main/nike_air_force_1_07_triple_wh_pxae4ox.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.931Z",
+    "updated_at": "2026-11-21T11:54:32.931Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 24,
+  "fields": {
+    "store": 5,
+    "category": 5,
+    "name": "Viatu vya Ngozi vya Chelsea Boots (Brown)",
+    "slug": "viatu-vya-ngozi-vya-chelsea-boots-brown",
+    "description": "Viatu vya ngozi halisi ya ng'ombe vyenye soli imara ya kudumu miaka mingi. Mteja akivivaa na suruali ya jeans au suti, hung'aa kiungwana.",
+    "price": "175000.00",
+    "discount_price": "145000.00",
+    "stock": 10,
+    "main_image": "products/main/viatu_vya_ngozi_vya_chelsea_bo_uXngBEo.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.958Z",
+    "updated_at": "2026-11-21T11:54:32.958Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 25,
+  "fields": {
+    "store": 5,
+    "category": 6,
+    "name": "Shati la Pamba la Linen (Summer Casual)",
+    "slug": "shati-la-pamba-la-linen-summer-casual",
+    "description": "Shati jepesi lililotengenezwa kwa kitambaa cha asili cha linen kisichozuia upepo. Mteja akilivaa wakati wa joto, hubaki mwenye utulivu na unadhifu.",
+    "price": "55000.00",
+    "discount_price": "45000.00",
+    "stock": 30,
+    "main_image": "products/main/shati_la_pamba_la_linen_summe_LIi6rxk.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:32.986Z",
+    "updated_at": "2026-11-21T11:54:32.986Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 26,
+  "fields": {
+    "store": 5,
+    "category": 6,
+    "name": "Suti ya Kisasa ya Slim Fit (Italian Navy Blue)",
+    "slug": "suti-ya-kisasa-ya-slim-fit-italian-navy-blue",
+    "description": "Suti ya kisasa ya vipande viwili yenye mshono wa kiitaliano na heshima kubwa. Mteja akiingia kwenye mkutano au harusi, huheshimika mara moja.",
+    "price": "350000.00",
+    "discount_price": "280000.00",
+    "stock": 7,
+    "main_image": "products/main/suti_ya_kisasa_ya_slim_fit_it_B2Z4YdW.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:33.021Z",
+    "updated_at": "2026-11-21T11:54:33.022Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 27,
+  "fields": {
+    "store": 5,
+    "category": 7,
+    "name": "Smart Watch Ultra 2 (Amoled + GPS)",
+    "slug": "smart-watch-ultra-2-amoled-gps",
+    "description": "Saa janja yenye skrini ya kung'aa ya AMOLED, ufuatiliaji wa mapigo ya moyo, na uwezo wa kupokea simu. Mteja akitembea nayo, huona taarifa zote mkononi.",
+    "price": "240000.00",
+    "discount_price": "190000.00",
+    "stock": 18,
+    "main_image": "products/main/smart_watch_ultra_2_amoled___gSaaL5S.jpg",
+    "is_active": true,
+    "is_featured": true,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:33.058Z",
+    "updated_at": "2026-11-21T11:54:33.058Z"
+  }
+},
+{
+  "model": "products.product",
+  "pk": 28,
+  "fields": {
+    "store": 5,
+    "category": 7,
+    "name": "Saa ya Kifahari ya Ngozi (Curren Chronograph)",
+    "slug": "saa-ya-kifahari-ya-ngozi-curren-chronograph",
+    "description": "Saa ya chuma cha pua na mkanda wa ngozi ya hudhurungi yenye mishale inayofanya kazi. Mteja akivaa saa hii, huongeza mvuto wa kipekee mkononi.",
+    "price": "95000.00",
+    "discount_price": "75000.00",
+    "stock": 22,
+    "main_image": "products/main/saa_ya_kifahari_ya_ngozi_curr_cJAiJ2k.jpg",
+    "is_active": true,
+    "is_featured": false,
+    "display_order": 999,
+    "views_count": 0,
+    "created_at": "2026-11-21T11:54:33.100Z",
+    "updated_at": "2026-11-21T11:54:33.101Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 1,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-DEMO1",
+    "customer_name": "Amina Said",
+    "customer_phone": "0755123456",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Masaki, Chole Road, Plot 12",
+    "total_amount": "70000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "",
+    "notes": "Nipigie kabla hamjafika tafadhali",
+    "created_at": "2026-11-21T09:30:30.887Z",
+    "updated_at": "2026-11-21T09:30:30.887Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 2,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-DEMO2",
+    "customer_name": "Baraka Mushi",
+    "customer_phone": "0767890123",
+    "delivery_region": "Arusha",
+    "delivery_address": "Kijenge, karibu na Impala Hotel",
+    "total_amount": "60000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": false,
+    "status": "pending",
+    "payment_method": "whatsapp",
+    "payment_status": "unpaid",
+    "payment_reference": "",
+    "notes": "Tuma mzigo na basi la BM Coach",
+    "created_at": "2026-11-21T09:30:31.102Z",
+    "updated_at": "2026-11-21T09:30:31.102Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 3,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-5D45C4",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-BA372015",
+    "notes": "",
+    "created_at": "2026-11-21T11:19:31.878Z",
+    "updated_at": "2026-11-21T11:20:10.999Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 4,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-5F65F8",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-250F0387",
+    "notes": "",
+    "created_at": "2026-11-21T11:33:53.918Z",
+    "updated_at": "2026-11-21T11:34:32.805Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 5,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-E7C62B",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-6D00B3B9",
+    "notes": "",
+    "created_at": "2026-11-21T11:35:33.855Z",
+    "updated_at": "2026-11-21T11:35:34.576Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 6,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-AB877E",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-449B8D02",
+    "notes": "",
+    "created_at": "2026-11-21T11:40:26.006Z",
+    "updated_at": "2026-11-21T11:40:26.771Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 7,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-990E1F",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-DBC16D4A",
+    "notes": "",
+    "created_at": "2026-11-21T11:57:22.902Z",
+    "updated_at": "2026-11-21T11:57:23.589Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 8,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-26E154",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-F69FE89C",
+    "notes": "",
+    "created_at": "2026-11-21T11:59:43.584Z",
+    "updated_at": "2026-11-21T11:59:44.210Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 9,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-65ED89",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-50C80E83",
+    "notes": "",
+    "created_at": "2026-11-21T12:09:06.117Z",
+    "updated_at": "2026-11-21T12:09:06.950Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 10,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-69FDFD",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-F3205079",
+    "notes": "",
+    "created_at": "2026-11-21T12:09:45.417Z",
+    "updated_at": "2026-11-21T12:09:46.172Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 11,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-168D41",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-1655FC84",
+    "notes": "",
+    "created_at": "2026-11-21T12:15:38.640Z",
+    "updated_at": "2026-11-21T12:15:39.350Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 12,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-DB40D9",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-0B272A34",
+    "notes": "",
+    "created_at": "2026-11-21T12:21:56.447Z",
+    "updated_at": "2026-11-21T12:21:57.101Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 13,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-425358",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-BBBF2770",
+    "notes": "",
+    "created_at": "2026-11-21T12:25:50.930Z",
+    "updated_at": "2026-11-21T12:25:51.617Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 14,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-09C4B1",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-C18A5B60",
+    "notes": "",
+    "created_at": "2026-11-21T12:26:58.827Z",
+    "updated_at": "2026-11-21T12:26:59.510Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 15,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-801BE7",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-4FCC4CAC",
+    "notes": "",
+    "created_at": "2026-11-21T12:31:32.591Z",
+    "updated_at": "2026-11-21T12:31:33.321Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 16,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-29B0B2",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "0.00",
+    "seller_amount": "0.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-6B1FDE84",
+    "notes": "",
+    "created_at": "2026-11-21T12:34:55.516Z",
+    "updated_at": "2026-11-21T12:34:56.375Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 17,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-C2F0B8",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "450.00",
+    "seller_amount": "29550.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "TZPAY-FE80B0E2",
+    "notes": "",
+    "created_at": "2026-11-21T12:58:47.397Z",
+    "updated_at": "2026-11-21T12:58:48.228Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 18,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-03B487",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "450.00",
+    "seller_amount": "29550.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-40C02F5B",
+    "notes": "",
+    "created_at": "2026-11-21T13:25:59.432Z",
+    "updated_at": "2026-11-21T13:26:00.126Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 19,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-77EC14",
+    "customer_name": "Amina Said",
+    "customer_phone": "0688990011",
+    "delivery_region": "Arusha",
+    "delivery_address": "Kijenge",
+    "total_amount": "40000.00",
+    "platform_fee": "600.00",
+    "seller_amount": "39400.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-TEST-WH-123",
+    "notes": "",
+    "created_at": "2026-11-21T13:26:00.232Z",
+    "updated_at": "2026-11-21T13:26:00.255Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 20,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-B43F9B",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "450.00",
+    "seller_amount": "29550.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-5D5999EE",
+    "notes": "",
+    "created_at": "2026-11-21T13:52:11.423Z",
+    "updated_at": "2026-11-21T13:52:12.565Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 21,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-1110EF",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "450.00",
+    "seller_amount": "29550.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-1EF4EEB3",
+    "notes": "",
+    "created_at": "2026-11-21T13:53:01.090Z",
+    "updated_at": "2026-11-21T13:53:01.678Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 22,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-8A4CB6",
+    "customer_name": "Amina Said",
+    "customer_phone": "0688990011",
+    "delivery_region": "Arusha",
+    "delivery_address": "Kijenge",
+    "total_amount": "40000.00",
+    "platform_fee": "600.00",
+    "seller_amount": "39400.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-TEST-WH-123",
+    "notes": "",
+    "created_at": "2026-11-21T13:53:01.811Z",
+    "updated_at": "2026-11-21T13:53:01.843Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 23,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-593DA5",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "450.00",
+    "seller_amount": "29550.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-2C935025",
+    "notes": "",
+    "created_at": "2026-11-21T14:42:44.714Z",
+    "updated_at": "2026-11-21T14:42:45.799Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 24,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-906AC5",
+    "customer_name": "Amina Said",
+    "customer_phone": "0688990011",
+    "delivery_region": "Arusha",
+    "delivery_address": "Kijenge",
+    "total_amount": "40000.00",
+    "platform_fee": "600.00",
+    "seller_amount": "39400.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-TEST-WH-123",
+    "notes": "",
+    "created_at": "2026-11-21T14:42:45.991Z",
+    "updated_at": "2026-11-21T14:42:46.032Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 25,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-802AFD",
+    "customer_name": "Baraka Mwangi",
+    "customer_phone": "0754998877",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Sinza Mori, Nyumba 14",
+    "total_amount": "30000.00",
+    "platform_fee": "450.00",
+    "seller_amount": "29550.00",
+    "is_settled": true,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-EBC081F2",
+    "notes": "",
+    "created_at": "2026-11-21T14:54:50.147Z",
+    "updated_at": "2026-11-21T14:54:50.566Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 26,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-1242BB",
+    "customer_name": "Amina Said",
+    "customer_phone": "0688990011",
+    "delivery_region": "Arusha",
+    "delivery_address": "Kijenge",
+    "total_amount": "40000.00",
+    "platform_fee": "600.00",
+    "seller_amount": "39400.00",
+    "is_settled": false,
+    "status": "confirmed",
+    "payment_method": "mobile_money",
+    "payment_status": "paid",
+    "payment_reference": "MPAY-TEST-WH-123",
+    "notes": "",
+    "created_at": "2026-11-21T14:54:50.668Z",
+    "updated_at": "2026-11-21T14:54:50.694Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 27,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-7CC0F4",
+    "customer_name": "kaloka",
+    "customer_phone": "0782428085",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Ilala, darajani",
+    "total_amount": "100000.00",
+    "platform_fee": "1500.00",
+    "seller_amount": "98500.00",
+    "is_settled": false,
+    "status": "pending",
+    "payment_method": "lipa_namba",
+    "payment_status": "unpaid",
+    "payment_reference": "",
+    "notes": "",
+    "created_at": "2026-11-21T18:39:32.140Z",
+    "updated_at": "2026-11-21T18:39:32.140Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 30,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-FBA905",
+    "customer_name": "golden",
+    "customer_phone": "0626633768",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Ilala, mwananyamala",
+    "total_amount": "100000.00",
+    "platform_fee": "1500.00",
+    "seller_amount": "98500.00",
+    "is_settled": false,
+    "status": "pending",
+    "payment_method": "lipa_namba",
+    "payment_status": "unpaid",
+    "payment_reference": "",
+    "notes": "",
+    "created_at": "2026-11-21T18:43:26.494Z",
+    "updated_at": "2026-11-21T18:43:26.494Z"
+  }
+},
+{
+  "model": "orders.order",
+  "pk": 32,
+  "fields": {
+    "store": 1,
+    "order_number": "NK-DFE472",
+    "customer_name": "goldenkaloka",
+    "customer_phone": "0616622485",
+    "delivery_region": "Dar es Salaam",
+    "delivery_address": "Ilala, makongo",
+    "total_amount": "70000.00",
+    "platform_fee": "1050.00",
+    "seller_amount": "68950.00",
+    "is_settled": false,
+    "status": "pending",
+    "payment_method": "lipa_namba",
+    "payment_status": "unpaid",
+    "payment_reference": "",
+    "notes": "",
+    "created_at": "2026-11-21T19:00:43.607Z",
+    "updated_at": "2026-11-21T19:00:43.607Z"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 1,
+  "fields": {
+    "order": 1,
+    "product": 1,
+    "product_name": "Air Jordan 4 Retro Black Cat",
+    "unit_price": "70000.00",
+    "quantity": 1,
+    "subtotal": "70000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 2,
+  "fields": {
+    "order": 2,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 2,
+    "subtotal": "60000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 3,
+  "fields": {
+    "order": 3,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 4,
+  "fields": {
+    "order": 4,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 5,
+  "fields": {
+    "order": 5,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 6,
+  "fields": {
+    "order": 6,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 7,
+  "fields": {
+    "order": 7,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 8,
+  "fields": {
+    "order": 8,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 9,
+  "fields": {
+    "order": 9,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 10,
+  "fields": {
+    "order": 10,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 11,
+  "fields": {
+    "order": 11,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 12,
+  "fields": {
+    "order": 12,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 13,
+  "fields": {
+    "order": 13,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 14,
+  "fields": {
+    "order": 14,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 15,
+  "fields": {
+    "order": 15,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 16,
+  "fields": {
+    "order": 16,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 17,
+  "fields": {
+    "order": 17,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 18,
+  "fields": {
+    "order": 18,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 19,
+  "fields": {
+    "order": 20,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 20,
+  "fields": {
+    "order": 21,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 21,
+  "fields": {
+    "order": 23,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 22,
+  "fields": {
+    "order": 25,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 25,
+  "fields": {
+    "order": 30,
+    "product": 1,
+    "product_name": "Air Jordan 4 Retro Black Cat",
+    "unit_price": "70000.00",
+    "quantity": 1,
+    "subtotal": "70000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 26,
+  "fields": {
+    "order": 30,
+    "product": 2,
+    "product_name": "Summer Linen Casual Shirt",
+    "unit_price": "30000.00",
+    "quantity": 1,
+    "subtotal": "30000.00"
+  }
+},
+{
+  "model": "orders.orderitem",
+  "pk": 28,
+  "fields": {
+    "order": 32,
+    "product": 1,
+    "product_name": "Air Jordan 4 Retro Black Cat",
+    "unit_price": "70000.00",
+    "quantity": 1,
+    "subtotal": "70000.00"
+  }
+},
+{
+  "model": "orders.wallet",
+  "pk": 2,
+  "fields": {
+    "store": 1,
+    "pending_balance": "39400.00",
+    "total_withdrawn": "295500.00",
+    "total_platform_fees": "5100.00",
+    "created_at": "2026-11-21T12:58:48.272Z",
+    "updated_at": "2026-11-21T14:54:50.710Z"
+  }
+},
+{
+  "model": "orders.wallet",
+  "pk": 6,
+  "fields": {
+    "store": 5,
+    "pending_balance": "0.00",
+    "total_withdrawn": "0.00",
+    "total_platform_fees": "0.00",
+    "created_at": "2026-11-21T12:58:48.685Z",
+    "updated_at": "2026-11-21T12:58:48.685Z"
+  }
+},
+{
+  "model": "orders.payout",
+  "pk": 1,
+  "fields": {
+    "store": 1,
+    "payout_reference": "PO-20261121-A494CB",
+    "gross_amount": "520000.00",
+    "platform_fee": "450.00",
+    "net_amount": "29550.00",
+    "channel": "M-Pesa Till",
+    "account_number": "5432100",
+    "recipient_name": "JUMA FASHIONS TILL",
+    "status": "completed",
+    "notes": "Malipo ya jioni ya Nunua Kwangu kwa oda 16 zilizokamilika.",
+    "created_at": "2026-11-21T12:58:48.337Z",
+    "processed_at": "2026-11-21T12:58:48.336Z",
+    "orders": [
+      17,
+      16,
+      15,
+      14,
+      13,
+      12,
+      11,
+      10,
+      9,
+      8,
+      7,
+      6,
+      5,
+      4,
+      3,
+      1
+    ]
+  }
+},
+{
+  "model": "orders.payout",
+  "pk": 2,
+  "fields": {
+    "store": 1,
+    "payout_reference": "PO-20261121-32EC01",
+    "gross_amount": "30000.00",
+    "platform_fee": "450.00",
+    "net_amount": "29550.00",
+    "channel": "M-Pesa Till",
+    "account_number": "5432100",
+    "recipient_name": "JUMA FASHIONS TILL",
+    "status": "completed",
+    "notes": "Malipo ya jioni ya Nunua Kwangu kwa oda 1 zilizokamilika.",
+    "created_at": "2026-11-21T13:26:00.187Z",
+    "processed_at": "2026-11-21T13:26:00.187Z",
+    "orders": [
+      18
+    ]
+  }
+},
+{
+  "model": "orders.payout",
+  "pk": 3,
+  "fields": {
+    "store": 1,
+    "payout_reference": "PO-20261121-DE4570",
+    "gross_amount": "70000.00",
+    "platform_fee": "1050.00",
+    "net_amount": "68950.00",
+    "channel": "M-Pesa Till",
+    "account_number": "5432100",
+    "recipient_name": "JUMA FASHIONS TILL",
+    "status": "completed",
+    "notes": "Malipo ya jioni ya Nunua Kwangu kwa oda 2 zilizokamilika.",
+    "created_at": "2026-11-21T13:52:12.666Z",
+    "processed_at": "2026-11-21T13:52:12.665Z",
+    "orders": [
+      20,
+      19
+    ]
+  }
+},
+{
+  "model": "orders.payout",
+  "pk": 4,
+  "fields": {
+    "store": 1,
+    "payout_reference": "PO-20261121-5A7B7E",
+    "gross_amount": "30000.00",
+    "platform_fee": "450.00",
+    "net_amount": "29550.00",
+    "channel": "M-Pesa Till",
+    "account_number": "5432100",
+    "recipient_name": "JUMA FASHIONS TILL",
+    "status": "completed",
+    "notes": "Malipo ya jioni ya Nunua Kwangu kwa oda 1 zilizokamilika.",
+    "created_at": "2026-11-21T13:53:01.750Z",
+    "processed_at": "2026-11-21T13:53:01.749Z",
+    "orders": [
+      21
+    ]
+  }
+},
+{
+  "model": "orders.payout",
+  "pk": 5,
+  "fields": {
+    "store": 1,
+    "payout_reference": "PO-20261121-8EFEC3",
+    "gross_amount": "70000.00",
+    "platform_fee": "1050.00",
+    "net_amount": "68950.00",
+    "channel": "M-Pesa Till",
+    "account_number": "5432100",
+    "recipient_name": "JUMA FASHIONS TILL",
+    "status": "completed",
+    "notes": "Malipo ya jioni ya Nunua Kwangu kwa oda 2 zilizokamilika.",
+    "created_at": "2026-11-21T14:42:45.902Z",
+    "processed_at": "2026-11-21T14:42:45.900Z",
+    "orders": [
+      23,
+      22
+    ]
+  }
+},
+{
+  "model": "orders.payout",
+  "pk": 6,
+  "fields": {
+    "store": 1,
+    "payout_reference": "PO-20261121-C29141",
+    "gross_amount": "70000.00",
+    "platform_fee": "1050.00",
+    "net_amount": "68950.00",
+    "channel": "M-Pesa Till",
+    "account_number": "5432100",
+    "recipient_name": "JUMA FASHIONS TILL",
+    "status": "completed",
+    "notes": "Malipo ya jioni ya Nunua Kwangu kwa oda 2 zilizokamilika.",
+    "created_at": "2026-11-21T14:54:50.618Z",
+    "processed_at": "2026-11-21T14:54:50.617Z",
+    "orders": [
+      25,
+      24
+    ]
+  }
+}
+]

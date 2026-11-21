@@ -1,0 +1,201 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Oda #{{ order.order_number }} - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl mx-auto space-y-4 sm:space-y-6">
+
+    <!-- Kichwa cha Oda -->
+    <div class="space-y-3">
+        <div class="flex items-center justify-between gap-2">
+            <a href="{% url 'dashboard:orders_list' %}"
+               class="inline-flex items-center h-9 px-3.5 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-full transition text-xs border border-slate-200">
+                &larr; Rudi
+            </a>
+            <span class="text-[11px] font-bold text-slate-400">{{ order.created_at|date:"d M Y, H:i" }}</span>
+        </div>
+
+        <div>
+            <h1 class="text-lg sm:text-2xl font-black text-slate-900 leading-tight break-all">
+                Oda #{{ order.order_number }}
+            </h1>
+            <div class="mt-2 flex flex-wrap items-center gap-1.5">
+                <span class="text-[10px] px-2.5 py-1 rounded-full font-black border
+                    {% if order.status == 'delivered' %}bg-emerald-50 text-emerald-700 border-emerald-200
+                    {% elif order.status == 'pending' %}bg-amber-50 text-amber-700 border-amber-200
+                    {% elif order.status == 'shipped' %}bg-blue-50 text-blue-700 border-blue-200
+                    {% else %}bg-slate-100 text-slate-600 border-slate-200{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+                <span class="text-[10px] px-2.5 py-1 rounded-full font-black border
+                    {% if order.payment_status == 'paid' %}bg-emerald-50 text-emerald-700 border-emerald-200
+                    {% elif order.payment_status == 'pending_verification' %}bg-amber-50 text-amber-700 border-amber-200
+                    {% else %}bg-rose-50 text-rose-700 border-rose-200{% endif %}">
+                    {{ order.get_payment_status_display }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Vitendo vya haraka -->
+        <div class="grid grid-cols-2 gap-2">
+            <a href="{{ customer_whatsapp_url }}" target="_blank"
+               class="inline-flex items-center justify-center space-x-2 h-11 bg-[#25D366] hover:bg-[#20bd5a] text-white font-black rounded-full text-xs shadow-sm transition active:scale-95">
+                <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+                <span>WhatsApp</span>
+            </a>
+            <a href="tel:{{ order.customer_phone }}"
+               class="inline-flex items-center justify-center space-x-2 h-11 bg-white hover:bg-slate-50 text-slate-900 font-black rounded-full text-xs border border-slate-200 transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 5a2 2 0 012-2h2.6a1 1 0 01.96.73l1.2 4a1 1 0 01-.5 1.13L7.5 10a12 12 0 006.5 6.5l1.14-1.76a1 1 0 011.13-.5l4 1.2a1 1 0 01.73.96V19a2 2 0 01-2 2h-1C9.6 21 3 14.4 3 6V5z"/></svg>
+                <span>Piga Simu</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+
+        <!-- Kushoto: Malipo + Bidhaa -->
+        <div class="lg:col-span-2 space-y-4">
+
+            <!-- ===== MALIPO ===== -->
+            <div class="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-sm">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Malipo</h3>
+                    <span class="text-[10px] font-black text-slate-500">{{ order.get_payment_method_display }}</span>
+                </div>
+
+                <div class="flex items-end justify-between">
+                    <span class="text-[11px] font-bold text-slate-500">Kiasi cha kulipa</span>
+                    <span class="text-xl sm:text-2xl font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</span>
+                </div>
+
+                {% if order.payment_method == 'lipa_namba' and order.payment_status != 'paid' %}
+                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-2.5">
+                    <p class="text-[11px] text-amber-800 font-bold leading-relaxed">
+                        Mteja alipe kwenye namba yako, kisha uthibitishe hapa chini.
+                    </p>
+                    <div class="grid grid-cols-1 gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-black uppercase text-amber-700/70">Aina</span>
+                            <span class="text-xs font-extrabold text-slate-900 text-right">{{ store.lipa_namba_type|default:"Lipa Namba" }}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-black uppercase text-amber-700/70">Namba</span>
+                            <span class="text-sm font-black text-slate-900 font-mono text-right break-all">{{ store.lipa_namba_number|default:store.whatsapp_number }}</span>
+                        </div>
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-[10px] font-black uppercase text-amber-700/70">Jina</span>
+                            <span class="text-xs font-extrabold text-slate-900 text-right break-words">{{ store.lipa_namba_name|default:store.name }}</span>
+                        </div>
+                    </div>
+                </div>
+
+                <form method="POST">
+                    {% csrf_token %}
+                    <input type="hidden" name="payment_status" value="paid">
+                    <input type="hidden" name="status" value="{{ order.status }}">
+                    <button type="submit"
+                            onclick="return confirm('Je, umethibitisha kupokea TZS {{ order.total_amount|floatformat:0 }} kutoka kwa {{ order.customer_name }}?')"
+                            class="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-full text-xs transition shadow-sm active:scale-95 flex items-center justify-center space-x-1.5">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <span>Nimeipokea — Thibitisha</span>
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+
+            <!-- ===== BIDHAA ===== -->
+            <div class="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-sm">
+                <h3 class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Bidhaa ({{ order.items.count }})</h3>
+
+                <ul class="divide-y divide-slate-100">
+                    {% for item in order.items.all %}
+                    <li class="py-3 flex items-center gap-3">
+                        {% if item.product and item.product.main_image %}
+                        <img src="{{ item.product.main_image.url }}" alt="{{ item.product_name }}"
+                             class="w-11 h-11 rounded-xl object-cover border border-slate-100 shrink-0">
+                        {% else %}
+                        <div class="w-11 h-11 rounded-xl bg-[#FAF9F6] border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                        </div>
+                        {% endif %}
+                        <div class="min-w-0 flex-1">
+                            <p class="font-extrabold text-slate-900 text-xs sm:text-sm break-words">{{ item.product_name }}</p>
+                            <p class="text-[11px] text-slate-500 font-medium mt-0.5">{{ item.quantity }} × TZS {{ item.unit_price|floatformat:0 }}</p>
+                        </div>
+                        <span class="shrink-0 font-black text-slate-900 text-xs sm:text-sm">TZS {{ item.subtotal|floatformat:0 }}</span>
+                    </li>
+                    {% endfor %}
+                </ul>
+
+                <div class="pt-3 border-t border-slate-100 flex items-baseline justify-between">
+                    <span class="text-[11px] font-extrabold text-slate-500 uppercase tracking-wider">Jumla</span>
+                    <span class="text-base sm:text-lg font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</span>
+                </div>
+            </div>
+
+            {% if order.notes %}
+            <div class="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 shadow-sm space-y-1">
+                <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Maelezo kutoka kwa mteja</span>
+                <p class="text-xs text-slate-800 font-medium break-words">{{ order.notes }}</p>
+            </div>
+            {% endif %}
+        </div>
+
+        <!-- Kulia: Mteja + Hadhi -->
+        <div class="space-y-4">
+
+            <!-- Mteja -->
+            <div class="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-sm">
+                <h3 class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Mteja & Uwasilishaji</h3>
+
+                <div>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Jina</span>
+                    <p class="font-black text-slate-900 text-sm mt-0.5 break-words">{{ order.customer_name }}</p>
+                </div>
+
+                <div>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Simu</span>
+                    <a href="tel:{{ order.customer_phone }}" class="font-black text-slate-900 text-sm mt-0.5 block hover:underline font-mono">{{ order.customer_phone }}</a>
+                </div>
+
+                <div>
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider block">Eneo la kupeleka</span>
+                    <p class="text-xs text-slate-800 font-bold mt-0.5 leading-relaxed break-words">
+                        {{ order.delivery_region }}{% if order.delivery_address %}, {{ order.delivery_address }}{% endif %}
+                    </p>
+                </div>
+            </div>
+
+            <!-- Badili hadhi -->
+            <div class="bg-white border border-slate-200 rounded-2xl sm:rounded-3xl p-4 sm:p-6 space-y-3 shadow-sm">
+                <h3 class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Badili Hadhi</h3>
+                <form method="POST" class="space-y-3">
+                    {% csrf_token %}
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-800 mb-1">Hadhi ya Oda</label>
+                        <select name="status" class="form-select text-xs">
+                            {% for code, label in order.STATUS_CHOICES %}
+                            <option value="{{ code }}" {% if order.status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[11px] font-extrabold text-slate-800 mb-1">Hadhi ya Malipo</label>
+                        <select name="payment_status" class="form-select text-xs">
+                            {% for code, label in order.PAYMENT_STATUS_CHOICES %}
+                            <option value="{{ code }}" {% if order.payment_status == code %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <button type="submit"
+                            class="w-full h-11 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
+                        Sasisha Hadhi
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

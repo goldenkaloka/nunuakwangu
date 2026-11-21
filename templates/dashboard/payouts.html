@@ -1,0 +1,208 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Waleti & Malipo - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="space-y-6">
+
+    <!-- Header & Info Banner -->
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Waleti & Malipo ya Mauzo</h2>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">
+                Nunua Kwangu hukata tozo nafuu ya <span class="font-bold text-slate-800">asilimia 1.5% tu</span> kwa mauzo yaliyokamilika. Malipo hutumwa moja kwa moja kila siku jioni.
+            </p>
+        </div>
+
+        {% if wallet.pending_balance > 0 %}
+        <form method="POST">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="request_payout">
+            <button type="submit" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-full shadow-sm transition active:scale-95">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                <span>Tuma Malipo Sasa (Disburse)</span>
+            </button>
+        </form>
+        {% endif %}
+    </div>
+
+    <!-- Alert / Explanation -->
+    <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 flex items-start space-x-3.5">
+        <div class="w-8 h-8 rounded-xl bg-[#FFDD00] text-black flex items-center justify-center shrink-0 font-black text-sm">
+            %
+        </div>
+        <div class="text-xs text-amber-900 leading-relaxed">
+            <strong class="font-extrabold">Mfumo wa Malipo ya Pamoja (1.5% Bulk Settlement):</strong>
+            Mteja akilipia oda mtandaoni kwa M-Pesa, Tigo Pesa au Airtel Money, fedha hukusanywa salama. Mfumo hukata tozo ya <span class="font-black text-slate-900">1.5% pekee</span>, na salio lako lililosalia (98.5%) hutumwa kila siku jioni moja kwa moja kwenye namba yako ya Lipa Namba au namba ya simu.
+        </div>
+    </div>
+
+    <!-- 4 Financial Metric Cards -->
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        
+        <!-- Pending Settlement -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Inayosubiri Malipo</span>
+                <span class="w-7 h-7 rounded-full bg-amber-100 text-amber-700 flex items-center justify-center text-xs font-bold">
+                    ⏳
+                </span>
+            </div>
+            <div class="text-2xl font-black text-slate-900">
+                TZS {{ wallet.pending_balance|floatformat:0 }}
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Salio halisi la kutumwa jioni hii (98.5%)</p>
+        </div>
+
+        <!-- Total Paid Out -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Jumla Iliyolipwa</span>
+                <span class="w-7 h-7 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center text-xs font-bold">
+                    ✓
+                </span>
+            </div>
+            <div class="text-2xl font-black text-emerald-600">
+                TZS {{ wallet.total_withdrawn|floatformat:0 }}
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Kiasi ulichotumiwa tangu kuanza</p>
+        </div>
+
+        <!-- Platform Fees (1.5%) -->
+        <div class="bg-white border border-slate-200 rounded-3xl p-5 shadow-sm">
+            <div class="flex items-center justify-between mb-2">
+                <span class="text-[11px] font-black text-slate-400 uppercase tracking-wider">Tozo ya Mfumo (1.5%)</span>
+                <span class="w-7 h-7 rounded-full bg-slate-100 text-slate-700 flex items-center justify-center text-xs font-bold">
+                    %
+                </span>
+            </div>
+            <div class="text-2xl font-black text-slate-800">
+                TZS {{ wallet.total_platform_fees|floatformat:0 }}
+            </div>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Tozo ya asilimia 1.5% iliyokatwa</p>
+        </div>
+
+        <!-- Payout Destination -->
+        <div class="bg-slate-900 text-white rounded-3xl p-5 shadow-sm flex flex-col justify-between">
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Akaunti ya Kupokelea</span>
+                    <span class="text-[10px] bg-[#FFDD00] text-black font-black px-2 py-0.5 rounded-full">
+                        {{ store.lipa_namba_type|default:"Simu ya Mfanyabiashara" }}
+                    </span>
+                </div>
+                <div class="text-lg font-black text-[#FFDD00] font-mono mt-1">
+                    {{ store.lipa_namba_number|default:store.whatsapp_number }}
+                </div>
+                <p class="text-[11px] text-slate-400 font-medium truncate">{{ store.lipa_namba_name|default:store.name }}</p>
+            </div>
+            <div class="mt-3 pt-2 border-t border-slate-800">
+                <a href="{% url 'dashboard:settings' %}" class="text-xs text-slate-300 hover:text-[#FFDD00] font-bold flex items-center space-x-1">
+                    <span>Badilisha Namba ya Kupokelea &rarr;</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Section 1: Orders Waiting For Daily Settlement -->
+    {% if unsettled_orders %}
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Oda Zilizolipwa Zinazosubiri Malipo ya Jioni</h3>
+                <p class="text-xs text-slate-500 font-medium">Mauzo haya yatalipwa kwenye namba yako wakati wa malipo ya pamoja.</p>
+            </div>
+            <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-black rounded-full">
+                {{ unsettled_orders.count }} Oda
+            </span>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-100 text-slate-400 font-black uppercase text-[10px]">
+                        <th class="py-2.5 px-3">Oda #</th>
+                        <th class="py-2.5 px-3">Mteja</th>
+                        <th class="py-2.5 px-3">Jumla (TZS)</th>
+                        <th class="py-2.5 px-3">Tozo ya 1.5%</th>
+                        <th class="py-2.5 px-3">Kiasi Chako (98.5%)</th>
+                        <th class="py-2.5 px-3">Tarehe</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for o in unsettled_orders %}
+                    <tr class="hover:bg-slate-50 transition font-medium">
+                        <td class="py-3 px-3 font-mono font-bold text-slate-900">#{{ o.order_number }}</td>
+                        <td class="py-3 px-3 text-slate-700">{{ o.customer_name }} ({{ o.customer_phone }})</td>
+                        <td class="py-3 px-3 font-bold text-slate-900">TZS {{ o.total_amount|floatformat:0 }}</td>
+                        <td class="py-3 px-3 text-rose-600 font-bold">-TZS {{ o.platform_fee|floatformat:0 }}</td>
+                        <td class="py-3 px-3 text-emerald-600 font-black">TZS {{ o.seller_amount|floatformat:0 }}</td>
+                        <td class="py-3 px-3 text-slate-400">{{ o.created_at|date:"d M, H:i" }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+    {% endif %}
+
+    <!-- Section 2: Payout History -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+            <div>
+                <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Historia ya Malipo Uliyotumiwa</h3>
+                <p class="text-xs text-slate-500 font-medium">Orodha ya fedha zote zilizotumwa kwenye Lipa Namba au namba yako ya simu.</p>
+            </div>
+            <span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-black rounded-full">
+                {{ payouts.count }} Malipo
+            </span>
+        </div>
+
+        {% if payouts %}
+        <div class="overflow-x-auto">
+            <table class="w-full text-left text-xs">
+                <thead>
+                    <tr class="border-b border-slate-100 text-slate-400 font-black uppercase text-[10px]">
+                        <th class="py-2.5 px-3">Namba ya Malipo</th>
+                        <th class="py-2.5 px-3">Tarehe</th>
+                        <th class="py-2.5 px-3">Mauzo Ghafi</th>
+                        <th class="py-2.5 px-3">Tozo (1.5%)</th>
+                        <th class="py-2.5 px-3">Kiasi Ulichopokea</th>
+                        <th class="py-2.5 px-3">Njia & Namba</th>
+                        <th class="py-2.5 px-3">Hadhi</th>
+                    </tr>
+                </thead>
+                <tbody class="divide-y divide-slate-100">
+                    {% for p in payouts %}
+                    <tr class="hover:bg-slate-50 transition font-medium">
+                        <td class="py-3 px-3 font-mono font-bold text-slate-900">{{ p.payout_reference }}</td>
+                        <td class="py-3 px-3 text-slate-500">{{ p.created_at|date:"d M Y, H:i" }}</td>
+                        <td class="py-3 px-3 text-slate-700">TZS {{ p.gross_amount|floatformat:0 }}</td>
+                        <td class="py-3 px-3 text-rose-500 font-semibold">-TZS {{ p.platform_fee|floatformat:0 }}</td>
+                        <td class="py-3 px-3 text-emerald-600 font-black text-sm">TZS {{ p.net_amount|floatformat:0 }}</td>
+                        <td class="py-3 px-3 text-slate-600">
+                            <span class="font-bold text-slate-900">{{ p.channel }}</span><br>
+                            <span class="font-mono text-[11px] text-slate-400">{{ p.account_number }}</span>
+                        </td>
+                        <td class="py-3 px-3">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-100 text-emerald-800">
+                                {{ p.get_status_display }}
+                            </span>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        {% else %}
+        <div class="text-center py-12 text-slate-400">
+            <svg class="w-12 h-12 mx-auto text-slate-300 mb-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 9V7a2 2 0 00-2-2H5a2 2 0 00-2 2v6a2 2 0 002 2h2m2 4h10a2 2 0 002-2v-6a2 2 0 00-2-2H9a2 2 0 00-2 2v6a2 2 0 002 2zm7-5a2 2 0 11-4 0 2 2 0 014 0z"/></svg>
+            <p class="text-sm font-bold text-slate-700">Bado haujafanya malipo yoyote</p>
+            <p class="text-xs text-slate-400 mt-1">Wateja wakianza kulipia oda zao, fedha zitaonekana hapa na kulipwa jioni kila siku.</p>
+        </div>
+        {% endif %}
+    </div>
+
+</div>
+{% endblock %}
