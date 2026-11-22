@@ -1,11 +1,13 @@
 import uuid
 from decimal import Decimal
+
 from django.db import models
 from django.db.models.signals import post_save
 from django.dispatch import receiver
 from django.utils import timezone
-from apps.stores.models import Store
+
 from apps.products.models import Product
+from apps.stores.models import Store
 
 PLATFORM_FEE_RATE = Decimal('0.015')  # Tozo ya Nunua Kwangu ni asilimia 1.5%
 

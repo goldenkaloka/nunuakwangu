@@ -1,14 +1,18 @@
-from django.db import models
-from django.conf import settings
-from django.utils.text import slugify
-from django.utils import timezone
 from datetime import timedelta
+
+from django.conf import settings
+from django.db import models
+from django.urls import reverse
+from django.utils import timezone
+from django.utils.text import slugify
+
 from nunua_kwangu.imaging import to_webp
+
 
 class Store(models.Model):
     owner = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, related_name='store')
     name = models.CharField(max_length=100, verbose_name="Jina la Duka")
-    slug = models.SlugField(max_length=60, unique=True, verbose_name="Store Handle / Bio Slug", help_text="Mfano: nunuakwangu.com/@juma-fashion")
+    slug = models.SlugField(max_length=60, unique=True, verbose_name="Store Handle / Bio Slug", help_text="Mfano: nunuakwangu.com/store/juma-fashion")
     logo = models.ImageField(upload_to='stores/logos/', blank=True, null=True, verbose_name="Nembo / Picha ya Duka")
     bio = models.TextField(blank=True, verbose_name="Maelezo Mafupi (Bio)", help_text="Maelezo yanayoonekana juu ya duka lako")
     location = models.CharField(max_length=150, blank=True, verbose_name="Mahali Lilipo Duka", help_text="Mfano: Kariakoo, Dar es Salaam")
@@ -21,6 +25,15 @@ class Store(models.Model):
     
     # Custom styling
     theme_color = models.CharField(max_length=20, default="#0F172A", verbose_name="Rangi ya Duka (Hex)", help_text="Mfano: #0F172A, #2563EB, #DC2626")
+
+    # Buyer-facing storefront experience (chosen by the seller)
+    experience = models.CharField(
+        max_length=20,
+        choices=[('classic', 'Classic'), ('brand', 'Brand')],
+        default='classic',
+        verbose_name="Muonekano wa Duka",
+        help_text="Muonekano ambao wateja wako watauona wanapofungua duka lako.",
+    )
     
     # Lipa Namba Details (For manual / direct mobile money payment option)
     lipa_namba_type = models.CharField(max_length=50, blank=True, verbose_name="Aina ya Lipa Namba", help_text="Mfano: M-Pesa Till, Tigo Lipa, Selcom Pay, CRDB Lipa")
@@ -96,7 +109,7 @@ class Store(models.Model):
         super().save(*args, **kwargs)
 
     def get_absolute_url(self):
-        return f"/@{self.slug}"
+        return reverse('storefront:store_home', args=[self.slug])
 
     def __str__(self):
         return f"{self.name} (@{self.slug})"

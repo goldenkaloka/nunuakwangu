@@ -1,0 +1,56 @@
+{% extends 'base.html' %}
+
+{% block title %}Sera ya Faragha - Nunua Kwangu{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#FAF9F6] py-10 px-4 sm:px-6">
+    <article class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 space-y-6">
+        <header class="space-y-1">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Nunua Kwangu</p>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Sera ya Faragha</h1>
+            <p class="text-xs text-slate-500 font-medium">Imesasishwa: Novemba 2026</p>
+        </header>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">1. Taarifa tunazokusanya</h2>
+            <p>Tunakusanya taarifa unazotupatia unapofungua duka au unapoweka oda: jina la biashara, namba ya simu, taarifa za bidhaa, na kwa mteja jina, namba ya simu na anwani ya kuletewa. Tunahifadhi pia kumbukumbu za malipo na taarifa za kiufundi kama anwani ya IP na aina ya kifaa kwa ajili ya usalama.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">2. Jinsi tunavyotumia taarifa</h2>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>Kuendesha duka lako na kuonyesha bidhaa kwa wateja.</li>
+                <li>Kukamilisha oda, uthibitisho wa malipo na mawasiliano kuhusu oda.</li>
+                <li>Kutuma taarifa kwa SMS au WhatsApp kuhusu oda na akaunti yako.</li>
+                <li>Kuzuia udanganyifu, matumizi mabaya na uvunjaji wa sheria.</li>
+            </ul>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">3. Kushirikiana na wengine</h2>
+            <p>Taarifa za malipo hushirikiwa na mtoa huduma wa malipo (kwa mfano MalipoPay) ili kukamilisha malipo. Taarifa za mawasiliano hushirikiwa na mtoa huduma wa SMS. Hatuuzi taarifa zako kwa matangazo ya wahusika wengine. Tunaweza kutoa taarifa pale sheria inapotulazimu.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">4. Uhifadhi na usalama</h2>
+            <p>Tunahifadhi taarifa kwa muda unaohitajika kuendesha huduma na kutimiza wajibu wa kisheria. Tunatumia hatua za kiufundi kama nywila zilizosimbwa (hashed), muunganisho salama (HTTPS) na ufikiaji uliodhibitiwa.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">5. Haki zako</h2>
+            <p>Unaweza kuomba kuona, kusahihisha au kufuta taarifa zako za akaunti kwa kuwasiliana nasi. Kumbuka kuwa tunaweza kuhitaji kuhifadhi baadhi ya kumbukumbu za malipo kwa mujibu wa sheria.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">6. Wasiliana nasi</h2>
+            <p>Kwa maswali kuhusu faragha, andika kwa <a href="mailto:{{ support_email }}" class="font-bold underline">{{ support_email }}</a>.</p>
+        </section>
+
+        <footer class="pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs font-bold text-slate-600">
+            <a href="{% url 'terms' %}" class="hover:text-black">Masharti ya Matumizi</a>
+            <a href="{% url 'returns' %}" class="hover:text-black">Sera ya Kurudisha</a>
+            <a href="/" class="hover:text-black">Nyumbani</a>
+        </footer>
+    </article>
+</div>
+{% endblock %}

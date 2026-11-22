@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+
+{% block title %}Sera ya Kurudisha Bidhaa - Nunua Kwangu{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#FAF9F6] py-10 px-4 sm:px-6">
+    <article class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 space-y-6">
+        <header class="space-y-1">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Nunua Kwangu</p>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Sera ya Kurudisha Bidhaa</h1>
+            <p class="text-xs text-slate-500 font-medium">Imesasishwa: Novemba 2026</p>
+        </header>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">1. Bidhaa zisizofaa</h2>
+            <p>Kama umepokea bidhaa isiyo sahihi, iliyoharibika au isiyoendana na maelezo ya duka, wasiliana na muuzaji mara moja kupitia namba ya WhatsApp iliyo kwenye ukurasa wa duka.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">2. Jinsi ya kuomba kurudisha</h2>
+            <ol class="list-decimal pl-5 space-y-1">
+                <li>Wasiliana na muuzaji ukiwa na namba ya oda (mfano NK-1A2B3C).</li>
+                <li>Eleza tatizo na tuma picha za bidhaa ikiwa inawezekana.</li>
+                <li>Kubaliana na muuzaji jinsi ya kurudisha na muda wake.</li>
+                <li>Muuzaji hushughulikia marejesho au bidhaa mbadala.</li>
+            </ol>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">3. Marejesho ya fedha</h2>
+            <p>Marejesho ya fedha hufanywa na muuzaji kwa njia ya malipo aliyotumia mteja, mara baada ya makubaliano. Nunua Kwangu haishikii bidhaa wala fedha za mauzo ya muuzaji.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">4. Migogoro</h2>
+            <p>Kama hamkuelewana na muuzaji, andika kwa <a href="mailto:{{ support_email }}" class="font-bold underline">{{ support_email }}</a> ukiwa na namba ya oda na maelezo ya tatizo. Tutasaidia kama mpatanishi.</p>
+        </section>
+
+        <footer class="pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs font-bold text-slate-600">
+            <a href="{% url 'privacy' %}" class="hover:text-black">Sera ya Faragha</a>
+            <a href="{% url 'terms' %}" class="hover:text-black">Masharti ya Matumizi</a>
+            <a href="/" class="hover:text-black">Nyumbani</a>
+        </footer>
+    </article>
+</div>
+{% endblock %}

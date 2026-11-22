@@ -1,5 +1,8 @@
 import os
+import socket
 from pathlib import Path
+
+from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
@@ -9,10 +12,20 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / '.env')
 
 # Quick-start development settings - unsuitable for production
-SECRET_KEY = os.getenv('SECRET_KEY', 'django-insecure-nunua-kwangu-dev-secret-key-123456789')
-DEBUG = os.getenv('DEBUG', 'True') == 'True'
+SECRET_KEY = os.getenv('SECRET_KEY', '')
+DEBUG = os.getenv('DEBUG', 'False') == 'True'
 
-ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', '*').split(',') if host.strip()]
+if not SECRET_KEY:
+    if DEBUG:
+        SECRET_KEY = 'django-insecure-nunua-kwangu-dev-secret-key-123456789'
+    else:
+        raise ImproperlyConfigured('SECRET_KEY must be set when DEBUG=False')
+
+ALLOWED_HOSTS = [host.strip() for host in os.getenv('ALLOWED_HOSTS', 'localhost,127.0.0.1').split(',') if host.strip()]
+if not DEBUG and not ALLOWED_HOSTS:
+    raise ImproperlyConfigured('ALLOWED_HOSTS must be set when DEBUG=False')
+if not DEBUG and '*' in ALLOWED_HOSTS:
+    raise ImproperlyConfigured("Wildcard '*' is not allowed in ALLOWED_HOSTS when DEBUG=False")
 
 # Behind nginx: trust the forwarded host/proto and the public origins.
 USE_X_FORWARDED_HOST = True
@@ -25,10 +38,11 @@ CSRF_TRUSTED_ORIGINS = [
 
 # Basic production hardening (safe on plain HTTP too).
 SECURE_CONTENT_TYPE_NOSNIFF = True
-SECURE_REFERRER_POLICY = 'same-origin'
-X_FRAME_OPTIONS = 'SAMEORIGIN'
-CSRF_COOKIE_SECURE = os.getenv('SECURE_COOKIES', 'False') == 'True'
-SESSION_COOKIE_SECURE = os.getenv('SECURE_COOKIES', 'False') == 'True'
+SECURE_REFERRER_POLICY = 'strict-origin-when-cross-origin'
+X_FRAME_OPTIONS = 'DENY'
+SECURE_COOKIES = os.getenv('SECURE_COOKIES', 'False' if DEBUG else 'True') == 'True'
+CSRF_COOKIE_SECURE = SECURE_COOKIES
+SESSION_COOKIE_SECURE = SECURE_COOKIES
 
 # Application definition
 INSTALLED_APPS = [
@@ -39,7 +53,10 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
-    
+
+    # Third-party
+    'axes',
+
     # Internal project apps
     'apps.accounts',
     'apps.stores',
@@ -61,6 +78,7 @@ MIDDLEWARE = [
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'nunua_kwangu.middleware.NoCacheHTMLMiddleware',
+    'axes.middleware.AxesMiddleware',
 ]
 
 ROOT_URLCONF = 'nunua_kwangu.urls'
@@ -95,7 +113,6 @@ DB_HOST = os.getenv('DB_HOST', '')
 DB_PORT = os.getenv('DB_PORT', '5432')
 
 # Check if running inside docker or if DB_HOST is 'db' outside docker
-import socket
 can_resolve_db = False
 if DB_HOST:
     try:
@@ -125,6 +142,22 @@ else:
 
 # Custom User Model
 AUTH_USER_MODEL = 'accounts.User'
+
+AUTHENTICATION_BACKENDS = [
+    'axes.backends.AxesStandaloneBackend',
+    'apps.accounts.backends.PhoneOrUsernameBackend',
+]
+
+# --- Login brute-force protection (django-axes) ---
+# The middleware and the auth backend each record a failure, so the effective
+# number of wrong-password tries before lockout is about half this value.
+AXES_FAILURE_LIMIT = int(os.getenv('AXES_FAILURE_LIMIT', '10'))
+AXES_COOLOFF_TIME = int(os.getenv('AXES_COOLOFF_TIME_HOURS', '1'))
+# Lock a username+IP pair, not an entire shared IP (NAT) for every user.
+AXES_LOCKOUT_PARAMETERS = [['username', 'ip_address']]
+AXES_RESET_ON_SUCCESS = True
+AXES_ENABLE_ACCESS_FAILURE_LOG = True
+AXES_LOCKOUT_TEMPLATE = 'accounts/lockout.html'
 
 # Password validation
 AUTH_PASSWORD_VALIDATORS = [
@@ -224,6 +257,15 @@ CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_ALWAYS_EAGER', 'False') == 'True'
 SMS_GATEWAY_PROVIDER = os.getenv('SMS_GATEWAY_PROVIDER', 'console')
 PAYMENT_GATEWAY_PROVIDER = os.getenv('PAYMENT_GATEWAY_PROVIDER', 'malipopay')
 
+# Beem Africa SMS (same account/sender as OrbitR)
+BEEM_API_KEY = os.getenv('BEEM_API_KEY', '')
+BEEM_SECRET_KEY = os.getenv('BEEM_SECRET_KEY', '')
+BEEM_SENDER_ID = os.getenv('BEEM_SENDER_ID', 'NUNUAKWANGU')
+BEEM_BASE_URL = os.getenv('BEEM_BASE_URL', 'https://apisms.beem.africa')
+
+# Send order/dispatch SMS only when enabled (each message costs credits).
+SMS_OPERATIONAL_ENABLED = os.getenv('SMS_OPERATIONAL_ENABLED', 'True') == 'True'
+
 # MalipoPay Gateway Configuration
 MALIPOPAY_API_TOKEN = os.getenv('MALIPOPAY_API_TOKEN', '')
 MALIPOPAY_ENVIRONMENT = os.getenv('MALIPOPAY_ENVIRONMENT', 'sandbox')
@@ -239,7 +281,35 @@ PLATFORM_LIPA_NUMBER = os.getenv('PLATFORM_LIPA_NUMBER', '0616622485')
 PLATFORM_LIPA_NAME = os.getenv('PLATFORM_LIPA_NAME', 'NUNUA KWANGU')
 PLATFORM_LIPA_TYPE = os.getenv('PLATFORM_LIPA_TYPE', 'M-Pesa / Tigo / Airtel')
 PLATFORM_DONATE_URL = os.getenv('PLATFORM_DONATE_URL', 'https://app.malipopay.co.tz/pay/donatenunuakwangu')
+PLATFORM_SUPPORT_EMAIL = os.getenv('PLATFORM_SUPPORT_EMAIL', 'msaada@nunuakwangu.com')
 SUBSCRIPTION_AMOUNT_TZS = int(os.getenv('SUBSCRIPTION_AMOUNT_TZS', '1000'))
+
+# --- Cloudflare Turnstile (optional registration captcha) ---
+TURNSTILE_SITE_KEY = os.getenv('TURNSTILE_SITE_KEY', '')
+TURNSTILE_SECRET_KEY = os.getenv('TURNSTILE_SECRET_KEY', '')
+
+# --- Privacy-friendly analytics (optional: Plausible/Umami script) ---
+ANALYTICS_SCRIPT_URL = os.getenv('ANALYTICS_SCRIPT_URL', '')
+ANALYTICS_DOMAIN = os.getenv('ANALYTICS_DOMAIN', '')
+
+# --- Error monitoring (optional) ---
+SENTRY_DSN = os.getenv('SENTRY_DSN', '')
+SENTRY_ENVIRONMENT = os.getenv('SENTRY_ENVIRONMENT', 'production' if not DEBUG else 'development')
+if SENTRY_DSN:
+    try:
+        import sentry_sdk
+        from sentry_sdk.integrations.celery import CeleryIntegration
+        from sentry_sdk.integrations.django import DjangoIntegration
+
+        sentry_sdk.init(
+            dsn=SENTRY_DSN,
+            environment=SENTRY_ENVIRONMENT,
+            integrations=[DjangoIntegration(), CeleryIntegration()],
+            traces_sample_rate=float(os.getenv('SENTRY_TRACES_SAMPLE_RATE', '0.0')),
+            send_default_pii=False,
+        )
+    except ImportError:
+        pass
 
 # Container-friendly logging (gunicorn/celery write to stdout/stderr).
 LOGGING = {

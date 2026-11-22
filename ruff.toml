@@ -1,0 +1,19 @@
+exclude = [
+    "venv",
+    "staticfiles",
+    "media",
+    "_test_media_*",
+    "_tm_*",
+    "_mk_test",
+    "**/migrations/*",
+]
+
+line-length = 120
+target-version = "py311"
+
+[lint]
+select = ["E4", "E7", "E9", "F", "I"]
+
+[lint.per-file-ignores]
+"test_system.py" = ["E402"]
+

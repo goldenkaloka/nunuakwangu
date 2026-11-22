@@ -3,7 +3,8 @@ import re
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm
-from django.utils.text import slugify
+
+from .utils import find_user_by_phone, normalize_tz_phone
 
 User = get_user_model()
 
@@ -22,6 +23,16 @@ LIPA_NAMBA_CHOICES = [
 ]
 
 class SimpleSellerRegistrationForm(forms.Form):
+    # Honeypot: real users never see or fill this field.
+    company_website = forms.CharField(
+        required=False,
+        widget=forms.TextInput(attrs={
+            'class': 'hidden',
+            'tabindex': '-1',
+            'autocomplete': 'off',
+            'aria-hidden': 'true',
+        }),
+    )
     business_name = forms.CharField(
         max_length=100,
         label="Jina la Biashara / Duka",
@@ -92,13 +103,21 @@ class SimpleSellerRegistrationForm(forms.Form):
 
     def clean_phone_number(self):
         phone = self.cleaned_data.get('phone_number', '').strip()
-        cleaned = "".join(filter(str.isdigit, phone))
-        if len(cleaned) < 9:
-            raise forms.ValidationError("Weka namba sahihi ya simu.")
-        return phone
+        normalized = normalize_tz_phone(phone)
+        if not normalized:
+            raise forms.ValidationError("Weka namba sahihi ya simu (mfano 0754123456).")
+        if find_user_by_phone(normalized):
+            raise forms.ValidationError(
+                "Namba hii ya simu tayari ina akaunti. Ingia kwenye duka lako au tumia namba nyingine."
+            )
+        return normalized
 
     def clean(self):
         cleaned_data = super().clean()
+
+        if cleaned_data.get('company_website'):
+            raise forms.ValidationError("Usajili haukukamilika. Tafadhali jaribu tena.")
+
         password = cleaned_data.get('password')
         password_confirm = cleaned_data.get('password_confirm')
 
@@ -116,13 +135,72 @@ class SimpleSellerRegistrationForm(forms.Form):
 
         return cleaned_data
 
+class PasswordResetRequestForm(forms.Form):
+    phone_number = forms.CharField(
+        max_length=20,
+        label="Namba ya Simu",
+        widget=forms.TextInput(attrs={
+            'placeholder': '07XXXXXXXX',
+            'class': 'form-input',
+            'type': 'tel',
+            'autocomplete': 'tel',
+        }),
+    )
+
+    def clean_phone_number(self):
+        phone = self.cleaned_data.get('phone_number', '').strip()
+        if not normalize_tz_phone(phone):
+            raise forms.ValidationError("Weka namba sahihi ya simu (mfano 0754123456).")
+        return phone
+
+
+class PasswordResetVerifyForm(forms.Form):
+    code = forms.CharField(
+        max_length=6,
+        min_length=6,
+        label="Msimbo wa Uthibitisho",
+        widget=forms.TextInput(attrs={
+            'placeholder': '123456',
+            'class': 'form-input text-center tracking-[0.5em] font-mono',
+            'inputmode': 'numeric',
+            'autocomplete': 'one-time-code',
+        }),
+    )
+    password = forms.CharField(
+        label="Nenosiri Jipya",
+        widget=forms.PasswordInput(attrs={
+            'placeholder': 'Weka nenosiri jipya',
+            'class': 'form-input',
+            'autocomplete': 'new-password',
+        }),
+    )
+    password_confirm = forms.CharField(
+        label="Thibitisha Nenosiri Jipya",
+        widget=forms.PasswordInput(attrs={
+            'placeholder': 'Rudia nenosiri jipya',
+            'class': 'form-input',
+            'autocomplete': 'new-password',
+        }),
+    )
+
+    def clean(self):
+        cleaned_data = super().clean()
+        password = cleaned_data.get('password')
+        password_confirm = cleaned_data.get('password_confirm')
+        if password and password_confirm and password != password_confirm:
+            self.add_error('password_confirm', "Manenosiri hayafanani. Tafadhali rudia kwa usahihi.")
+        return cleaned_data
+
+
 class SellerLoginForm(AuthenticationForm):
     username = forms.CharField(
-        label="Namba ya Simu au Jina la Mtumiaji",
+        label="Namba ya Simu",
         widget=forms.TextInput(attrs={
-            'placeholder': 'Namba ya simu au username',
+            'placeholder': '07XXXXXXXX',
             'class': 'form-input',
-            'autocomplete': 'username'
+            'type': 'tel',
+            'inputmode': 'numeric',
+            'autocomplete': 'username',
         })
     )
     password = forms.CharField(

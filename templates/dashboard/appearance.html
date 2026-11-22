@@ -1,0 +1,158 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Muonekano wa Duka - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-4xl mx-auto space-y-6">
+
+    {% if welcome %}
+    <div class="bg-[#FFDD00] border-2 border-slate-900 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+        <div>
+            <h2 class="text-lg sm:text-xl font-black text-slate-900">Hatua ya mwisho: chagua muonekano wa duka lako</h2>
+            <p class="text-xs sm:text-sm font-medium text-slate-800 mt-1">
+                Hii ndiyo watu wataona wanapofungua link yako. Unaweza kuubadilisha wakati wowote.
+            </p>
+        </div>
+        <a href="{% url 'dashboard:overview' %}" class="shrink-0 text-xs font-black text-slate-900 underline underline-offset-4">Baadaye &rarr;</a>
+    </div>
+    {% endif %}
+
+    <div class="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+            <h2 class="text-2xl font-black text-slate-900 tracking-tight">Muonekano wa Duka</h2>
+            <p class="text-xs text-slate-500 font-medium mt-1">
+                Chagua jinsi wateja wanavyoona space . Bidhaa, oda na kategori  hazibadiliki.
+            </p>
+        </div>
+        <a href="{{ store.get_absolute_url }}" target="_blank" rel="noopener"
+           class="inline-flex items-center justify-center px-4 py-2 bg-white border border-slate-200 rounded-full text-xs font-black text-slate-800 hover:bg-slate-50 transition shrink-0">
+            Fungua Duka &rarr;
+        </a>
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        {% for card in experience_cards %}
+        <div class="bg-white rounded-3xl border-2 {% if card.key == current.key %}border-slate-900 shadow-sm{% else %}border-slate-200{% endif %} p-4 sm:p-5 flex flex-col">
+
+            <!-- Preview mockup -->
+            <div class="rounded-2xl overflow-hidden border border-slate-200 shrink-0">
+                {% if card.key == 'classic' %}
+                <div class="aspect-[4/3] bg-[#FAF9F6] p-2.5 flex flex-col gap-1.5">
+                    <div class="bg-white rounded-lg border border-slate-200 px-2 py-1.5 flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-md bg-slate-900 shrink-0"></span>
+                        <span class="h-1.5 w-10 rounded bg-slate-800"></span>
+                        <span class="ml-auto h-4 w-12 rounded-full bg-slate-900"></span>
+                    </div>
+                    <div class="h-5 rounded-full bg-slate-200 flex items-center px-2">
+                        <span class="h-1 w-10 rounded bg-slate-300"></span>
+                    </div>
+                    <div class="bg-slate-900 rounded-lg flex-1 relative overflow-hidden">
+                        <div class="absolute left-2 top-2 space-y-1">
+                            <span class="block h-1.5 w-8 rounded bg-[#FFDD00]"></span>
+                            <span class="block h-2 w-24 rounded bg-white/90"></span>
+                            <span class="block h-1.5 w-16 rounded bg-white/40"></span>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-4 gap-1.5">
+                        {% for i in "1234" %}
+                        <div class="bg-white rounded-md border border-slate-200 p-1 space-y-1">
+                            <div class="aspect-square rounded bg-slate-100"></div>
+                            <div class="h-1 w-full rounded bg-slate-300"></div>
+                            <div class="h-1 w-2/3 rounded bg-[#FFDD00]"></div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% else %}
+                <div class="aspect-[4/3] bg-white flex flex-col">
+                    <div class="border-b border-black/5 px-3 py-2 flex items-center gap-1.5">
+                        <span class="w-4 h-4 rounded-full bg-slate-950 shrink-0"></span>
+                        <span class="h-1.5 w-10 rounded bg-slate-900"></span>
+                        <span class="ml-auto flex items-center gap-1.5">
+                            <span class="w-3 h-3 rounded-full bg-slate-200"></span>
+                            <span class="w-3 h-3 rounded-full bg-slate-200"></span>
+                        </span>
+                    </div>
+                    <div class="flex-1 px-3 py-3 flex flex-col">
+                        <div class="text-center space-y-1">
+                            <span class="block h-1 w-12 rounded bg-slate-200 mx-auto"></span>
+                            <span class="block h-2.5 w-28 rounded bg-slate-900 mx-auto"></span>
+                            <span class="block h-1.5 w-36 rounded bg-slate-200 mx-auto"></span>
+                            <span class="block h-4 w-16 rounded-full bg-slate-950 mx-auto mt-1.5"></span>
+                        </div>
+                        <div class="mt-2.5 rounded-xl bg-[#f5f5f7] flex-1"></div>
+                        <div class="mt-2 grid grid-cols-2 gap-2">
+                            <div class="space-y-1">
+                                <div class="aspect-[4/3] rounded-lg bg-[#f5f5f7]"></div>
+                                <span class="block h-1 w-14 rounded bg-slate-900"></span>
+                                <span class="block h-1 w-8 rounded bg-slate-300"></span>
+                            </div>
+                            <div class="space-y-1">
+                                <div class="aspect-[4/3] rounded-lg bg-[#f5f5f7]"></div>
+                                <span class="block h-1 w-12 rounded bg-slate-900"></span>
+                                <span class="block h-1 w-8 rounded bg-slate-300"></span>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="bg-[#f5f5f7] h-6 px-3 flex items-center">
+                        <span class="h-1 w-24 rounded bg-slate-300"></span>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+
+            <div class="mt-4 flex items-start justify-between gap-2">
+                <div>
+                    <h3 class="text-base font-black text-slate-900">{{ card.label }}</h3>
+                    <p class="text-[11px] text-slate-500 font-medium">{{ card.tagline }}</p>
+                </div>
+                {% if card.key == current.key %}
+                <span class="shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-[#FFDD00] text-black border border-black/10">Inatumika</span>
+                {% endif %}
+            </div>
+
+            <p class="mt-2 text-xs text-slate-600 font-medium leading-relaxed">{{ card.description }}</p>
+
+            <ul class="mt-3 space-y-1">
+                {% for point in card.points %}
+                <li class="flex items-center gap-1.5 text-[11px] font-bold text-slate-700">
+                    <svg class="w-3.5 h-3.5 text-emerald-600 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                    {{ point }}
+                </li>
+                {% endfor %}
+            </ul>
+
+            <div class="mt-4 pt-4 border-t border-slate-100 flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <a href="{{ card.preview_url }}" target="_blank" rel="noopener"
+                   class="inline-flex items-center justify-center px-4 py-2.5 bg-white border-2 border-slate-900 text-slate-900 text-xs font-black rounded-full hover:bg-slate-50 transition">
+                    Tazama kwa bidhaa zako &rarr;
+                </a>
+                {% if card.key == current.key %}
+                <span class="inline-flex items-center justify-center px-4 py-2.5 bg-slate-100 text-slate-500 text-xs font-black rounded-full">
+                    Unatumia huu
+                </span>
+                {% else %}
+                <form method="POST" class="sm:ml-auto">
+                    {% csrf_token %}
+                    <input type="hidden" name="experience" value="{{ card.key }}">
+                    <button type="submit"
+                            class="w-full inline-flex items-center justify-center px-4 py-2.5 bg-slate-900 hover:bg-slate-800 text-white text-xs font-black rounded-full transition">
+                        Tumia {{ card.label }}
+                    </button>
+                </form>
+                {% endif %}
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6">
+        <h3 class="text-sm font-black text-slate-900">Mabadiliko ni salama</h3>
+        <p class="text-xs text-slate-600 font-medium mt-1 leading-relaxed">
+            Kubadilisha muonekano hakufuti bidhaa, picha, kategoria, oda wala link ya duka lako.
+            Ukirudi kwenye muonekano ulioutumia awali, kila kitu kinakaa kama ulivyokiacha.
+        </p>
+    </div>
+
+</div>
+{% endblock %}

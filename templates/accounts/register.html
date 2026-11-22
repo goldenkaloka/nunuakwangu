@@ -5,8 +5,11 @@
 {% block title %}Fungua Duka Lako - Nunua Kwangu{% endblock %}
 
 {% block content %}
+<style>[x-cloak] { display: none !important; }</style>
+<noscript><style>[x-cloak] { display: block !important; }</style></noscript>
 <div class="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-4">
-    <div class="w-full max-w-sm bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm">
+    <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm"
+         x-data="{ step: {% if not form.is_bound or form.business_name.errors or form.phone_number.errors or form.password.errors or form.password_confirm.errors or form.non_field_errors %}1{% else %}2{% endif %} }">
 
         <!-- Header -->
         <div class="text-center space-y-1">
@@ -16,33 +19,91 @@
                 </span>
             </a>
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Fungua Duka Lako</h1>
-            <p class="text-xs text-slate-500 font-medium">Inachukua sekunde 30 tu kuanza kuuza</p>
+            <p class="text-xs text-slate-500 font-medium">Bure &middot; Bila kodi ya mwezi &middot; Malipo moja kwa moja</p>
+        </div>
+
+        <!-- Error summary -->
+        {% if form.errors %}
+        <div class="bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl p-4 space-y-1">
+            <p class="text-xs font-black">Kuna sehemu zinahitaji marekebisho:</p>
+            <ul class="list-disc pl-4 text-xs font-medium space-y-0.5">
+                {% for field in form %}{% for error in field.errors %}<li>{{ error }}</li>{% endfor %}{% endfor %}
+                {% for error in form.non_field_errors %}<li>{{ error }}</li>{% endfor %}
+            </ul>
+        </div>
+        {% endif %}
+
+        <!-- Step indicator -->
+        <div class="flex items-center justify-center gap-2 text-[10px] font-black uppercase tracking-wider">
+            <span class="px-3 py-1 rounded-full border transition"
+                  :class="step === 1 ? 'bg-black text-white border-black' : 'bg-white text-slate-400 border-slate-200'">1. Taarifa zako</span>
+            <span class="w-4 h-px bg-slate-300"></span>
+            <span class="px-3 py-1 rounded-full border transition"
+                  :class="step === 2 ? 'bg-black text-white border-black' : 'bg-white text-slate-400 border-slate-200'">2. Malipo (hiari)</span>
         </div>
 
         <form method="POST" class="space-y-4">
             {% csrf_token %}
 
-            <div>
-                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Jina la Biashara au Duka</label>
-                {{ form.business_name }}
-                {% if form.business_name.errors %}
-                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.business_name.errors.0 }}</p>
-                {% endif %}
-            </div>
+            <!-- STEP 1: required basics -->
+            <fieldset x-ref="step1" x-show="step === 1" class="space-y-4 border-0 p-0 m-0">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Jina la Biashara au Duka</label>
+                    {{ form.business_name }}
+                    {% if form.business_name.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.business_name.errors.0 }}</p>
+                    {% endif %}
+                </div>
 
-            <div>
-                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Namba ya Simu (WhatsApp)</label>
-                {{ form.phone_number }}
-                {% if form.phone_number.errors %}
-                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.phone_number.errors.0 }}</p>
-                {% endif %}
-            </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Namba ya Simu (WhatsApp)</label>
+                    {{ form.phone_number }}
+                    {% if form.phone_number.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.phone_number.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-[10px] text-slate-400 font-medium mt-1">Mteja atawasiliana nawe kwa namba hii.</p>
+                </div>
 
-            <!-- Namba ya Kupokelea Malipo (Lipa Namba) -->
-            <div class="pt-4 border-t border-slate-100 space-y-3">
-                <div class="flex items-center justify-between">
-                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-500">Namba ya Kupokelea Malipo</p>
-                    <span class="text-[10px] font-bold text-slate-400">Hiari</span>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Nenosiri</label>
+                    <div class="relative">
+                        {{ form.password }}
+                        <button type="button" onclick="togglePassword(this)"
+                                class="absolute inset-y-0 right-3 text-[10px] font-black uppercase text-slate-400 hover:text-slate-700"
+                                aria-label="Onyesha au ficha nenosiri">Onyesha</button>
+                    </div>
+                    {% if form.password.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.password.errors.0 }}</p>
+                    {% endif %}
+                    <p class="text-[10px] text-slate-400 font-medium mt-1">Angalau herufi 8.</p>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Thibitisha Nenosiri</label>
+                    <div class="relative">
+                        {{ form.password_confirm }}
+                        <button type="button" onclick="togglePassword(this)"
+                                class="absolute inset-y-0 right-3 text-[10px] font-black uppercase text-slate-400 hover:text-slate-700"
+                                aria-label="Onyesha au ficha nenosiri">Onyesha</button>
+                    </div>
+                    {% if form.password_confirm.errors %}
+                    <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.password_confirm.errors.0 }}</p>
+                    {% endif %}
+                </div>
+
+                <button type="button" @click="if (typeof $refs.step1.reportValidity !== 'function' || $refs.step1.reportValidity()) step = 2"
+                        class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                    Endelea &rarr;
+                </button>
+            </fieldset>
+
+            <!-- STEP 2: optional payment setup -->
+            <fieldset x-show="step === 2" x-cloak class="space-y-4 border-0 p-0 m-0">
+                <div class="pt-1 border-t border-slate-100">
+                    <p class="text-[11px] font-black uppercase tracking-wider text-slate-500 mt-3">Namba ya Kupokelea Malipo</p>
+                    <p class="text-[11px] text-slate-500 font-medium mt-1">
+                        Hiari — unaweza kuongeza baadaye kwenye <span class="font-bold">Mipangilio</span>.
+                    </p>
                 </div>
 
                 <div>
@@ -70,36 +131,39 @@
                     {% endif %}
                     <p class="text-[10px] text-slate-400 font-medium mt-1">Jina linaloonekana mteja akituma pesa. Ukiiacha wazi, tutatumia jina la duka.</p>
                 </div>
-            </div>
 
-            <div>
-                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Nenosiri</label>
-                {{ form.password }}
-                {% if form.password.errors %}
-                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.password.errors.0 }}</p>
+                {{ form.company_website }}
+
+                {% if turnstile_site_key %}
+                <div class="cf-turnstile flex justify-center" data-sitekey="{{ turnstile_site_key }}" data-theme="light"></div>
+                <script src="https://challenges.cloudflare.com/turnstile/v0/api.js" async defer></script>
                 {% endif %}
-            </div>
 
-            <div>
-                <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Thibitisha Nenosiri</label>
-                {{ form.password_confirm }}
-                {% if form.password_confirm.errors %}
-                <p class="text-rose-600 text-xs mt-1 font-bold">{{ form.password_confirm.errors.0 }}</p>
-                {% endif %}
-            </div>
-
-            <div class="pt-2">
-                <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
-                    Anza bure sasa &rarr;
-                </button>
-            </div>
+                <div class="space-y-2 pt-1">
+                    <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                        Anza bure sasa &rarr;
+                    </button>
+                    <button type="button" @click="step = 1"
+                            class="w-full py-2 text-xs font-bold text-slate-500 hover:text-black transition">
+                        &larr; Rudi kwenye taarifa zako
+                    </button>
+                </div>
+            </fieldset>
         </form>
 
         <div class="text-center pt-2 border-t border-slate-100 text-xs text-slate-500 font-medium">
-            Tayari unalo duka? 
+            Tayari unalo duka?
             <a href="{% url 'accounts:login' %}" class="font-extrabold text-slate-900 hover:underline">Ingia hapa</a>
         </div>
 
     </div>
 </div>
+<script>
+function togglePassword(button) {
+    var input = button.parentElement.querySelector('input');
+    var show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.textContent = show ? 'Ficha' : 'Onyesha';
+}
+</script>
 {% endblock %}

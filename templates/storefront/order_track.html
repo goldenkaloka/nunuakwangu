@@ -1,0 +1,125 @@
+{% extends 'base.html' %}
+
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block title %}Fuatilia Oda - {{ store.name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-black{% else %}bg-[#FAF9F6] selection:bg-[#FFDD00] selection:text-black{% endif %} py-8 px-4 sm:px-6 flex justify-center"
+     {% if store.experience == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}>
+    <div class="w-full max-w-xl space-y-5 my-auto">
+
+        <div class="text-center space-y-1">
+            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Fuatilia Oda Yako</h1>
+            <p class="text-xs text-slate-500 font-medium">Weka namba ya oda na namba ya simu uliyotumia</p>
+        </div>
+
+        {% if error %}
+        <div class="bg-rose-50 border border-rose-200 text-rose-900 text-xs font-bold rounded-2xl p-4">
+            {{ error }}
+        </div>
+        {% endif %}
+
+        <div class="bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-sm{% endif %} p-6">
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Namba ya Oda</label>
+                    <input type="text" name="order_number" required placeholder="NK-1A2B3C" value="{{ request.POST.order_number }}"
+                           class="form-input uppercase font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1.5">Namba ya Simu</label>
+                    <input type="tel" name="phone" required placeholder="0754XXXXXX" value="{{ request.POST.phone }}"
+                           class="form-input font-mono">
+                </div>
+                <button type="submit" class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} font-black rounded-full transition text-sm active:scale-[0.98]">
+                    Angalia Oda
+                </button>
+            </form>
+        </div>
+
+        {% if order %}
+        <div class="bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-sm{% endif %} p-6 space-y-4"
+             {% if order.payment_status == 'pending_verification' %}
+             x-data="{
+                checking: false,
+                checkPayment() {
+                    this.checking = true;
+                    fetch('{% url 'storefront:verify_payment' store.slug order.order_number %}', {
+                        method: 'POST',
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'X-CSRFToken': '{{ csrf_token }}'
+                        }
+                    })
+                    .then(res => res.json())
+                    .then(data => { if (data.status === 'paid') window.location.reload(); })
+                    .finally(() => { this.checking = false; });
+                }
+             }"
+             {% endif %}>
+
+            <div class="flex items-start justify-between gap-3">
+                <div>
+                    <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Namba ya Oda</p>
+                    <p class="font-mono font-black text-lg text-slate-900">{{ order.order_number }}</p>
+                </div>
+                <span class="text-[10px] font-black uppercase px-3 py-1 rounded-full border
+                    {% if order.status == 'delivered' %}bg-emerald-50 border-emerald-200 text-emerald-700
+                    {% elif order.status == 'cancelled' %}bg-rose-50 border-rose-200 text-rose-700
+                    {% else %}bg-amber-50 border-amber-200 text-amber-700{% endif %}">
+                    {{ order.get_status_display }}
+                </span>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Malipo</p>
+                    <p class="font-bold text-slate-900">{{ order.get_payment_status_display }}</p>
+                </div>
+                <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <p class="text-[10px] font-bold uppercase text-slate-400">Jumla</p>
+                    <p class="font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</p>
+                </div>
+            </div>
+
+            <div class="border-t border-slate-100 pt-3 space-y-2">
+                {% for item in order.items.all %}
+                <div class="flex items-center justify-between text-xs">
+                    <span class="font-bold text-slate-700">{{ item.quantity }}x {{ item.product_name }}</span>
+                    <span class="font-bold text-slate-900">TZS {{ item.subtotal|floatformat:0 }}</span>
+                </div>
+                {% endfor %}
+            </div>
+
+            <div class="text-xs text-slate-500 font-medium">
+                Kuletewa: {{ order.delivery_region }}, {{ order.delivery_address }}
+            </div>
+
+            {% if order.payment_status == 'pending_verification' %}
+            <button type="button" @click="checkPayment()" :disabled="checking"
+                    class="w-full py-3 bg-slate-900 hover:bg-slate-800 disabled:opacity-60 text-white rounded-full text-xs font-black transition">
+                <span x-text="checking ? 'Inakagua...' : 'Kagua Hali ya Malipo'"></span>
+            </button>
+            {% endif %}
+
+            {% if whatsapp_link %}
+            <a href="{{ whatsapp_link }}" target="_blank"
+               class="block text-center text-xs text-slate-800 font-bold hover:underline">
+                Wasiliana na muuzaji WhatsApp
+            </a>
+            {% endif %}
+        </div>
+        {% endif %}
+
+        <div class="text-center">
+            <a href="{% url 'storefront:store_home' store.slug %}"
+               class="inline-flex items-center py-2 px-4 text-xs font-extrabold text-slate-700 hover:text-black bg-slate-100 hover:bg-slate-200 rounded-full transition">
+                &larr; Rudi kwenye duka la {{ store.name }}
+            </a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

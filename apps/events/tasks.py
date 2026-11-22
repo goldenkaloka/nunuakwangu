@@ -1,7 +1,10 @@
 import logging
+
 from celery import shared_task
-from apps.orders.models import Order
+from django.conf import settings
+
 from apps.gateways.sms import get_sms_gateway
+from apps.orders.models import Order
 
 logger = logging.getLogger(__name__)
 
@@ -13,6 +16,9 @@ def task_send_order_created_notifications(self, order_id):
     """
     try:
         order = Order.objects.select_related('store').get(id=order_id)
+        if not settings.SMS_OPERATIONAL_ENABLED:
+            logger.info("Operational SMS disabled; skipping order #%s notifications.", order.order_number)
+            return {"status": "disabled", "order_id": order_id}
         store = order.store
         sms_gateway = get_sms_gateway()
 
@@ -69,6 +75,9 @@ def task_send_payment_confirmed_notification(self, order_id):
     """
     try:
         order = Order.objects.select_related('store').get(id=order_id)
+        if not settings.SMS_OPERATIONAL_ENABLED:
+            logger.info("Operational SMS disabled; skipping payment SMS for order #%s.", order.order_number)
+            return {"status": "disabled", "order_id": order_id}
         sms_gateway = get_sms_gateway()
         msg = (
             f"Habari {order.customer_name}, malipo ya TZS {order.total_amount:,.0f} "

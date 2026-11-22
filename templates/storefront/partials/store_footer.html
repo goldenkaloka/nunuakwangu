@@ -1,0 +1,21 @@
+<footer class="bg-white border-t border-slate-200 mt-12 py-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
+    <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
+        <div class="flex items-center space-x-3">
+            <div class="w-8 h-8 rounded-lg bg-slate-900 text-[#FFDD00] font-black text-sm flex items-center justify-center">
+                {{ store.name|slice:":1"|upper }}
+            </div>
+            <div>
+                <p class="font-extrabold text-slate-900">{{ store.name }}</p>
+                <p class="text-[11px] text-slate-400">© 2026 Haki zote zimehifadhiwa.</p>
+            </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-x-4 gap-y-1 text-[11px] text-slate-400">
+            <a href="{% url 'storefront:track_order' store.slug %}" class="font-bold hover:text-slate-900">Fuatilia Oda</a>
+            <a href="{% url 'privacy' %}" class="hover:text-slate-900">Faragha</a>
+            <a href="{% url 'terms' %}" class="hover:text-slate-900">Masharti</a>
+            <a href="{% url 'returns' %}" class="hover:text-slate-900">Kurudisha</a>
+            <span>Imewezeshwa na <a href="/" class="font-black text-slate-900 hover:underline">Nunua Kwangu</a></span>
+        </div>
+    </div>
+</footer>

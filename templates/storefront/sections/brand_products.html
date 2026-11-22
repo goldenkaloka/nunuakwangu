@@ -1,0 +1,37 @@
+{% if search_query or selected_cat or sort_option or remaining_products %}
+<section id="products-grid" aria-label="Bidhaa Zote" class="bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+        <div class="flex items-end justify-between gap-4">
+            <div>
+                <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
+                    {% if search_query %}Matokeo ya Utafutaji{% else %}Duka Letu{% endif %}
+                </p>
+                <h2 class="mt-2 text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-slate-950">
+                    {% if search_query %}&ldquo;{{ search_query }}&rdquo;{% else %}Bidhaa zote.{% endif %}
+                    <span class="ml-1 align-middle text-base sm:text-xl font-normal text-slate-400">
+                        {% if search_query or selected_cat or sort_option %}{{ products.count }}{% else %}{{ remaining_products.count }}{% endif %}
+                    </span>
+                </h2>
+            </div>
+            {% if search_query or selected_cat or sort_option %}
+            <a href="{% url 'storefront:store_home' store.slug %}"
+               class="text-sm font-medium text-[#0066cc] hover:underline whitespace-nowrap pb-1">
+                Ondoa vichujio
+            </a>
+            {% endif %}
+        </div>
+
+        <div class="mt-8 sm:mt-12">
+            {% if search_query or selected_cat or sort_option %}
+                {% if products %}
+                {% include 'storefront/partials/brand_grid.html' with grid_products=products %}
+                {% else %}
+                {% include 'storefront/partials/brand_empty_products.html' %}
+                {% endif %}
+            {% else %}
+            {% include 'storefront/partials/brand_grid.html' with grid_products=remaining_products %}
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endif %}

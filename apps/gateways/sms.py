@@ -1,8 +1,25 @@
 import logging
+
 import requests
 from django.conf import settings
 
 logger = logging.getLogger(__name__)
+
+
+def _normalize_phone(raw) -> str:
+    digits = "".join(filter(str.isdigit, str(raw or '')))
+    if digits.startswith('00'):
+        digits = digits[2:]
+    try:
+        from apps.accounts.utils import normalize_tz_phone
+
+        normalized = normalize_tz_phone(digits)
+        if normalized:
+            return normalized
+    except Exception:
+        pass
+    return digits
+
 
 class BaseSMSGateway:
     def send_sms(self, to_phone: str, message: str) -> dict:
@@ -30,41 +47,66 @@ class ConsoleSMSGateway(BaseSMSGateway):
 
 class BeemSMSGateway(BaseSMSGateway):
     """
-    Beem Africa SMS Gateway integration (Tanzania & East Africa).
+    Beem Africa SMS Gateway (Tanzania), same account/sender used by OrbitR.
     Docs: https://docs.beem.africa/
     """
     def __init__(self):
         self.api_key = getattr(settings, 'BEEM_API_KEY', '')
         self.secret_key = getattr(settings, 'BEEM_SECRET_KEY', '')
         self.sender_id = getattr(settings, 'BEEM_SENDER_ID', 'NUNUAKWANGU')
-        self.url = 'https://apisms.beem.africa/v1/send'
+        base_url = str(getattr(settings, 'BEEM_BASE_URL', 'https://apisms.beem.africa')).rstrip('/')
+        self.url = f"{base_url}/v1/send"
 
     def send_sms(self, to_phone: str, message: str) -> dict:
-        # Format phone to international e.g. 255XXXXXXXXX
-        phone = "".join(filter(str.isdigit, to_phone))
-        if phone.startswith('0'):
-            phone = '255' + phone[1:]
+        if not self.api_key or not self.secret_key:
+            logger.error("Beem SMS skipped: BEEM_API_KEY/BEEM_SECRET_KEY missing")
+            return {"status": "failed", "provider": "beem", "error": "missing credentials"}
+        if not self.sender_id:
+            logger.error("Beem SMS skipped: BEEM_SENDER_ID missing")
+            return {"status": "failed", "provider": "beem", "error": "missing sender id"}
 
+        phone = _normalize_phone(to_phone)
         payload = {
             "source_addr": self.sender_id,
-            "encoding": 0,
             "schedule_time": "",
+            "encoding": 0,
             "message": message,
-            "recipients": [{"recipient_id": 1, "dest_addr": phone}]
+            "recipients": [{"recipient_id": 1, "dest_addr": phone}],
         }
-        
+
         try:
             response = requests.post(
                 self.url,
                 json=payload,
                 auth=(self.api_key, self.secret_key),
                 headers={"Content-Type": "application/json"},
-                timeout=10
+                timeout=10,
             )
-            return response.json()
-        except Exception as e:
-            logger.error(f"Beem SMS Error: {e}")
-            return {"status": "failed", "error": str(e)}
+        except requests.RequestException as exc:
+            logger.error("Beem SMS request failed: %s", exc)
+            return {"status": "failed", "provider": "beem", "error": str(exc)}
+
+        try:
+            data = response.json()
+        except ValueError:
+            data = {}
+        logger.info(
+            "Beem SMS response: to=%s status=%s request_id=%s body=%s",
+            phone, response.status_code, data.get("request_id") if isinstance(data, dict) else None,
+            response.text[:300],
+        )
+
+        if response.status_code not in (200, 201):
+            return {"status": "failed", "provider": "beem", "error": f"HTTP {response.status_code}"}
+        if isinstance(data, dict) and data.get("successful") is False:
+            return {"status": "failed", "provider": "beem", "error": data.get("message", "rejected")}
+
+        return {
+            "status": "success",
+            "provider": "beem",
+            "recipient": phone,
+            "request_id": data.get("request_id") if isinstance(data, dict) else None,
+        }
 
 class NextSMSGateway(BaseSMSGateway):
     """

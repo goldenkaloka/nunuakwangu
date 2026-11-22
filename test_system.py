@@ -1,16 +1,21 @@
 import os
+
 import django
 
 os.environ.setdefault("DJANGO_SETTINGS_MODULE", "nunua_kwangu.settings")
 django.setup()
 
 from django.conf import settings
+
 settings.CELERY_TASK_ALWAYS_EAGER = True
+settings.MALIPOPAY_WEBHOOK_SECRET = 'test-webhook-secret'
 
 from django.test import Client
+
 from apps.accounts.models import User
-from apps.stores.models import Store
 from apps.products.models import Product
+from apps.stores.models import Store
+
 
 def run_tests():
     c = Client()
@@ -30,19 +35,19 @@ def run_tests():
     assert r_reg.status_code == 302, f"Expected redirect, got {r_reg.status_code}"
     s_created = Store.objects.filter(slug='sarah-cosmetics').first()
     assert s_created is not None, "Store Sarah Cosmetics was not auto-created!"
-    print(f"✓ [POST /accounts/register/] Seller register succeeded with password confirmation! Auto-slug: @{s_created.slug}")
+    print(f"✓ [POST /accounts/register/] Seller register succeeded with password confirmation! Auto-slug: {s_created.slug}")
 
     # 2. Public Storefront (@juma-fashions)
-    r2 = c.get('/@juma-fashions/')
+    r2 = c.get('/store/juma-fashions/')
     assert r2.status_code == 200, f"Expected 200, got {r2.status_code}"
     assert 'Juma Fashions' in r2.content.decode('utf-8')
-    print("✓ [GET /@juma-fashions/] Storefront Bio Page: 200 OK (Contains store name)")
+    print("✓ [GET /store/juma-fashions/] Storefront Bio Page: 200 OK (Contains store name)")
 
     # 3. Product Detail Modal/Page
     p = Product.objects.filter(store__slug='juma-fashions').first()
-    r3 = c.get(f'/@juma-fashions/p/{p.slug}/')
+    r3 = c.get(f'/store/juma-fashions/p/{p.slug}/')
     assert r3.status_code == 200, f"Expected 200, got {r3.status_code}"
-    print(f"✓ [GET /@juma-fashions/p/{p.slug}/] Product Detail: 200 OK")
+    print(f"✓ [GET /store/juma-fashions/p/{p.slug}/] Product Detail: 200 OK")
 
     # 4. Add to Cart via AJAX
     r4 = c.get(f'/store/juma-fashions/cart/add/{p.id}/?ajax=1', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
@@ -73,7 +78,7 @@ def run_tests():
     print(f"✓ [POST Checkout] Order #{order_created.order_number} initiated with STK Push Ref: {order_created.payment_reference}")
 
     # 5c. Test Payment Verification Endpoint & 1.5% Platform Fee Split
-    r_ver = c.get(f'/store/juma-fashions/order/{order_created.order_number}/verify-payment/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
+    r_ver = c.post(f'/store/juma-fashions/order/{order_created.order_number}/verify-payment/', HTTP_X_REQUESTED_WITH='XMLHttpRequest')
     assert r_ver.status_code == 200, f"Expected 200, got {r_ver.status_code}"
     ver_data = r_ver.json()
     assert ver_data['status'] == 'paid'
@@ -110,7 +115,9 @@ def run_tests():
     assert store_wallet.total_withdrawn >= expected_seller_amount
     print(f"✓ [Bulk Settlement Engine] Disbursed Ref: {payout.payout_reference} | Net TZS {payout.net_amount:,.2f} to {payout.channel} ({payout.account_number}) | Orders Settled: True")
 
-    # 5e. Test MalipoPay Webhook Endpoint
+    # 5e. Test MalipoPay Webhook Endpoint (signed)
+    import hashlib
+    import hmac
     import json
     wh_order = Order.objects.create(
         store=order_created.store,
@@ -123,18 +130,25 @@ def run_tests():
         payment_status='pending_verification',
         payment_reference='MPAY-TEST-WH-123'
     )
+    wh_body = json.dumps({
+        'success': True,
+        'event': 'payment.success',
+        'data': {
+            'reference': wh_order.order_number,
+            'status': 'SUCCESS',
+            'amount': 40000
+        }
+    }).encode('utf-8')
+    wh_sig = hmac.new(
+        settings.MALIPOPAY_WEBHOOK_SECRET.encode('utf-8'),
+        wh_body,
+        hashlib.sha256,
+    ).hexdigest()
     r_wh = c.post(
         '/api/gateways/malipopay/webhook/',
-        data=json.dumps({
-            'success': True,
-            'event': 'payment.success',
-            'data': {
-                'reference': wh_order.order_number,
-                'status': 'SUCCESS',
-                'amount': 40000
-            }
-        }),
-        content_type='application/json'
+        data=wh_body,
+        content_type='application/json',
+        HTTP_X_MALIPOPAY_SIGNATURE=wh_sig,
     )
     assert r_wh.status_code == 200, f"Expected 200, got {r_wh.status_code}"
     wh_order.refresh_from_db()
@@ -142,7 +156,7 @@ def run_tests():
     assert wh_order.status == 'confirmed'
     assert wh_order.platform_fee == Decimal('600.00')  # 1.5% of 40,000
     assert wh_order.seller_amount == Decimal('39400.00')  # 98.5% of 40,000
-    print(f"✓ [POST /api/gateways/malipopay/webhook/] MalipoPay Real-time Webhook: 200 OK (Order confirmed, 1.5% fee applied, wallet credited)")
+    print("✓ [POST /api/gateways/malipopay/webhook/] MalipoPay Real-time Webhook: 200 OK (Order confirmed, 1.5% fee applied, wallet credited)")
 
     # 6. PWA Manifest & Service Worker
     r6 = c.get('/dashboard/manifest.json')
@@ -188,15 +202,16 @@ def run_tests():
     print("✓ [GET /dashboard/payouts/] Seller Wallet & Bulk Payouts: 200 OK (1.5% Fee Details, Payout Destination, History)")
 
     # 10c. Test Management Command (process_daily_payouts)
-    from django.core.management import call_command
     import io
+
+    from django.core.management import call_command
     cmd_out = io.StringIO()
     call_command('process_daily_payouts', dry_run=True, stdout=cmd_out)
     assert 'Nunua Kwangu: Mfumo wa Malipo ya Jioni (1.5% Fee)' in cmd_out.getvalue()
     print("✓ [CLI manage.py process_daily_payouts] Daily Evening Settlement Engine: Executed Successfully!")
 
     # 11. Modern E-Commerce Storefront Tests (@jumanne)
-    r_jm = c.get('/@jumanne/')
+    r_jm = c.get('/store/jumanne/')
     assert r_jm.status_code == 200
     content_jm = r_jm.content.decode('utf-8')
     assert 'Jumanne Express Store' in content_jm
@@ -208,18 +223,18 @@ def run_tests():
     assert 'Apple iPhone 15 Pro Max' in content_jm
 
     # Test Search query filtering
-    r_search = c.get('/@jumanne/?q=iPhone')
+    r_search = c.get('/store/jumanne/?q=iPhone')
     assert r_search.status_code == 200
     content_search = r_search.content.decode('utf-8')
     assert 'Apple iPhone 15 Pro Max' in content_search
 
     # Test Category filtering
-    r_cat = c.get('/@jumanne/?cat=viatu-sneakers')
+    r_cat = c.get('/store/jumanne/?cat=viatu-sneakers')
     assert r_cat.status_code == 200
     content_cat = r_cat.content.decode('utf-8')
     assert 'Air Jordan 4' in content_cat
 
-    print("✓ [GET /@jumanne/] Standard E-Commerce Storefront: 200 OK (Search, Promo Carousel, Categories, Grid Verified)")
+    print("✓ [GET /store/jumanne/] Standard E-Commerce Storefront: 200 OK (Search, Promo Carousel, Categories, Grid Verified)")
 
     # 12. Tanzania Regions API Endpoint
     r_api = c.get('/api/tanzania/regions/')

@@ -6,8 +6,8 @@ browsers fetch the same objects through nginx at MEDIA_URL.  That keeps the
 S3 port private and lets nginx cache images aggressively.
 """
 
-from urllib.parse import quote
 import mimetypes
+from urllib.parse import quote
 
 from django.conf import settings
 from storages.backends.s3 import S3Storage

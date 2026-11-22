@@ -1,7 +1,9 @@
 from django.db import models
 from django.utils.text import slugify
+
 from apps.stores.models import Store
 from nunua_kwangu.imaging import to_webp
+
 
 class Category(models.Model):
     store = models.ForeignKey(Store, on_delete=models.CASCADE, related_name='categories')
@@ -15,7 +17,13 @@ class Category(models.Model):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            base_slug = slugify(self.name) or 'kategoria'
+            slug = base_slug
+            counter = 1
+            while Category.objects.filter(store=self.store, slug=slug).exclude(pk=self.pk).exists():
+                slug = f"{base_slug}-{counter}"
+                counter += 1
+            self.slug = slug
         super().save(*args, **kwargs)
 
     def __str__(self):

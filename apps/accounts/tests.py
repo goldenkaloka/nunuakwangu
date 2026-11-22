@@ -1,12 +1,23 @@
-from django.contrib.auth import get_user_model
+import re
+from unittest.mock import patch
+
+from django.conf import settings
+from django.contrib.auth import authenticate, get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.messages.middleware import MessageMiddleware
 from django.contrib.sessions.middleware import SessionMiddleware
-from django.test import RequestFactory, TestCase
+from django.test import RequestFactory, TestCase, override_settings
 from django.urls import reverse
 
 from apps.accounts.forms import SimpleSellerRegistrationForm
-from apps.accounts.views import login_view, register_view
+from apps.accounts.utils import normalize_tz_phone, phones_match
+from apps.accounts.views import (
+    PASSWORD_RESET_SESSION_KEY,
+    login_view,
+    password_reset_verify_view,
+    password_reset_view,
+    register_view,
+)
 from apps.stores.models import Store
 
 User = get_user_model()
@@ -47,7 +58,7 @@ class SellerRegistrationTests(TestCase):
         response = self.client.post(self.url, registration_payload())
 
         self.assertEqual(response.status_code, 302)
-        self.assertEqual(response['Location'], reverse('dashboard:overview'))
+        self.assertEqual(response['Location'], f"{reverse('dashboard:appearance')}?welcome=1")
 
         store = Store.objects.get(slug='duka-la-test')
         self.assertEqual(store.whatsapp_number, '255712345678')
@@ -217,4 +228,259 @@ class SellerLoginTests(TestCase):
 
         self.assertEqual(response.status_code, 302)
         self.assertEqual(response['Location'], reverse('dashboard:overview'))
+
+
+class PhoneUtilsTests(TestCase):
+    """Namba za simu zinarekebishwa kwenda mfumo mmoja wa 255."""
+
+    def test_normalizes_local_and_international_formats(self):
+        for raw in ('0712345678', '712345678', '+255712345678', '255 712 345 678'):
+            self.assertEqual(normalize_tz_phone(raw), '255712345678', raw)
+
+    def test_rejects_invalid_numbers(self):
+        for raw in ('', '12345', '0812345678', '0754-abc-678', None):
+            self.assertIsNone(normalize_tz_phone(raw), raw)
+
+    def test_phones_match_across_formats(self):
+        self.assertTrue(phones_match('0712345678', '+255712345678'))
+        self.assertFalse(phones_match('0712345678', '0765432109'))
+
+
+class RegistrationAntiSpamTests(TestCase):
+    """Honeypot na uthibitisho wa namba ya simu wakati wa kusajili."""
+
+    url = reverse('accounts:register')
+
+    def setUp(self):
+        self.factory = RequestFactory()
+
+    def test_honeypot_field_blocks_registration(self):
+        request = build_request(
+            self.factory, 'POST', self.url,
+            registration_payload(company_website='http://spam.example'),
+        )
+
+        response = register_view(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Store.objects.filter(slug='duka-la-test').exists())
+
+    def test_invalid_phone_is_rejected(self):
+        request = build_request(
+            self.factory, 'POST', self.url,
+            registration_payload(phone_number='12345'),
+        )
+
+        response = register_view(request)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(User.objects.filter(phone_number='12345').exists())
+
+    def test_phone_is_stored_in_canonical_format(self):
+        self.client.post(self.url, registration_payload(phone_number='0712 345 678'))
+
+        user = User.objects.get(phone_number='255712345678')
+        self.assertEqual(Store.objects.get(owner=user).whatsapp_number, '255712345678')
+
+
+class LoginLockoutTests(TestCase):
+    """Jaribio la nenosiri mara 5 mfululizo linafunga akaunti kwa muda."""
+
+    def setUp(self):
+        self.factory = RequestFactory()
+        self.user = User.objects.create_user(
+            username='muuzaji_lock',
+            password='password123',
+            phone_number='0766666666',
+            is_seller=True,
+        )
+        self.url = reverse('accounts:login')
+
+    def _login(self, password):
+        request = build_request(
+            self.factory, 'POST', self.url,
+            {'username': 'muuzaji_lock', 'password': password},
+        )
+        return request, login_view(request)
+
+    def test_locked_out_after_repeated_failures(self):
+        for _ in range(settings.AXES_FAILURE_LIMIT):
+            self._login('nenosiri-baya')
+
+        request, response = self._login('password123')
+
+        self.assertEqual(response.status_code, 200)
+        self.assertNotIn('_auth_user_id', request.session)
+
+
+class PasswordResetFlowTests(TestCase):
+    """Kubadilisha nenosiri kwa msimbo wa SMS."""
+
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='muuzaji_reset',
+            password='password123',
+            phone_number='0777777777',
+            is_seller=True,
+        )
+        self.factory = RequestFactory()
+        self.sent = []
+        self.reset_state = None
+
+        class FakeGateway:
+            def send_sms(inner, phone, message):
+                self.sent.append((phone, message))
+
+        self.patcher = patch('apps.gateways.sms.get_sms_gateway', return_value=FakeGateway())
+        self.patcher.start()
+        self.addCleanup(self.patcher.stop)
+
+    def _request_reset(self, phone):
+        request = build_request(
+            self.factory, 'POST', reverse('accounts:password_reset'),
+            {'phone_number': phone},
+        )
+        return request, password_reset_view(request)
+
+    def _request_code(self):
+        request, response = self._request_reset('0777777777')
+        self.assertEqual(response.status_code, 302)
+        self.reset_state = request.session[PASSWORD_RESET_SESSION_KEY]
+        message = self.sent[-1][1]
+        return re.search(r'(\d{6})', message).group(1)
+
+    def _verify(self, code):
+        request = build_request(
+            self.factory, 'POST', reverse('accounts:password_reset_verify'),
+            {
+                'code': code,
+                'password': 'NenosiriJipya2024!',
+                'password_confirm': 'NenosiriJipya2024!',
+            },
+        )
+        request.session[PASSWORD_RESET_SESSION_KEY] = self.reset_state
+        return password_reset_verify_view(request)
+
+    def test_unknown_phone_gets_same_response_without_sms(self):
+        _, response = self._request_reset('0700000000')
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(self.sent, [])
+
+    def test_reset_with_otp_changes_password(self):
+        code = self._request_code()
+
+        response = self._verify(code)
+
+        self.assertEqual(response.status_code, 302)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('NenosiriJipya2024!'))
+
+    def test_wrong_otp_does_not_change_password(self):
+        self._request_code()
+
+        response = self._verify('000000')
+
+        self.assertEqual(response.status_code, 200)
+        self.user.refresh_from_db()
+        self.assertTrue(self.user.check_password('password123'))
+
+
+class PhoneLoginTests(TestCase):
+    """Ingia kwa namba ya simu hata kama akaunti za zamani zinashirikiana namba."""
+
+    def setUp(self):
+        self.golden = User.objects.create_user(
+            username='golden',
+            password='golden123',
+            phone_number='0616622485',
+        )
+        self.jumanne = User.objects.create_user(
+            username='jumanne',
+            password='jumanne123',
+            phone_number='0616622485',
+        )
+
+    def _authenticate(self, identifier, password):
+        request = RequestFactory().post(reverse('accounts:login'))
+        request.user = AnonymousUser()
+        return authenticate(request, username=identifier, password=password)
+
+    def test_phone_login_matches_correct_password_among_duplicates(self):
+        user = self._authenticate('0616622485', 'jumanne123')
+
+        self.assertEqual(user, self.jumanne)
+
+    def test_phone_login_accepts_country_code_format(self):
+        user = self._authenticate('+255 616 622 485', 'golden123')
+
+        self.assertEqual(user, self.golden)
+
+    def test_phone_login_rejects_wrong_password(self):
+        self.assertIsNone(self._authenticate('0616622485', 'si-sahihi'))
+
+    def test_username_login_still_works(self):
+        self.assertEqual(self._authenticate('jumanne', 'jumanne123'), self.jumanne)
+
+    def test_login_page_asks_for_phone_number_only(self):
+        request = build_request(RequestFactory(), 'GET', reverse('accounts:login'))
+        request.user = AnonymousUser()
+
+        content = login_view(request).content.decode('utf-8')
+
+        self.assertIn('Namba ya Simu', content)
+        self.assertNotIn('au Username', content)
+        self.assertIn('type="tel"', content)
+
+
+class RegistrationDuplicatePhoneTests(TestCase):
+    def test_phone_already_in_use_blocks_new_account(self):
+        User.objects.create_user(
+            username='mwenye_namba',
+            password='password123',
+            phone_number='0712345678',
+        )
+
+        response = self.client.post(reverse('accounts:register'), registration_payload(
+            business_name='Duka Jipya',
+        ))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(Store.objects.filter(slug='duka-jipya').exists())
+        self.assertIn('tayari ina akaunti', response.content.decode('utf-8'))
+
+
+class NoCacheMiddlewareTests(TestCase):
+    @override_settings(DEBUG=False)
+    def test_dashboard_responses_are_not_cached(self):
+        from django.http import HttpResponse
+
+        from nunua_kwangu.middleware import NoCacheHTMLMiddleware
+
+        middleware = NoCacheHTMLMiddleware(
+            lambda request: HttpResponse('<html></html>', content_type='text/html')
+        )
+        request = RequestFactory().get('/dashboard/')
+        request.user = AnonymousUser()
+
+        response = middleware(request)
+
+        self.assertIn('no-store', response['Cache-Control'])
+        self.assertEqual(response['Pragma'], 'no-cache')
+
+    @override_settings(DEBUG=False)
+    def test_public_anonymous_page_can_cache(self):
+        from django.http import HttpResponse
+
+        from nunua_kwangu.middleware import NoCacheHTMLMiddleware
+
+        middleware = NoCacheHTMLMiddleware(
+            lambda request: HttpResponse('<html></html>', content_type='text/html')
+        )
+        request = RequestFactory().get('/')
+        request.user = AnonymousUser()
+
+        response = middleware(request)
+
+        self.assertNotIn('Cache-Control', response)
 

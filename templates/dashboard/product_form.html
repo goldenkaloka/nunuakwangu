@@ -18,6 +18,12 @@
         <form method="POST" enctype="multipart/form-data" class="space-y-4">
             {% csrf_token %}
 
+            {% if form.non_field_errors %}
+            <div class="bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl p-3 text-xs font-bold space-y-1">
+                {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+            </div>
+            {% endif %}
+
             <div>
                 <label class="block text-xs font-extrabold text-slate-800 mb-1">Jina la Bidhaa *</label>
                 {{ form.name }}
@@ -43,9 +49,20 @@
                     {{ form.stock }}
                 </div>
                 <div>
-                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Kategoria</label>
+                    <div class="flex items-center justify-between mb-1">
+                        <label class="block text-xs font-extrabold text-slate-800">Kategoria</label>
+                        <a href="{% url 'dashboard:categories_list' %}" class="text-[10px] font-black text-slate-500 hover:text-black hover:underline">Simamia &rarr;</a>
+                    </div>
                     {{ form.category }}
+                    {% if form.category.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.category.errors.0 }}</p>{% endif %}
                 </div>
+            </div>
+
+            <div>
+                <label class="block text-xs font-extrabold text-slate-800 mb-1">Au ongeza kategoria mpya</label>
+                {{ form.new_category }}
+                {% if form.new_category.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.new_category.errors.0 }}</p>{% endif %}
+                <span class="text-[10px] text-slate-400 font-medium">Ikiwa umeandika hapa, kategoria hii mpya itatumika badala ya iliyochaguliwa juu.</span>
             </div>
 
             <div>
@@ -64,6 +81,31 @@
                 {% endif %}
                 {{ form.main_image }}
                 {% if form.main_image.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.main_image.errors.0 }}</p>{% endif %}
+            </div>
+
+            <div class="pt-3 border-t border-slate-100 space-y-2">
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Picha za Ziada za Bidhaa</label>
+                    <p class="text-[10px] text-slate-400 font-medium">Weka hadi picha 6. Mteja anaweza kuzibonyeza kuziona kwa ukubwa kwenye ukurasa wa bidhaa.</p>
+                </div>
+
+                {% if product and product.gallery_images.all %}
+                <div class="grid grid-cols-3 sm:grid-cols-4 gap-2">
+                    {% for img in product.gallery_images.all %}
+                    <label class="relative block rounded-xl overflow-hidden border border-slate-200 cursor-pointer group">
+                        <img src="{{ img.image.url }}" alt="{{ product.name }} - picha {{ forloop.counter }}" class="w-full aspect-square object-cover">
+                        <span class="absolute inset-x-0 bottom-0 bg-slate-900/85 text-white text-[10px] font-bold px-2 py-1 flex items-center space-x-1.5">
+                            <input type="checkbox" name="remove_gallery" value="{{ img.id }}" class="form-checkbox">
+                            <span>Ondoa</span>
+                        </span>
+                    </label>
+                    {% endfor %}
+                </div>
+                <p class="text-[10px] text-slate-400 font-medium">Weka tiki kwenye picha unazotaka kuondoa, kisha hifadhi.</p>
+                {% endif %}
+
+                {{ form.gallery_images }}
+                {% if form.gallery_images.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.gallery_images.errors.0 }}</p>{% endif %}
             </div>
 
             <div>

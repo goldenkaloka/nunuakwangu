@@ -62,6 +62,6 @@ def generate_whatsapp_order_link(order):
     elif order.payment_method == 'cash_on_delivery':
         message += f"\n🚚 *Malipo:* Nitalipa {total} nikipokea mzigo."
     else:
-        message += f"\n💬 Nahitaji mwongozo wa malipo ya oda hii."
+        message += "\n💬 Nahitaji mwongozo wa malipo ya oda hii."
 
     return f"https://wa.me/{seller_number}?text={urllib.parse.quote(message)}"

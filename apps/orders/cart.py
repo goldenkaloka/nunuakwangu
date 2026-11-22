@@ -1,5 +1,7 @@
 from decimal import Decimal
+
 from apps.products.models import Product
+
 
 class Cart:
     def __init__(self, request, store_id):

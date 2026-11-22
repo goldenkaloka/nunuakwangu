@@ -96,8 +96,14 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        [x-cloak] {
+            display: none !important;
+        }
     </style>
     {% block extra_head %}{% endblock %}
+    {% if analytics_script_url %}
+    <script defer data-domain="{{ analytics_domain }}" src="{{ analytics_script_url }}"></script>
+    {% endif %}
 </head>
 <body class="h-full flex flex-col text-slate-900 bg-[#FAF9F6] antialiased selection:bg-[#FFDD00] selection:text-black overflow-x-hidden w-full max-w-full">
 
@@ -105,11 +111,15 @@
     {% if messages %}
     <div class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col space-y-2 max-w-sm w-full pointer-events-none">
         {% for message in messages %}
-        <div class="pointer-events-auto p-4 rounded-2xl border text-xs font-bold
+        <div class="pointer-events-auto relative pr-10 p-4 rounded-2xl border text-xs font-bold
             {% if message.tags == 'success' %} bg-emerald-50 border-emerald-300 text-emerald-900 
             {% elif message.tags == 'error' %} bg-rose-50 border-rose-300 text-rose-900 
             {% else %} bg-slate-900 border-slate-900 text-white {% endif %} shadow-sm">
             {{ message }}
+            <button type="button" onclick="this.closest('.pointer-events-auto').remove()" aria-label="Funga ujumbe"
+                class="absolute top-3 right-3 h-6 w-6 flex items-center justify-center rounded-full text-base leading-none opacity-60 hover:opacity-100 hover:bg-black/10 transition">
+                &times;
+            </button>
         </div>
         {% endfor %}
     </div>

@@ -5,7 +5,8 @@
 {% block title %}Oda #{{ order.order_number }} - {{ store.name }}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-[#FAF9F6] py-8 px-4 sm:px-6 flex justify-center selection:bg-[#FFDD00] selection:text-black"
+<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-black{% else %}bg-[#FAF9F6] selection:bg-[#FFDD00] selection:text-black{% endif %} py-8 px-4 sm:px-6 flex justify-center"
+     {% if store.experience == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}
      x-data="{
         paymentStatus: '{{ order.payment_status }}',
         orderStatus: '{{ order.status }}',
@@ -15,7 +16,11 @@
         verifyPayment() {
             this.isVerifying = true;
             fetch('{% url 'storefront:verify_payment' store.slug order.order_number %}', {
-                headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': '{{ csrf_token }}'
+                }
             })
             .then(res => res.json())
             .then(data => {
@@ -42,7 +47,7 @@
             }
         }
      }">
-    <div class="w-full max-w-xl bg-white rounded-3xl border border-slate-200 p-6 sm:p-8 shadow-xs flex flex-col justify-between space-y-6 my-auto">
+    <div class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-6 sm:p-8 flex flex-col justify-between space-y-6 my-auto">
 
         <!-- CONTENT AREA -->
         <div class="space-y-6">
@@ -52,9 +57,9 @@
                 <div class="space-y-4 text-center">
                     <!-- Animated Radar / Pulse Ring -->
                     <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-[#FFDD00] opacity-40"></span>
-                        <div class="relative w-16 h-16 bg-[#FFDD00] rounded-full border-2 border-slate-900 flex items-center justify-center text-slate-900 shadow-sm">
-                            <svg class="w-8 h-8 animate-pulse text-slate-900" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full {% if store.experience == 'brand' %}bg-slate-900 opacity-20{% else %}bg-[#FFDD00] opacity-40{% endif %}"></span>
+                        <div class="relative w-16 h-16 {% if store.experience == 'brand' %}bg-slate-950 text-white border-slate-950{% else %}bg-[#FFDD00] text-slate-900 border-slate-900{% endif %} rounded-full border-2 flex items-center justify-center shadow-sm">
+                            <svg class="w-8 h-8 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                         </div>
                     </div>
 
@@ -84,8 +89,8 @@
                     <div class="space-y-2 pt-2">
                         <button @click="verifyPayment()" 
                                 :disabled="isVerifying"
-                                class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98] flex items-center justify-center space-x-2 shadow-sm">
-                            <svg x-show="isVerifying" class="animate-spin w-4 h-4 text-black" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                                class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} font-black rounded-full transition text-sm active:scale-[0.98] flex items-center justify-center space-x-2 shadow-sm">
+                            <svg x-show="isVerifying" class="animate-spin w-4 h-4 {% if store.experience == 'brand' %}text-white{% else %}text-black{% endif %}" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                             <span x-text="isVerifying ? 'Inakagua malipo...' : 'Nimeshaweka PIN - Thibitisha Sasa'"></span>
                         </button>
 
@@ -140,7 +145,7 @@
                                 </div>
                                 <button type="button" 
                                         @click="navigator.clipboard.writeText('{{ store.lipa_namba_number|default:store.whatsapp_number }}'); copied = true; setTimeout(() => copied = false, 2000)"
-                                        class="px-3.5 py-1.5 bg-[#FFDD00] hover:bg-yellow-400 text-black text-xs font-black rounded-full border border-black/10 transition active:scale-95">
+                                        class="px-3.5 py-1.5 {% if store.experience == 'brand' %}bg-slate-950 text-white hover:bg-slate-800{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} text-xs font-black rounded-full transition active:scale-95">
                                     <span x-show="!copied">Nakili Namba</span>
                                     <span x-show="copied" x-cloak>Imenakiliwa! ✓</span>
                                 </button>
@@ -189,7 +194,7 @@
                                 {% endif %}
                             </div>
                             <div class="space-y-1">
-                                <div class="w-7 h-7 rounded-full bg-[#FFDD00] text-black border border-black/10 flex items-center justify-center text-xs font-black mx-auto">2</div>
+                                <div class="w-7 h-7 rounded-full {% if store.experience == 'brand' %}bg-slate-950 text-white{% else %}bg-[#FFDD00] text-black border border-black/10{% endif %} flex items-center justify-center text-xs font-black mx-auto">2</div>
                                 <span class="text-[10px] font-extrabold text-slate-800 block leading-tight">Inafungashwa</span>
                             </div>
                             <div class="space-y-1">
@@ -233,6 +238,11 @@
                class="inline-flex items-center space-x-1.5 py-2 px-4 text-xs font-extrabold text-slate-700 hover:text-black bg-slate-100 hover:bg-slate-200 rounded-full transition">
                 <span>&larr; Rudi kwenye duka la {{ store.name }}</span>
             </a>
+            <p class="text-[11px] font-medium">
+                <a href="{% url 'storefront:track_order' store.slug %}" class="text-slate-500 font-bold hover:underline">
+                    Fuatilia oda hii baadaye
+                </a>
+            </p>
             {% if whatsapp_link %}
             <p class="text-[11px] text-slate-400 font-medium">
                 Je, unahitaji msaada kuhusu oda yako? 

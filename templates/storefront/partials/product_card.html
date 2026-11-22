@@ -1,0 +1,70 @@
+<div class="group relative bg-white rounded-2xl border border-slate-200 overflow-hidden transition-all duration-300 hover:shadow-lg hover:-translate-y-1 hover:border-slate-300">
+
+    <!-- Picha — gusa kufungua maelezo yote -->
+    <button type="button" class="block w-full"
+            @click="quickViewOpen = true; activeProduct = {
+                id: {{ product.id }},
+                name: '{{ product.name|escapejs }}',
+                category: '{{ product.category.name|default:'General'|escapejs }}',
+                price: '{{ product.final_price|floatformat:0 }}',
+                originalPrice: '{{ product.price|floatformat:0 }}',
+                hasDiscount: {{ product.has_discount|yesno:'true,false' }},
+                discountPercent: {{ product.discount_percent }},
+                image: '{% if product.main_image %}{{ product.main_image.url }}{% endif %}',
+                description: '{{ product.description|escapejs }}',
+                stock: {{ product.stock }},
+                inStock: {{ product.in_stock|yesno:'true,false' }}
+            }">
+        <div class="relative aspect-square bg-slate-50 overflow-hidden">
+            {% if product.main_image %}
+            <img src="{{ product.main_image.url }}"
+                 alt="{{ product.name }}"
+                 loading="lazy"
+                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+            {% else %}
+            <div class="w-full h-full flex items-center justify-center text-slate-300">
+                <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+            </div>
+            {% endif %}
+
+            {% if product.has_discount %}
+            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#FFDD00] text-black font-black text-[10px] border border-black/10">
+                -{{ product.discount_percent }}%
+            </span>
+            {% endif %}
+
+            {% if not product.in_stock %}
+            <div class="absolute inset-0 bg-slate-950/60 flex items-center justify-center text-white text-[10px] font-black uppercase tracking-wider">
+                Imeisha Stoo
+            </div>
+            {% endif %}
+        </div>
+    </button>
+
+    <!-- Jina + bei (maelezo yote yako kwenye modal) -->
+    <div class="p-2.5">
+        <h3 class="text-[11px] sm:text-xs font-bold text-slate-900 line-clamp-2 leading-snug h-8">
+            <a href="{% url 'storefront:product_detail' store.slug product.slug %}" class="hover:underline">
+                {{ product.name }}
+            </a>
+        </h3>
+        <div class="mt-1.5 flex items-center justify-between gap-1.5">
+            <div class="min-w-0">
+                <p class="text-xs sm:text-sm font-black text-slate-900 truncate">TZS {{ product.final_price|floatformat:0 }}</p>
+                {% if product.has_discount %}
+                <p class="text-[10px] text-slate-400 line-through truncate">TZS {{ product.price|floatformat:0 }}</p>
+                {% endif %}
+            </div>
+            {% if product.in_stock %}
+            <button type="button"
+                    @click="addToCart({{ product.id }}, '{{ product.name|escapejs }}')"
+                    aria-label="Weka kwenye kapu"
+                    class="shrink-0 w-8 h-8 rounded-full bg-[#FFDD00] hover:bg-yellow-400 text-black flex items-center justify-center border border-black/10 active:scale-90 transition">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
+            </button>
+            {% else %}
+            <span class="shrink-0 text-[9px] font-black uppercase text-slate-400">Imeisha</span>
+            {% endif %}
+        </div>
+    </div>
+</div>

@@ -1,7 +1,7 @@
 # Nunua Kwangu
 
 **"Nunua Kwangu"** (Swahili: *buy from me*) is a link-in-bio storefront platform for Tanzanian social sellers.
-A seller gets a shop at `nunuakwangu.com/@slug`, shares that link in an Instagram/TikTok/WhatsApp bio, and receives
+A seller gets a shop at `nunuakwangu.com/store/slug`, shares that link in an Instagram/TikTok/WhatsApp bio, and receives
 complete orders instead of losing them in DMs.
 
 The positioning today: **free for sellers, no commission.** The platform is meant to be sustained by voluntary
@@ -27,12 +27,12 @@ finished order to the seller with the money going straight to the seller's own n
 
 ### Seller
 1. Registers in under a minute: business name, WhatsApp number, password, and optionally a Lipa Namba (Till).
-2. Gets `@slug` and a dashboard.
+2. Gets a store link (`/store/slug/`) and a dashboard.
 3. Adds categories, products (image, price, optional discount, stock) and promo banners.
 4. Shares the link. Manages orders, confirms payments, tracks payouts.
 
 ### Buyer
-1. Opens `/@slug` — sees the shop, banners, categories and products.
+1. Opens `/store/slug/` — sees the shop, banners, categories and products.
 2. Adds items to a cart (session-based).
 3. Checks out with name, phone, region and delivery address.
 4. Pays by mobile money, the seller's Lipa Namba/Till, cash on delivery, or finishes the order on WhatsApp.
@@ -74,8 +74,8 @@ finished order to the seller with the money going straight to the seller's own n
 /                          platform landing page
 /accounts/register|login   seller auth
 /dashboard/                seller panel (PWA)
-/@<slug>/                  public storefront
-/store/<slug>/             alternative storefront path
+/store/<slug>/             public storefront
+/@<slug>/                  301 redirect to /store/<slug>/
 /api/tanzania/regions/     delivery regions
 /api/gateways/             payment webhooks
 /admin/                    Django admin

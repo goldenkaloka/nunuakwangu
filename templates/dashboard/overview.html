@@ -9,22 +9,22 @@
     <div class="bg-white border-2 border-slate-900 p-6 sm:p-7 rounded-3xl space-y-4 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
-                <div class="flex items-center space-x-2">
+                <div class="flex flex-wrap items-center gap-2">
                     <span class="inline-flex items-center space-x-1.5 text-xs px-3 py-1 rounded-full bg-[#FFDD00] text-black font-extrabold border border-black/10">
                         <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                         <span>Duka Liko Hewani</span>
                     </span>
                     <span class="text-xs text-slate-500 font-bold">Waliotembelea: {{ store.views_count }}</span>
                 </div>
-                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2">Habari, {{ request.user.username }}</h2>
+                <h2 class="text-2xl sm:text-3xl font-black text-slate-900 mt-2 break-words">Habari, {{ request.user.username }}</h2>
                 <p class="text-xs sm:text-sm text-slate-600 font-medium mt-1">Weka link hii kwenye bio yako. Wateja wakiibonyeza, hufika moja kwa moja dukani kwako:</p>
             </div>
 
             <!-- BMC Pill Copy Box -->
-            <div class="flex items-center bg-[#FAF9F6] border-2 border-slate-900 rounded-full p-1.5 max-w-md w-full shadow-sm">
-                <input type="text" readonly value="{{ store_url }}" class="bg-transparent text-xs sm:text-sm font-extrabold text-slate-900 font-mono flex-1 px-3 focus:outline-none truncate">
+            <div class="flex items-center bg-[#FAF9F6] border-2 border-slate-900 rounded-full p-1.5 max-w-md w-full shadow-sm overflow-hidden">
+                <input type="text" readonly value="{{ store_url }}" class="bg-transparent text-xs sm:text-sm font-extrabold text-slate-900 font-mono flex-1 min-w-0 px-3 focus:outline-none truncate">
                 <button @click="navigator.clipboard.writeText('{{ store_url }}'); copied = true; setTimeout(() => copied = false, 2000)" 
-                        class="px-5 py-2 bg-[#FFDD00] hover:bg-yellow-400 text-black text-xs font-black rounded-full transition flex-shrink-0 border border-black/10 active:scale-95 inline-flex items-center space-x-1">
+                        class="px-3 sm:px-5 py-2 bg-[#FFDD00] hover:bg-yellow-400 text-black text-[11px] sm:text-xs font-black rounded-full transition flex-shrink-0 border border-black/10 active:scale-95 inline-flex items-center space-x-1 whitespace-nowrap">
                     <span x-show="!copied">Nakili Link</span>
                     <span x-show="copied" x-cloak class="inline-flex items-center space-x-1">
                         <span>Imenakiliwa!</span>
@@ -32,6 +32,15 @@
                     </span>
                 </button>
             </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-between gap-2 pt-1 border-t border-slate-100">
+            <p class="text-[11px] text-slate-500 font-bold">
+                Muonekano wa sasa: <span class="text-slate-900">{{ store.get_experience_display }}</span>
+            </p>
+            <a href="{% url 'dashboard:appearance' %}" class="text-[11px] font-black text-slate-900 hover:underline">
+                Badilisha muonekano &rarr;
+            </a>
         </div>
     </div>
 

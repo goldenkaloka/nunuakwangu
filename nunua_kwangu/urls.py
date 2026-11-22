@@ -1,12 +1,13 @@
+from django.conf import settings
+from django.conf.urls.static import static as static_files
 from django.contrib import admin
 from django.db import connection
 from django.http import JsonResponse
-from django.templatetags.static import static
-from django.urls import path, include, re_path
-from django.conf import settings
-from django.conf.urls.static import static as static_files
 from django.shortcuts import render
-from apps.storefront.views import tanzania_regions_api
+from django.templatetags.static import static
+from django.urls import include, path, re_path
+
+from apps.storefront.views import legacy_at_store_redirect, tanzania_regions_api
 from nunua_kwangu.seo import SITEMAPS, json_ld, robots_txt, sitemap_xml
 
 
@@ -20,6 +21,42 @@ def healthz(request):
         return JsonResponse({'status': 'unhealthy'}, status=503)
 
 
+def policy_page(request, template, title, description):
+    request.seo = {
+        'title': title,
+        'description': description,
+        'og_type': 'article',
+    }
+    return render(request, template)
+
+
+def privacy_view(request):
+    return policy_page(
+        request,
+        'policies/privacy.html',
+        'Sera ya Faragha - Nunua Kwangu',
+        'Jinsi Nunua Kwangu inavyokusanya, kutumia na kulinda taarifa zako.',
+    )
+
+
+def terms_view(request):
+    return policy_page(
+        request,
+        'policies/terms.html',
+        'Masharti ya Matumizi - Nunua Kwangu',
+        'Masharti yanayosimamia matumizi ya jukwaa la Nunua Kwangu.',
+    )
+
+
+def returns_view(request):
+    return policy_page(
+        request,
+        'policies/returns.html',
+        'Sera ya Kurudisha Bidhaa - Nunua Kwangu',
+        'Jinsi ya kurudisha bidhaa au kutatua tatizo la oda kwenye Nunua Kwangu.',
+    )
+
+
 def landing_page(request):
     """
     Nunua Kwangu Platform Homepage - explaining the product and allowing sellers to register.
@@ -31,7 +68,7 @@ def landing_page(request):
     request.seo = {
         'title': 'Nunua Kwangu - Fungua Duka Lako la Mtandaoni Bure Tanzania',
         'description': (
-            'Uza mtandaoni bila tozo. Weka bidhaa, share link ya @duka lako, '
+            'Uza mtandaoni bila tozo. Weka bidhaa, share link ya duka lako, '
             'na pokea oda kupitia WhatsApp na mobile money kote Tanzania.'
         ),
         'canonical': f'{base}/',
@@ -78,8 +115,11 @@ urlpatterns = [
     # 3. SELLER DASHBOARD (PWA)
     path('dashboard/', include('apps.dashboard.urls', namespace='dashboard')),
 
-    # 4. PLATFORM LANDING PAGE
+    # 4. PLATFORM LANDING PAGE + POLICIES
     path('', landing_page, name='landing'),
+    path('privacy/', privacy_view, name='privacy'),
+    path('terms/', terms_view, name='terms'),
+    path('returns/', returns_view, name='returns'),
 
     # TANZANIA LOCATIONS API
     path('api/tanzania/regions/', tanzania_regions_api, name='global_tanzania_regions_api'),
@@ -87,8 +127,8 @@ urlpatterns = [
     # PAYMENT GATEWAYS & WEBHOOKS
     path('api/gateways/', include('apps.gateways.urls', namespace='gateways')),
 
-    # 5. PUBLIC STOREFRONTS (Link-in-bio style: /@store-slug/ or /store/store-slug/)
-    re_path(r'^@(?P<slug>[\w-]+)/', include('apps.storefront.urls', namespace='storefront_at')),
+    # 5. PUBLIC STOREFRONTS (plain /store/store-slug/ links; old /@store-slug/ redirects)
+    re_path(r'^@(?P<slug>[\w-]+)(?P<rest>/.*)?$', legacy_at_store_redirect, name='legacy_store_redirect'),
     path('store/<str:slug>/', include('apps.storefront.urls', namespace='storefront')),
 ]
 

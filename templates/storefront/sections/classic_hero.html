@@ -1,0 +1,20 @@
+{% if banners %}
+{% with banner=banners.0 %}
+<section aria-label="Bango la Ofa" class="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-slate-900 shadow-sm border border-slate-200">
+    <div class="relative w-full aspect-[16/9] sm:aspect-[21/8] min-h-[180px] sm:min-h-[240px]">
+        {% if banner.image %}
+        <img src="{{ banner.image.url }}" alt="{{ banner.title }}" class="absolute inset-0 w-full h-full object-cover">
+        {% endif %}
+        <div class="absolute inset-0 bg-gradient-to-r from-slate-950/85 via-slate-950/45 to-transparent flex flex-col justify-center px-5 sm:px-10 text-white max-w-xl">
+            {% if banner.cta_text %}
+            <span class="self-start px-2.5 py-1 rounded bg-[#FFDD00] text-black font-black text-[10px] uppercase tracking-wider">{{ banner.cta_text }}</span>
+            {% endif %}
+            <h2 class="mt-2 text-lg sm:text-2xl font-black leading-tight tracking-tight">{{ banner.title }}</h2>
+            {% if banner.subtitle %}
+            <p class="text-xs sm:text-sm text-slate-300 mt-1 line-clamp-2 font-medium">{{ banner.subtitle }}</p>
+            {% endif %}
+        </div>
+    </div>
+</section>
+{% endwith %}
+{% endif %}

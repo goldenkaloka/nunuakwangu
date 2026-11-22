@@ -11,9 +11,14 @@
             <h2 class="text-2xl font-black text-slate-900 tracking-tight">Bidhaa Zangu</h2>
             <p class="text-xs text-slate-500 font-medium">Dhibiti picha, bei, ofa na idadi ya bidhaa zako stoo.</p>
         </div>
-        <a href="{% url 'dashboard:product_create' %}" class="inline-flex items-center justify-center space-x-1.5 px-6 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
-            <span>+ Ongeza Bidhaa</span>
-        </a>
+        <div class="flex items-center gap-2">
+            <a href="{% url 'dashboard:categories_list' %}" class="inline-flex items-center justify-center px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-black rounded-full text-xs transition border border-slate-200 shadow-sm active:scale-95">
+                Kategoria
+            </a>
+            <a href="{% url 'dashboard:product_create' %}" class="inline-flex items-center justify-center space-x-1.5 px-6 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
+                <span>+ Ongeza Bidhaa</span>
+            </a>
+        </div>
     </div>
 
     <!-- Products Grid (BMC Friendly Cards) -->

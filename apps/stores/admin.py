@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Store, Banner
+
+from .models import Banner, Store
+
 
 class BannerInline(admin.TabularInline):
     model = Banner

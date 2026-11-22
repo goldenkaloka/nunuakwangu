@@ -1,0 +1,18 @@
+<div class="bg-white rounded-3xl border border-slate-200 p-8 sm:p-12 text-center max-w-lg mx-auto space-y-4 my-8">
+    <div class="w-16 h-16 rounded-full bg-slate-100 text-slate-400 flex items-center justify-center mx-auto">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+    </div>
+    <div>
+        <h3 class="text-base font-black text-slate-900">Hakuna bidhaa inayolingana na utafutaji wako</h3>
+        <p class="text-xs text-slate-500 mt-1 leading-relaxed">
+            Mteja akibadilisha maneno au kategoria, hupata bidhaa nyingine zilizopo stoo.
+        </p>
+    </div>
+    <div>
+        <a href="{% url 'storefront:store_home' store.slug %}"
+           class="inline-flex items-center space-x-2 px-5 py-2.5 bg-slate-900 text-white rounded-full text-xs font-black hover:bg-slate-800 transition">
+            <span>Tazama Bidhaa Zote</span>
+            <span>&rarr;</span>
+        </a>
+    </div>
+</div>

@@ -1,0 +1,63 @@
+{% extends 'dashboard/base_dashboard.html' %}
+
+{% block title %}Kategoria - {{ store.name }}{% endblock %}
+
+{% block dashboard_content %}
+<div class="max-w-2xl mx-auto space-y-5">
+
+    <div class="flex items-center space-x-3">
+        <a href="{% url 'dashboard:products_list' %}" class="px-3 py-1.5 bg-white hover:bg-slate-100 text-slate-700 font-bold rounded-full transition text-xs border border-slate-200 shadow-sm">
+            &larr; Bidhaa
+        </a>
+        <div>
+            <h2 class="text-xl font-black text-slate-900 tracking-tight">Kategoria za Bidhaa</h2>
+            <p class="text-xs text-slate-500 font-medium">Panga bidhaa zako ili wateja wapate kuchuja kirahisi.</p>
+        </div>
+    </div>
+
+    <!-- Add form -->
+    <div class="bg-white border border-slate-200 rounded-3xl p-5 sm:p-6 shadow-sm space-y-3">
+        <form method="POST" class="flex flex-col sm:flex-row sm:items-start gap-2">
+            {% csrf_token %}
+            <div class="flex-1">
+                {{ form.name }}
+                {% if form.name.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.name.errors.0 }}</p>{% endif %}
+            </div>
+            <button type="submit" class="px-6 py-3 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 active:scale-95 shrink-0">
+                + Ongeza Kategoria
+            </button>
+        </form>
+    </div>
+
+    <!-- Category list -->
+    {% if categories %}
+    <div class="bg-white border border-slate-200 rounded-3xl shadow-sm divide-y divide-slate-100 overflow-hidden">
+        {% for category in categories %}
+        <div class="flex items-center justify-between gap-3 p-4">
+            <div class="min-w-0">
+                <p class="text-sm font-extrabold text-slate-900 truncate">{{ category.name }}</p>
+                <p class="text-[11px] text-slate-400 font-bold">
+                    Bidhaa {{ category.product_count }} &middot; /store/{{ store.slug }}/?cat={{ category.slug }}
+                </p>
+            </div>
+            <form method="POST" action="{% url 'dashboard:category_delete' category.id %}" onsubmit="return confirm('Futa kategoria hii? Bidhaa zake hazitafutwa.')">
+                {% csrf_token %}
+                <button type="submit" class="px-4 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-600 rounded-full text-xs font-bold transition shrink-0">
+                    Futa
+                </button>
+            </form>
+        </div>
+        {% endfor %}
+    </div>
+    {% else %}
+    <div class="text-center py-12 bg-white border border-slate-200 rounded-3xl space-y-2 shadow-sm p-6">
+        <div class="w-12 h-12 rounded-full bg-[#FAF9F6] border border-slate-200 flex items-center justify-center mx-auto text-slate-400">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 6h16M4 12h16M4 18h10"/></svg>
+        </div>
+        <h3 class="text-sm font-black text-slate-900">Huna kategoria bado</h3>
+        <p class="text-xs text-slate-500 font-medium">Ongeza kategoria kama "Viatu", "Nguo" au "Simu" kisha uzichague kwenye bidhaa zako.</p>
+    </div>
+    {% endif %}
+
+</div>
+{% endblock %}

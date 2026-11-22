@@ -10,6 +10,16 @@
         <p class="text-xs text-slate-500 font-medium">Badili picha ya nembo, namba ya WhatsApp ya kupokea oda, viungo vya mitandao na Lipa Namba.</p>
     </div>
 
+    <a href="{% url 'dashboard:appearance' %}" class="flex items-center justify-between gap-3 bg-white border-2 border-slate-900 rounded-3xl p-5 shadow-sm hover:bg-[#FAF9F6] transition">
+        <div>
+            <p class="text-sm font-black text-slate-900">Muonekano wa Duka</p>
+            <p class="text-xs text-slate-500 font-medium mt-0.5">
+                Wateja wako wanaona: <span class="font-black text-slate-900">{{ store.get_experience_display }}</span>
+            </p>
+        </div>
+        <span class="text-xs font-black text-slate-900 whitespace-nowrap">Badilisha &rarr;</span>
+    </a>
+
     <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
         <form method="POST" enctype="multipart/form-data" class="space-y-6">
             {% csrf_token %}
@@ -27,7 +37,7 @@
                     <div>
                         <label class="block text-xs font-extrabold text-slate-800 mb-1">Store Link (Bio Link) *</label>
                         {{ form.slug }}
-                        <span class="text-[11px] text-slate-400 font-medium font-mono">/@{{ store.slug }}</span>
+                        <span class="text-[11px] text-slate-400 font-medium font-mono">/store/{{ store.slug }}/</span>
                         {% if form.slug.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.slug.errors.0 }}</p>{% endif %}
                     </div>
                 </div>

@@ -1,62 +1,16 @@
 import io
-from PIL import Image, ImageDraw, ImageFont
-from django.core.management.base import BaseCommand
+
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
-from apps.stores.models import Store, Banner
-from apps.products.models import Product, Category
+from django.core.management.base import BaseCommand
+from django.utils.text import slugify
+from PIL import Image, ImageDraw
+
+from apps.products.models import Category, Product
+from apps.stores.demo_images import DEMO_PRODUCT_IMAGES, load_demo_image
+from apps.stores.models import Banner, Store
 
 User = get_user_model()
-
-def generate_product_image(title, subtitle, category_name, bg_color=(24, 28, 36), accent_color=(255, 221, 0)):
-    """Generates a clean, modern e-commerce product mockup image."""
-    width, height = 700, 700
-    img = Image.new('RGB', (width, height), color=bg_color)
-    draw = ImageDraw.Draw(img)
-
-    # Background gradient or subtle inner frame
-    margin = 28
-    draw.rectangle(
-        [(margin, margin), (width - margin, height - margin)],
-        outline=(50, 56, 70),
-        width=2
-    )
-
-    # Accent decorative badge at top left
-    badge_rect = [(margin + 20, margin + 20), (margin + 170, margin + 55)]
-    draw.rectangle(badge_rect, fill=accent_color)
-    draw.text((margin + 32, margin + 28), category_name.upper()[:16], fill=(0, 0, 0))
-
-    # Center circle for product icon / graphic feel
-    center_x, center_y = width // 2, height // 2 - 20
-    radius = 160
-    draw.ellipse(
-        [(center_x - radius, center_y - radius), (center_x + radius, center_y + radius)],
-        fill=(36, 42, 54),
-        outline=(70, 78, 96),
-        width=3
-    )
-
-    # Draw large letters in the center circle
-    initials = "".join([w[0] for w in title.split()[:3]]).upper()
-    draw.text((center_x - 40, center_y - 25), initials, fill=accent_color)
-
-    # Product Title (Wrap text simply)
-    words = title.split()
-    line1 = " ".join(words[:4])
-    line2 = " ".join(words[4:]) if len(words) > 4 else ""
-
-    draw.text((margin + 30, height - 120), line1, fill=(255, 255, 255))
-    if line2:
-        draw.text((margin + 30, height - 90), line2, fill=(200, 205, 215))
-
-    # Subtitle / Specs
-    draw.text((margin + 30, height - 55), subtitle[:45], fill=accent_color)
-
-    buffer = io.BytesIO()
-    img.save(buffer, format='JPEG', quality=90)
-    filename = f"{title.lower().replace(' ', '_')[:30]}.jpg"
-    return ContentFile(buffer.getvalue(), name=filename)
 
 
 def generate_banner_image(headline, subheadline, cta_badge, bg_color=(15, 23, 42), accent_color=(255, 221, 0)):
@@ -327,13 +281,7 @@ class Command(BaseCommand):
         ]
 
         for p in product_list:
-            img = generate_product_image(
-                p['name'],
-                p['spec'],
-                p['category'].name,
-                bg_color=(20, 24, 33),
-                accent_color=(255, 221, 0)
-            )
+            img = load_demo_image(DEMO_PRODUCT_IMAGES['jumanne'][slugify(p['name'])])
             Product.objects.create(
                 store=store,
                 category=p['category'],

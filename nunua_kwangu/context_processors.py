@@ -33,4 +33,9 @@ def site_seo(request):
         'default_title': DEFAULT_TITLE,
         'default_description': DEFAULT_DESCRIPTION,
         'default_og_image': f'{base}{icon_path}',
+        'platform_name': settings.PLATFORM_NAME,
+        'analytics_script_url': getattr(settings, 'ANALYTICS_SCRIPT_URL', ''),
+        'analytics_domain': getattr(settings, 'ANALYTICS_DOMAIN', ''),
+        'turnstile_site_key': getattr(settings, 'TURNSTILE_SITE_KEY', ''),
+        'support_email': getattr(settings, 'PLATFORM_SUPPORT_EMAIL', ''),
     }

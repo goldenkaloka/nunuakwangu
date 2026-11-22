@@ -1,15 +1,18 @@
-import json
-from django.shortcuts import render, redirect, get_object_or_404
-from django.contrib.auth.decorators import login_required
 from django.contrib import messages
-from django.http import HttpResponse, JsonResponse
-from django.db.models import Sum, Count
+from django.contrib.auth.decorators import login_required
+from django.db.models import Count, Sum
+from django.http import Http404, HttpResponse, JsonResponse
+from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 
-from apps.stores.models import Store, Banner
-from apps.stores.models import StoreSubscriptionPayment
-from apps.products.models import Product, Category
-from apps.orders.models import Order, Wallet, Payout
-from .forms import ProductForm, BannerForm, StoreSettingsForm
+from apps.orders.models import Order, Wallet
+from apps.products.models import Category, Product, ProductImage
+from apps.storefront.experiences import experience_cards, get_experience, is_valid_experience
+from apps.storefront.views import render_store_home
+from apps.stores.models import Banner, Store
+
+from .forms import BannerForm, CategoryForm, ProductForm, StoreSettingsForm
+
 
 @login_required
 def overview_view(request):
@@ -42,6 +45,24 @@ def overview_view(request):
     return render(request, 'dashboard/overview.html', context)
 
 # --- Products Views ---
+def _resolve_category(form, store):
+    """Category typed inline in the product form wins over the dropdown."""
+    name = (form.cleaned_data.get('new_category') or '').strip()
+    if not name:
+        return form.cleaned_data.get('category')
+    existing = Category.objects.filter(store=store, name__iexact=name).first()
+    if existing:
+        return existing
+    category = Category(store=store, name=name)
+    category.save()
+    return category
+
+
+def _save_gallery(product, files):
+    for image in files or []:
+        ProductImage.objects.create(product=product, image=image)
+
+
 @login_required
 def products_list_view(request):
     store = request.user.store
@@ -56,7 +77,9 @@ def product_create_view(request):
         if form.is_valid():
             product = form.save(commit=False)
             product.store = store
+            product.category = _resolve_category(form, store)
             product.save()
+            _save_gallery(product, form.cleaned_data.get('gallery_images'))
             messages.success(request, f"Bidhaa ya '{product.name}' imeongezwa kikamilifu!")
             return redirect('dashboard:products_list')
     else:
@@ -70,7 +93,12 @@ def product_edit_view(request, pk):
     if request.method == 'POST':
         form = ProductForm(request.POST, request.FILES, instance=product, store=store)
         if form.is_valid():
-            form.save()
+            product = form.save(commit=False)
+            product.category = _resolve_category(form, store)
+            product.save()
+            if form.removed_gallery_ids:
+                product.gallery_images.filter(id__in=form.removed_gallery_ids).delete()
+            _save_gallery(product, form.cleaned_data.get('gallery_images'))
             messages.success(request, f"Taarifa za '{product.name}' zimeboreshwa.")
             return redirect('dashboard:products_list')
     else:
@@ -86,6 +114,38 @@ def product_delete_view(request, pk):
         product.delete()
         messages.success(request, f"Bidhaa ya '{name}' imefutwa.")
     return redirect('dashboard:products_list')
+
+# --- Category Views ---
+@login_required
+def categories_list_view(request):
+    store = request.user.store
+    if request.method == 'POST':
+        form = CategoryForm(request.POST, store=store)
+        if form.is_valid():
+            category = form.save(commit=False)
+            category.store = store
+            category.save()
+            messages.success(request, f"Kategoria '{category.name}' imeongezwa!")
+            return redirect('dashboard:categories_list')
+    else:
+        form = CategoryForm(store=store)
+
+    categories = store.categories.annotate(product_count=Count('products')).order_by('name')
+    return render(request, 'dashboard/categories_list.html', {
+        'store': store,
+        'categories': categories,
+        'form': form,
+    })
+
+@login_required
+def category_delete_view(request, pk):
+    store = request.user.store
+    category = get_object_or_404(Category, pk=pk, store=store)
+    if request.method == 'POST':
+        name = category.name
+        category.delete()
+        messages.success(request, f"Kategoria '{name}' imefutwa. Bidhaa zake bado zipo.")
+    return redirect('dashboard:categories_list')
 
 # --- Banners Views ---
 @login_required
@@ -136,14 +196,14 @@ def order_detail_view(request, pk):
     if request.method == 'POST':
         new_status = request.POST.get('status')
         new_payment_status = request.POST.get('payment_status')
+        if new_payment_status == 'paid' and order.payment_status != 'paid':
+            # Locking + wallet credit + stock deduction happen once, inside the service.
+            from apps.orders.services import confirm_order_payment
+            order, _ = confirm_order_payment(order.pk)
+        elif new_payment_status:
+            order.payment_status = new_payment_status
         if new_status:
             order.status = new_status
-        if new_payment_status:
-            was_unpaid = order.payment_status != 'paid'
-            order.payment_status = new_payment_status
-            if new_payment_status == 'paid' and was_unpaid:
-                from apps.orders.services import credit_order_to_wallet
-                credit_order_to_wallet(order)
         order.save()
         messages.success(request, f"Hadhi ya oda #{order.order_number} imeboreshwa!")
         return redirect('dashboard:order_detail', pk=order.pk)
@@ -183,6 +243,54 @@ def payouts_view(request):
         'unsettled_orders': unsettled_orders,
     }
     return render(request, 'dashboard/payouts.html', context)
+
+# --- Storefront Experience / Appearance ---
+@login_required
+def appearance_view(request):
+    store = request.user.store
+
+    if request.method == 'POST':
+        key = request.POST.get('experience', '')
+        if not is_valid_experience(key):
+            messages.error(request, "Chagua muonekano sahihi wa duka.")
+        else:
+            if store.experience != key:
+                store.experience = key
+                store.save(update_fields=['experience'])
+                messages.success(
+                    request,
+                    f"Muonekano wa duka lako umebadilishwa kuwa {get_experience(key)['label']}. "
+                    "Wateja watauona mabadiliko mara moja."
+                )
+            else:
+                messages.info(
+                    request,
+                    f"Muonekano wa {get_experience(key)['label']} unaendelea kutumika."
+                )
+            return redirect('dashboard:appearance')
+
+    cards = [
+        {**card, 'preview_url': reverse('dashboard:appearance_preview', args=[card['key']])}
+        for card in experience_cards()
+    ]
+    return render(request, 'dashboard/appearance.html', {
+        'store': store,
+        'current': get_experience(store.experience),
+        'experience_cards': cards,
+        'welcome': request.GET.get('welcome') == '1',
+        'store_url': request.build_absolute_uri(store.get_absolute_url()),
+    })
+
+
+@login_required
+def appearance_preview_view(request, key):
+    """Preview an experience with the seller's real products, without saving."""
+    if not is_valid_experience(key):
+        raise Http404
+    return render_store_home(
+        request, request.user.store, experience_key=key, preview_mode=True
+    )
+
 
 # --- Settings View ---
 @login_required

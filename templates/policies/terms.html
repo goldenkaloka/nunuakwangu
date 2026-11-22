@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Masharti ya Matumizi - Nunua Kwangu{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#FAF9F6] py-10 px-4 sm:px-6">
+    <article class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 space-y-6">
+        <header class="space-y-1">
+            <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Nunua Kwangu</p>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Masharti ya Matumizi</h1>
+            <p class="text-xs text-slate-500 font-medium">Imesasishwa: Novemba 2026</p>
+        </header>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">1. Huduma</h2>
+            <p>Nunua Kwangu ni jukwaa linalomwezesha muuzaji kuonyesha bidhaa, kupokea oda na kusimamia mauzo yake mtandaoni. Nunua Kwangu si muuzaji wala mmiliki wa bidhaa zinazouzwa kwenye maduka ya wauzaji.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">2. Wajibu wa muuzaji</h2>
+            <ul class="list-disc pl-5 space-y-1">
+                <li>Kutoa taarifa sahihi za bidhaa, bei na stoo.</li>
+                <li>Kukamilisha oda zilizolipiwa kwa wakati na kwa uaminifu.</li>
+                <li>Kushughulikia malalamiko, kurudisha bidhaa na marejesho kwa mteja.</li>
+                <li>Kutii sheria zote zinazohusika na biashara yake.</li>
+            </ul>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">3. Ada ya jukwaa</h2>
+            <p>Kwa kila oda iliyolipiwa kupitia jukwaa, Nunua Kwangu hukata ada ya asilimia 1.5 (1.5%) ya jumla ya oda. Kiasi kilichobaki (asilimia 98.5) huingizwa kwenye salio la muuzaji na hulipwa kwa njia ya malipo ya jioni kwenye namba aliyoisajili.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">4. Akaunti na usalama</h2>
+            <p>Unawajibika kulinda nenosiri lako na taarifa za akaunti yako. Taarifa za uongo, udanganyifu, bidhaa haramu au matumizi mabaya yanaweza kusababisha akaunti kuzuiwa.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">5. Malipo na mizozo</h2>
+            <p>Malipo hufanyika kupitia watoa huduma wa malipo wa Tanzania. Migogoro kuhusu bidhaa hushughulikiwa kwanza kati ya mteja na muuzaji. Nunua Kwangu inaweza kusaidia kama mpatanishi pale inapohitajika.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">6. Mabadiliko</h2>
+            <p>Tunaweza kusasisha masharti haya ili kuendana na huduma. Matumizi ya jukwaa baada ya mabadiliko yanamaanisha umekubali masharti mapya.</p>
+        </section>
+
+        <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
+            <h2 class="font-black text-slate-900">7. Wasiliana nasi</h2>
+            <p>Kwa maswali kuhusu masharti, andika kwa <a href="mailto:{{ support_email }}" class="font-bold underline">{{ support_email }}</a>.</p>
+        </section>
+
+        <footer class="pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs font-bold text-slate-600">
+            <a href="{% url 'privacy' %}" class="hover:text-black">Sera ya Faragha</a>
+            <a href="{% url 'returns' %}" class="hover:text-black">Sera ya Kurudisha</a>
+            <a href="/" class="hover:text-black">Nyumbani</a>
+        </footer>
+    </article>
+</div>
+{% endblock %}

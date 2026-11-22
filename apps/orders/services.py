@@ -1,21 +1,90 @@
 import csv
 import io
+import logging
 from decimal import Decimal
+
+from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
-from .models import Order, Wallet, Payout, PLATFORM_FEE_RATE
+
+from apps.products.models import Product
+
+from .models import PLATFORM_FEE_RATE, Order, Payout, Wallet
+
+logger = logging.getLogger(__name__)
+
 
 def credit_order_to_wallet(order):
     """
     Huhesabu tozo ya asilimia 1.5% ya Nunua Kwangu na kuingiza
     kiasi halisi (98.5%) kwenye waleti ya muuzaji inayosubiri malipo ya jioni.
+
+    Hutumia F() expressions ili webhook mbili zinazokuja kwa wakati mmoja
+    zisipoteze salio (lost update).
     """
     if not order.seller_amount or order.seller_amount == Decimal('0.00'):
         order.calculate_splits()
         order.save(update_fields=['platform_fee', 'seller_amount'])
 
     wallet, _ = Wallet.objects.get_or_create(store=order.store)
-    net, fee = wallet.credit_order(order)
-    return net, fee
+    Wallet.objects.filter(pk=wallet.pk).update(
+        pending_balance=F('pending_balance') + order.seller_amount,
+        total_platform_fees=F('total_platform_fees') + order.platform_fee,
+    )
+    return order.seller_amount, order.platform_fee
+
+
+def deduct_order_stock(order):
+    """
+    Hupunguza stoo kwa njia ya atomic: haiwezi kurudi chini ya sifuri
+    hata kama oda mbili zililipwa kwa wakati mmoja.
+    """
+    for item in order.items.select_related('product'):
+        if not item.product_id:
+            continue
+        updated = Product.objects.filter(
+            pk=item.product_id, stock__gte=item.quantity
+        ).update(stock=F('stock') - item.quantity)
+        if not updated:
+            Product.objects.filter(pk=item.product_id).update(stock=0)
+            logger.warning(
+                "Stock underflow for product %s on order %s",
+                item.product_id, order.order_number,
+            )
+
+
+def _queue_payment_confirmed(order_id):
+    try:
+        from apps.events.tasks import task_send_payment_confirmed_notification
+        task_send_payment_confirmed_notification.delay(order_id)
+    except Exception:
+        logger.exception("Could not queue payment confirmation SMS for order %s", order_id)
+
+
+def confirm_order_payment(order_id):
+    """
+    Hubadilisha oda kuwa 'paid' mara moja tu, ikiwa na lock ya row.
+
+    Gateways hurudia webhook zao; lock + check ya payment_status inazuia
+    malipo kuwekwa wallet mara mbili na stoo kupunguzwa mara mbili.
+
+    Returns (order, changed).
+    """
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id)
+        if order.payment_status == 'paid':
+            return order, False
+
+        order.payment_status = 'paid'
+        order.status = 'confirmed'
+        order.save(update_fields=['payment_status', 'status', 'updated_at'])
+
+        credit_order_to_wallet(order)
+        deduct_order_stock(order)
+        confirmed_id = order.pk
+
+    transaction.on_commit(lambda: _queue_payment_confirmed(confirmed_id))
+    return order, True
 
 def settle_store_payout(store):
     """

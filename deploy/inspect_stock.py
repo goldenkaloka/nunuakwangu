@@ -1,4 +1,4 @@
-from apps.orders.models import Order, OrderItem
+from apps.orders.models import OrderItem
 from apps.products.models import Product
 
 for p in Product.objects.filter(pk__in=[1, 2]).order_by('pk'):

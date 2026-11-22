@@ -1,12 +1,74 @@
 from django import forms
-from apps.products.models import Product, Category
-from apps.stores.models import Store, Banner
+
+from apps.products.models import Category, Product
+from apps.stores.models import Banner, Store
+
+MAX_GALLERY_IMAGES = 6
+
+
+class MultipleImageInput(forms.FileInput):
+    allow_multiple_selected = True
+
+
+class MultipleImageField(forms.ImageField):
+    def __init__(self, *args, **kwargs):
+        kwargs.setdefault('widget', MultipleImageInput(attrs={'accept': 'image/*'}))
+        super().__init__(*args, **kwargs)
+
+    def clean(self, data, initial=None):
+        single_clean = super().clean
+        if isinstance(data, (list, tuple)):
+            return [single_clean(item, initial) for item in data]
+        return single_clean(data, initial)
+
+
+class CategoryForm(forms.ModelForm):
+    class Meta:
+        model = Category
+        fields = ['name']
+        widgets = {
+            'name': forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Mfano: Viatu, Nguo, Simu'}),
+        }
+
+    def __init__(self, *args, store=None, **kwargs):
+        self.store = store
+        super().__init__(*args, **kwargs)
+
+    def clean_name(self):
+        name = ' '.join(self.cleaned_data['name'].split())
+        if not name:
+            raise forms.ValidationError("Weka jina la kategoria.")
+        duplicates = Category.objects.filter(store=self.store, name__iexact=name)
+        if self.instance.pk:
+            duplicates = duplicates.exclude(pk=self.instance.pk)
+        if duplicates.exists():
+            raise forms.ValidationError("Kategoria hii tayari ipo kwenye duka lako.")
+        return name
+
 
 class ProductForm(forms.ModelForm):
+    new_category = forms.CharField(
+        required=False,
+        max_length=60,
+        label="Kategoria Mpya",
+        widget=forms.TextInput(attrs={'class': 'form-input', 'placeholder': 'Mfano: Viatu vya Wanawake'}),
+    )
+    gallery_images = MultipleImageField(
+        required=False,
+        label="Picha za Ziada",
+        widget=MultipleImageInput(attrs={'class': 'form-input', 'accept': 'image/*'}),
+    )
+
     def __init__(self, *args, store=None, **kwargs):
+        self.store = store
+        self.removed_gallery_ids = []
         super().__init__(*args, **kwargs)
         if store:
-            self.fields['category'].queryset = Category.objects.filter(store=store)
+            self.fields['category'].queryset = Category.objects.filter(store=store).order_by('name')
+        if self.is_bound:
+            self.removed_gallery_ids = [
+                int(raw) for raw in self.data.getlist('remove_gallery') if str(raw).isdigit()
+            ]
 
     class Meta:
         model = Product
@@ -22,6 +84,18 @@ class ProductForm(forms.ModelForm):
             'is_featured': forms.CheckboxInput(attrs={'class': 'form-checkbox'}),
             'display_order': forms.NumberInput(attrs={'class': 'form-input', 'placeholder': '1', 'min': '1'}),
         }
+
+    def clean(self):
+        cleaned = super().clean()
+        new_files = cleaned.get('gallery_images') or []
+        existing = self.instance.gallery_images.count() if self.instance.pk else 0
+        remaining = max(existing - len(self.removed_gallery_ids), 0)
+        if remaining + len(new_files) > MAX_GALLERY_IMAGES:
+            raise forms.ValidationError(
+                f"Bidhaa moja inaweza kuwa na picha za ziada hadi {MAX_GALLERY_IMAGES}. "
+                "Futa picha zisizohitajika kwanza."
+            )
+        return cleaned
 
 class BannerForm(forms.ModelForm):
     def __init__(self, *args, store=None, **kwargs):

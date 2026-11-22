@@ -3,7 +3,6 @@ from io import BytesIO
 from django.contrib.auth import get_user_model
 from django.contrib.auth.models import AnonymousUser
 from django.contrib.sessions.middleware import SessionMiddleware
-from django.core.files.storage import InMemoryStorage
 from django.core.files.uploadedfile import SimpleUploadedFile
 from django.test import RequestFactory, TestCase, override_settings
 from PIL import Image as PILImage
@@ -76,7 +75,7 @@ class ProductOrderingTests(TestCase):
         self.make_product('Tatu', 3)
         self.make_product('Kwanza', 1)
 
-        request = self.factory.get(f'/@{self.store.slug}/')
+        request = self.factory.get(f'/store/{self.store.slug}/')
         request.user = AnonymousUser()
         SessionMiddleware(lambda r: None).process_request(request)
         request.session.save()

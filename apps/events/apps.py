@@ -1,8 +1,9 @@
 from django.apps import AppConfig
 
+
 class EventsConfig(AppConfig):
     default_auto_field = 'django.db.models.BigAutoField'
     name = 'apps.events'
 
     def ready(self):
-        import apps.events.signals  # Connect signals on Django ready
+        from apps.events import signals  # noqa: F401  # registers signal receivers

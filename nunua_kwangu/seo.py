@@ -39,7 +39,7 @@ class StoreSitemap(Sitemap):
         return obj.updated_at
 
     def location(self, obj):
-        return reverse('storefront_at:store_home', args=[obj.slug])
+        return reverse('storefront:store_home', args=[obj.slug])
 
 
 class ProductSitemap(Sitemap):
@@ -58,14 +58,26 @@ class ProductSitemap(Sitemap):
 
     def location(self, obj):
         return reverse(
-            'storefront_at:product_detail', args=[obj.store.slug, obj.slug]
+            'storefront:product_detail', args=[obj.store.slug, obj.slug]
         )
+
+
+class PolicySitemap(Sitemap):
+    priority = 0.3
+    changefreq = 'monthly'
+
+    def items(self):
+        return ['privacy', 'terms', 'returns']
+
+    def location(self, item):
+        return reverse(item)
 
 
 SITEMAPS = {
     'static': LandingSitemap,
     'stores': StoreSitemap,
     'products': ProductSitemap,
+    'policies': PolicySitemap,
 }
 
 

@@ -1,5 +1,7 @@
 from django.contrib import admin
-from .models import Order, OrderItem, Wallet, Payout
+
+from .models import Order, OrderItem, Payout, Wallet
+
 
 class OrderItemInline(admin.TabularInline):
     model = OrderItem

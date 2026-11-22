@@ -1,13 +1,18 @@
-from django.core.management.base import BaseCommand
+import io
+
 from django.contrib.auth import get_user_model
 from django.core.files.base import ContentFile
-from apps.stores.models import Store, Banner
-from apps.products.models import Product, Category
+from django.core.management.base import BaseCommand
+from PIL import Image, ImageDraw
+
 from apps.orders.models import Order, OrderItem
-import io
-from PIL import Image, ImageDraw, ImageFont
+from apps.products.models import Category, Product
+from apps.stores.demo_images import DEMO_PRODUCT_IMAGES, load_demo_image
+from apps.stores.models import Banner, Store
 
 User = get_user_model()
+
+DEMO_IMAGES = DEMO_PRODUCT_IMAGES['juma-fashions']
 
 def create_placeholder_image(text, size=(600, 600), bg_color=(15, 23, 42), text_color=(255, 255, 255)):
     image = Image.new('RGB', size, color=bg_color)
@@ -84,7 +89,7 @@ class Command(BaseCommand):
                 'description': 'Sneakers kali za kijanja, high quality guaranteed. Size 40 hadi 45 zinapatikana.',
                 'is_featured': True,
                 'is_active': True,
-                'main_image': create_placeholder_image('Jordan 4 Black Cat', (600, 600), (20, 20, 20), (255, 255, 255))
+                'main_image': load_demo_image(DEMO_IMAGES['air-jordan-4-retro-black-cat'])
             }
         )
 
@@ -99,7 +104,7 @@ class Command(BaseCommand):
                 'description': 'Mashati ya linen mepesi na ya kuvutia kwa ajili ya hali ya hewa ya joto. Rangi: White, Beige, Sky Blue.',
                 'is_featured': True,
                 'is_active': True,
-                'main_image': create_placeholder_image('Linen Shirt', (600, 600), (45, 85, 125), (255, 255, 255))
+                'main_image': load_demo_image(DEMO_IMAGES['summer-linen-casual-shirt'])
             }
         )
 
@@ -114,7 +119,7 @@ class Command(BaseCommand):
                 'description': 'Saa ya kidigitali yenye Bluetooth call, wireless charging, na kupima mapigo ya moyo na mazoezi.',
                 'is_featured': False,
                 'is_active': True,
-                'main_image': create_placeholder_image('Smart Watch Ultra', (600, 600), (30, 41, 59), (255, 255, 255))
+                'main_image': load_demo_image(DEMO_IMAGES['smart-watch-ultra-series-9'])
             }
         )
 
@@ -128,7 +133,7 @@ class Command(BaseCommand):
                 'description': 'Seti ya pochi ya ngozi na mkanda imara wa kiume, nzuri kwa zawadi au matumizi binafsi.',
                 'is_featured': False,
                 'is_active': True,
-                'main_image': create_placeholder_image('Wallet & Belt', (600, 600), (60, 30, 15), (255, 255, 255))
+                'main_image': load_demo_image(DEMO_IMAGES['classic-leather-wallet-belt-combo'])
             }
         )
 

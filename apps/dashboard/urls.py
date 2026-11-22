@@ -1,4 +1,5 @@
 from django.urls import path
+
 from . import views
 
 app_name = 'dashboard'
@@ -11,6 +12,10 @@ urlpatterns = [
     path('products/add/', views.product_create_view, name='product_create'),
     path('products/<int:pk>/edit/', views.product_edit_view, name='product_edit'),
     path('products/<int:pk>/delete/', views.product_delete_view, name='product_delete'),
+
+    # Categories
+    path('categories/', views.categories_list_view, name='categories_list'),
+    path('categories/<int:pk>/delete/', views.category_delete_view, name='category_delete'),
 
     # Banners
     path('banners/', views.banners_list_view, name='banners_list'),
@@ -26,6 +31,10 @@ urlpatterns = [
 
     # Subscription & Trial
     path('subscription/', views.subscription_view, name='subscription'),
+
+    # Storefront appearance (buyer experience chosen by the seller)
+    path('appearance/', views.appearance_view, name='appearance'),
+    path('appearance/preview/<str:key>/', views.appearance_preview_view, name='appearance_preview'),
 
     # Settings
     path('settings/', views.settings_view, name='settings'),

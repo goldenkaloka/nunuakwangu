@@ -1,0 +1,19 @@
+<section id="products-grid" class="space-y-4">
+    <div class="flex items-center justify-between border-b border-slate-200 pb-2.5">
+        <h2 class="text-sm font-black text-slate-900">
+            Bidhaa <span class="text-slate-400 font-bold">{{ products.count }}</span>
+        </h2>
+        {% if search_query %}
+        <a href="{% url 'storefront:store_home' store.slug %}{% if selected_cat %}?cat={{ selected_cat }}{% endif %}"
+           class="text-[11px] font-bold text-slate-500 hover:text-slate-900">
+            "{{ search_query }}" &middot; Ondoa
+        </a>
+        {% endif %}
+    </div>
+
+    {% if products %}
+    {% include 'storefront/partials/product_grid.html' %}
+    {% else %}
+    {% include 'storefront/partials/empty_products.html' %}
+    {% endif %}
+</section>
