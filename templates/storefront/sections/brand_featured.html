@@ -1,7 +1,7 @@
 {% if not search_query and not selected_cat and featured_products %}
 <section id="bidhaa-teule" aria-label="Bidhaa Teule" class="bg-[#f5f5f7]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-        <div class="flex items-end justify-between gap-4">
+        <div data-reveal class="flex items-end justify-between gap-4">
             <div>
                 <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">Mkusanyiko Maalum</p>
                 <h2 class="mt-2 text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-slate-950">Bidhaa teule.</h2>
@@ -14,7 +14,7 @@
         </div>
 
         {% with lead=featured_products.0 %}
-        <a href="{% url 'storefront:product_detail' store.slug lead.slug %}" class="group block mt-8 sm:mt-12">
+        <a data-reveal href="{% url 'storefront:product_detail' store.slug lead.slug %}" class="group block mt-8 sm:mt-12">
             <div class="rounded-[28px] overflow-hidden bg-white aspect-[4/3] sm:aspect-[16/9]">
                 {% if lead.main_image %}
                 <img src="{{ lead.main_image.url }}" alt="{{ lead.name }}" loading="lazy"
@@ -42,7 +42,7 @@
         {% if rest %}
         <div class="mt-12 sm:mt-16 grid grid-cols-1 {% if rest|length > 1 %}sm:grid-cols-2{% endif %} gap-x-6 gap-y-10 sm:gap-x-8">
             {% for product in rest %}
-            <div class="group">
+            <div data-reveal class="group" style="--reveal-delay: {% widthratio forloop.counter0 1 80 %}ms">
                 <a href="{% url 'storefront:product_detail' store.slug product.slug %}"
                    class="block relative rounded-3xl overflow-hidden bg-white {% if rest|length == 1 %}aspect-[4/3] sm:aspect-[16/9]{% else %}aspect-[4/3]{% endif %}">
                     {% if product.main_image %}

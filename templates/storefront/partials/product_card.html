@@ -28,7 +28,7 @@
             {% endif %}
 
             {% if product.has_discount %}
-            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#FFDD00] text-black font-black text-[10px] border border-black/10">
+            <span class="absolute top-2 left-2 px-1.5 py-0.5 rounded-md bg-[#073b35] text-white font-black text-[10px] border border-black/10">
                 -{{ product.discount_percent }}%
             </span>
             {% endif %}
@@ -59,7 +59,7 @@
             <button type="button"
                     @click="addToCart({{ product.id }}, '{{ product.name|escapejs }}')"
                     aria-label="Weka kwenye kapu"
-                    class="shrink-0 w-8 h-8 rounded-full bg-[#FFDD00] hover:bg-yellow-400 text-black flex items-center justify-center border border-black/10 active:scale-90 transition">
+                    class="shrink-0 w-8 h-8 rounded-full bg-[#073b35] hover:bg-[#052e29] text-white flex items-center justify-center border border-black/10 active:scale-90 transition">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 5v14m7-7H5"/></svg>
             </button>
             {% else %}

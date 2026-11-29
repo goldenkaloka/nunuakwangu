@@ -14,16 +14,16 @@
 
         <!-- Filter tabs -->
         <div class="flex items-center space-x-1.5 overflow-x-auto no-scrollbar p-1.5 bg-white rounded-full border border-slate-200 shadow-sm">
-            <a href="{% url 'dashboard:orders_list' %}" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if not current_status %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-50{% endif %}">
+            <a href="{% url 'dashboard:orders_list' %}" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if not current_status %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-white hover:bg-slate-50{% endif %}">
                 Zote
             </a>
-            <a href="{% url 'dashboard:orders_list' %}?status=pending" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if current_status == 'pending' %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-50{% endif %}">
+            <a href="{% url 'dashboard:orders_list' %}?status=pending" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if current_status == 'pending' %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-white hover:bg-slate-50{% endif %}">
                 Inasubiri
             </a>
-            <a href="{% url 'dashboard:orders_list' %}?status=shipped" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if current_status == 'shipped' %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-50{% endif %}">
+            <a href="{% url 'dashboard:orders_list' %}?status=shipped" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if current_status == 'shipped' %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-white hover:bg-slate-50{% endif %}">
                 Iko Njiani
             </a>
-            <a href="{% url 'dashboard:orders_list' %}?status=delivered" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if current_status == 'delivered' %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-50{% endif %}">
+            <a href="{% url 'dashboard:orders_list' %}?status=delivered" class="px-3.5 py-1.5 rounded-full text-xs font-black whitespace-nowrap transition {% if current_status == 'delivered' %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-white hover:bg-slate-50{% endif %}">
                 Imekamilika
             </a>
         </div>
@@ -34,7 +34,7 @@
     <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden shadow-sm">
         <div class="overflow-x-auto">
             <table class="w-full text-left text-xs text-slate-700">
-                <thead class="text-slate-400 border-b border-slate-100 uppercase text-[10px] font-black tracking-wider bg-[#FAF9F6]">
+                <thead class="text-slate-400 border-b border-slate-100 uppercase text-[10px] font-black tracking-wider bg-[#f7f7ef]">
                     <tr>
                         <th class="py-3.5 px-4">Oda #</th>
                         <th class="py-3.5 px-4">Mteja & Simu</th>
@@ -82,7 +82,7 @@
                             </span>
                         </td>
                         <td class="py-3.5 px-4 text-right whitespace-nowrap">
-                            <a href="{% url 'dashboard:order_detail' order.id %}" class="px-3.5 py-1.5 bg-[#FAF9F6] hover:bg-[#FFDD00] hover:text-black text-slate-900 rounded-full text-xs font-black transition border border-slate-200 active:scale-95">
+                            <a href="{% url 'dashboard:order_detail' order.id %}" class="px-3.5 py-1.5 bg-[#f7f7ef] hover:bg-[#073b35] hover:text-white text-white rounded-full text-xs font-black transition border border-slate-200 active:scale-95">
                                 Fungua &rarr;
                             </a>
                         </td>
@@ -94,7 +94,7 @@
     </div>
     {% else %}
     <div class="text-center py-12 bg-white border border-slate-200 rounded-3xl p-8 space-y-3 shadow-sm">
-        <div class="w-14 h-14 mx-auto rounded-full bg-[#FAF9F6] border border-slate-200 flex items-center justify-center text-slate-400">
+        <div class="w-14 h-14 mx-auto rounded-full bg-[#f7f7ef] border border-slate-200 flex items-center justify-center text-slate-400">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
         </div>
         <div class="space-y-1">

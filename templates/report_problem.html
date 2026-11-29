@@ -1,0 +1,95 @@
+{% extends 'base.html' %}
+
+{% block title %}Ripoti Tatizo la Ununuzi - Nunua Kwangu{% endblock %}
+
+{% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#f7f7ef] py-10 px-4 sm:px-6">
+    <div class="max-w-xl mx-auto space-y-4">
+
+        <div class="text-center space-y-1">
+            <span class="text-[10px] font-black uppercase tracking-widest text-slate-400">Nunua Salama</span>
+            <h1 class="font-display text-2xl sm:text-3xl text-slate-900">Ripoti Tatizo</h1>
+            <p class="text-xs text-slate-500 font-medium">Tuma taarifa za oda au duka. Tutakagua na kukujibu kwa simu.</p>
+        </div>
+
+        {% if sent %}
+        <div class="bg-white border border-emerald-200 rounded-3xl p-6 text-center space-y-2">
+            <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+            </div>
+            <h2 class="text-lg font-black text-slate-900">Ripoti yako imepokelewa</h2>
+            {% if reference %}<p class="text-xs font-mono font-bold text-slate-700">Kumbukumbu: {{ reference }}</p>{% endif %}
+            <p class="text-xs text-slate-500 font-medium">Timu yetu itakagua taarifa na kuwasiliana nawe. Kama una picha au risiti, zitumwe kwa <a href="mailto:{{ support_email }}" class="font-bold underline">{{ support_email }}</a>.</p>
+            <div class="pt-2 flex flex-col sm:flex-row gap-2 justify-center">
+                <a href="{% url 'trust_center' %}" class="px-5 py-2.5 bg-slate-900 text-white font-black rounded-full text-xs">Nunua Salama &rarr;</a>
+                <a href="/" class="px-5 py-2.5 bg-white border border-slate-200 text-slate-800 font-bold rounded-full text-xs">Nyumbani</a>
+            </div>
+        </div>
+        {% else %}
+        <div class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 shadow-sm">
+            <form method="POST" class="space-y-4">
+                {% csrf_token %}
+                {{ form.website }}
+
+                {% if form.non_field_errors %}
+                <div class="bg-rose-50 border border-rose-200 text-rose-900 rounded-2xl p-3 text-xs font-bold">
+                    {% for error in form.non_field_errors %}<p>{{ error }}</p>{% endfor %}
+                </div>
+                {% endif %}
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Duka</label>
+                    {{ form.store }}
+                    {% if form.store.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.store.errors.0 }}</p>{% endif %}
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Namba ya Oda (kama ipo)</label>
+                        {{ form.order_number }}
+                        {% if form.order_number.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.order_number.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Aina ya Tatizo</label>
+                        {{ form.category }}
+                        {% if form.category.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.category.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Jina Lako</label>
+                        {{ form.reporter_name }}
+                        {% if form.reporter_name.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.reporter_name.errors.0 }}</p>{% endif %}
+                    </div>
+                    <div>
+                        <label class="block text-xs font-extrabold text-slate-800 mb-1">Namba ya Simu</label>
+                        {{ form.reporter_phone }}
+                        {% if form.reporter_phone.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.reporter_phone.errors.0 }}</p>{% endif %}
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-extrabold text-slate-800 mb-1">Maelezo</label>
+                    {{ form.details }}
+                    {% if form.details.errors %}<p class="text-rose-600 text-xs mt-1 font-bold">{{ form.details.errors.0 }}</p>{% endif %}
+                </div>
+
+                <p class="text-[10px] text-slate-400 font-medium">Tunatumia taarifa hizi kuchunguza tatizo na kuwasiliana nawe. Tazama <a href="{% url 'privacy' %}" class="font-bold underline">Sera ya Faragha</a>.</p>
+
+                <button type="submit" class="w-full py-3.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                    Tuma Ripoti &rarr;
+                </button>
+            </form>
+        </div>
+        {% endif %}
+
+        <div class="text-center">
+            <a href="{% url 'trust_center' %}" class="text-xs font-bold text-slate-600 hover:text-black">&larr; Nunua Salama</a>
+        </div>
+
+    </div>
+</div>
+{% endblock %}

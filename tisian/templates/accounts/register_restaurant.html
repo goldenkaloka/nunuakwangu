@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+
+{% block title %}Open a restaurant — Tisian{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-xl px-4 py-10 sm:py-14">
+  <h1 class="text-2xl font-extrabold">Open your restaurant</h1>
+  <p class="mt-1 text-sm text-slate-500">Menu, orders and customers — all in one place.</p>
+
+  <form method="post" class="mt-6 space-y-4 rounded-2xl border border-slate-200 bg-white p-6 shadow-sm" novalidate>
+    {% csrf_token %}
+    {% for field in form %}
+      <div>
+        <label for="{{ field.id_for_label }}" class="mb-1 block text-sm font-medium">{{ field.label }}</label>
+        {{ field }}
+        {% if field.help_text %}<p class="mt-1 text-xs text-slate-500">{{ field.help_text }}</p>{% endif %}
+        {% for error in field.errors %}<p class="mt-1 text-sm text-red-600">{{ error }}</p>{% endfor %}
+      </div>
+    {% endfor %}
+    {% for error in form.non_field_errors %}
+      <div class="rounded-xl bg-red-50 px-4 py-3 text-sm text-red-700">{{ error }}</div>
+    {% endfor %}
+    <button type="submit" class="w-full rounded-xl bg-orange-500 px-4 py-3 text-sm font-bold text-white hover:bg-orange-600">Open restaurant</button>
+  </form>
+
+  <p class="mt-4 text-sm text-slate-600">Already have an account? <a class="font-semibold text-orange-600" href="{% url 'accounts:login' %}">Log in</a></p>
+</div>
+{% endblock %}

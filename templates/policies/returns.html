@@ -3,11 +3,11 @@
 {% block title %}Sera ya Kurudisha Bidhaa - Nunua Kwangu{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-[#FAF9F6] py-10 px-4 sm:px-6">
+<div class="min-h-screen bg-[#f7f7ef] py-10 px-4 sm:px-6">
     <article class="max-w-2xl mx-auto bg-white border border-slate-200 rounded-3xl p-6 sm:p-10 space-y-6">
         <header class="space-y-1">
             <p class="text-[10px] font-black uppercase tracking-widest text-slate-400">Nunua Kwangu</p>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-slate-900">Sera ya Kurudisha Bidhaa</h1>
+            <h1 class="font-display text-2xl sm:text-3xl text-slate-900">Sera ya Kurudisha Bidhaa</h1>
             <p class="text-xs text-slate-500 font-medium">Imesasishwa: Novemba 2026</p>
         </header>
 
@@ -28,12 +28,15 @@
 
         <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
             <h2 class="font-black text-slate-900">3. Marejesho ya fedha</h2>
-            <p>Marejesho ya fedha hufanywa na muuzaji kwa njia ya malipo aliyotumia mteja, mara baada ya makubaliano. Nunua Kwangu haishikii bidhaa wala fedha za mauzo ya muuzaji.</p>
+            <p>Marejesho ya fedha hufanywa kwa njia ya malipo aliyotumia mteja, mara baada ya makubaliano.</p>
+            <p>Oda zinazolipiwa kupitia Nunua Kwangu (malipo ya simu ya kiotomatiki) hutunzwa kwa muda hadi mteja athibitishe kupokea mzigo, au hadi saa 48 zipite baada ya kuwasilishwa. Kama tatizo linathibitika kabla ya malipo kutumwa kwa muuzaji, Nunua Kwangu inaweza kurudisha fedha kwa mteja.</p>
+            <p>Malipo ya moja kwa moja kwenye Lipa Namba ya muuzaji huenda moja kwa moja kwa muuzaji; Nunua Kwangu haishikii fedha hizo.</p>
         </section>
 
         <section class="space-y-2 text-sm text-slate-700 leading-relaxed font-medium">
             <h2 class="font-black text-slate-900">4. Migogoro</h2>
-            <p>Kama hamkuelewana na muuzaji, andika kwa <a href="mailto:{{ support_email }}" class="font-bold underline">{{ support_email }}</a> ukiwa na namba ya oda na maelezo ya tatizo. Tutasaidia kama mpatanishi.</p>
+            <p>Kama hamkuelewana na muuzaji, tuma ripoti kupitia <a href="{% url 'report_problem' %}" class="font-bold underline">ukurasa wa ripoti</a> au andika kwa <a href="mailto:{{ support_email }}" class="font-bold underline">{{ support_email }}</a> ukiwa na namba ya oda na maelezo ya tatizo. Tutasaidia kama mpatanishi.</p>
+            <p class="text-xs text-slate-500">Soma zaidi kuhusu <a href="{% url 'trust_center' %}" class="font-bold underline">Nunua Salama</a>.</p>
         </section>
 
         <footer class="pt-4 border-t border-slate-100 flex flex-wrap gap-4 text-xs font-bold text-slate-600">

@@ -21,8 +21,8 @@ EXPERIENCES = {
         'footer': 'storefront/partials/store_footer.html',
         'product_template': 'storefront/product_detail.html',
         'page_class': (
-            'min-h-screen bg-[#FAF9F6] text-slate-900 selection:bg-[#FFDD00] '
-            'selection:text-black flex flex-col justify-between overflow-x-hidden max-w-full'
+            'min-h-screen bg-[#f7f7ef] text-slate-900 selection:bg-[#073b35] '
+            'selection:text-white flex flex-col justify-between overflow-x-hidden max-w-full'
         ),
         'main_class': (
             'flex-1 max-w-7xl mx-auto w-full px-4 sm:px-6 lg:px-8 '
@@ -53,7 +53,7 @@ EXPERIENCES = {
         'sections': [
             'storefront/sections/brand_hero.html',
             'storefront/sections/brand_featured.html',
-            'storefront/sections/brand_story.html',
+            'storefront/sections/brand_help.html',
             'storefront/sections/brand_products.html',
         ],
     },

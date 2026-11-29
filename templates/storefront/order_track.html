@@ -2,14 +2,16 @@
 
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
+{% block extra_head %}{% if store.experience == 'brand' %}{% include 'storefront/partials/brand_motion.html' %}{% endif %}{% endblock %}
+
 {% block title %}Fuatilia Oda - {{ store.name }}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-black{% else %}bg-[#FAF9F6] selection:bg-[#FFDD00] selection:text-black{% endif %} py-8 px-4 sm:px-6 flex justify-center"
+<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-white{% else %}bg-[#f7f7ef] selection:bg-[#073b35] selection:text-white{% endif %} py-8 px-4 sm:px-6 flex justify-center"
      {% if store.experience == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}>
     <div class="w-full max-w-xl space-y-5 my-auto">
 
-        <div class="text-center space-y-1">
+        <div data-reveal class="text-center space-y-1">
             <h1 class="text-2xl font-black text-slate-900 tracking-tight">Fuatilia Oda Yako</h1>
             <p class="text-xs text-slate-500 font-medium">Weka namba ya oda na namba ya simu uliyotumia</p>
         </div>
@@ -20,7 +22,7 @@
         </div>
         {% endif %}
 
-        <div class="bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-sm{% endif %} p-6">
+        <div data-reveal data-delay="1" class="bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-sm{% endif %} p-6">
             <form method="POST" class="space-y-4">
                 {% csrf_token %}
                 <div>
@@ -33,14 +35,14 @@
                     <input type="tel" name="phone" required placeholder="0754XXXXXX" value="{{ request.POST.phone }}"
                            class="form-input font-mono">
                 </div>
-                <button type="submit" class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} font-black rounded-full transition text-sm active:scale-[0.98]">
+                <button type="submit" class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white border border-black/10{% endif %} font-black rounded-full transition text-sm active:scale-[0.98]">
                     Angalia Oda
                 </button>
             </form>
         </div>
 
         {% if order %}
-        <div class="bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-sm{% endif %} p-6 space-y-4"
+        <div data-reveal data-delay="1" class="bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-sm{% endif %} p-6 space-y-4"
              {% if order.payment_status == 'pending_verification' %}
              x-data="{
                 checking: false,
@@ -84,6 +86,27 @@
                 </div>
             </div>
 
+            {% if order.is_protected %}
+            <div class="rounded-2xl bg-slate-900 text-white p-4 space-y-2">
+                <p class="text-[10px] font-black uppercase tracking-wider text-[#073b35]">Nunua Salama</p>
+                {% if order.payment_status == 'refunded' %}
+                <p class="text-xs font-medium text-slate-200">Malipo yamerudishwa. Wasiliana na Nunua Kwangu kama bado una swali.</p>
+                {% elif order.buyer_confirmed_at %}
+                <p class="text-xs font-medium text-slate-200">Umethibitisha kupokea mzigo. Malipo ya muuzaji yametolewa.</p>
+                {% elif order.status == 'delivered' %}
+                <p class="text-xs font-medium text-slate-200">Mteja aliyepokea mzigo athibitishe hapa chini ili malipo ya muuzaji yatolewe. Bila uthibitisho, malipo hutolewa saa 48 baada ya kuwasilishwa.</p>
+                <form method="POST" action="{% url 'storefront:confirm_receipt' store.slug order.order_number %}">
+                    {% csrf_token %}
+                    <button type="submit" class="w-full mt-1 py-2.5 bg-[#073b35] hover:bg-[#052e29] text-white rounded-full text-xs font-black transition">
+                        Nimepokea mzigo
+                    </button>
+                </form>
+                {% else %}
+                <p class="text-xs font-medium text-slate-200">Malipo yako yanatunzwa kwa muda hadi muuzaji awasilishe na uthibitishe umepokea.</p>
+                {% endif %}
+            </div>
+            {% endif %}
+
             <div class="border-t border-slate-100 pt-3 space-y-2">
                 {% for item in order.items.all %}
                 <div class="flex items-center justify-between text-xs">
@@ -110,6 +133,10 @@
                 Wasiliana na muuzaji WhatsApp
             </a>
             {% endif %}
+            <a href="{% url 'report_problem' %}?duka={{ store.slug }}&oda={{ order.order_number }}"
+               class="block text-center text-[11px] text-slate-400 font-semibold hover:text-slate-700">
+                Ripoti tatizo la oda hii
+            </a>
         </div>
         {% endif %}
 

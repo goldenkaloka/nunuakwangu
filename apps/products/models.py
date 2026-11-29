@@ -1,4 +1,5 @@
 from django.db import models
+from django.urls import reverse
 from django.utils.text import slugify
 
 from apps.stores.models import Store
@@ -90,6 +91,16 @@ class Product(models.Model):
     @property
     def in_stock(self):
         return self.stock > 0
+
+    @property
+    def share_code(self):
+        return f"NK{self.pk}"
+
+    def get_absolute_url(self):
+        return reverse(
+            'storefront:product_detail',
+            args=[self.store.slug, self.slug],
+        )
 
     def __str__(self):
         return f"{self.name} - {self.store.name} (TZS {self.final_price:,.0f})"

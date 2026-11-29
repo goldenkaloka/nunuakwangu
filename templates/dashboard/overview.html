@@ -10,7 +10,7 @@
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div>
                 <div class="flex flex-wrap items-center gap-2">
-                    <span class="inline-flex items-center space-x-1.5 text-xs px-3 py-1 rounded-full bg-[#FFDD00] text-black font-extrabold border border-black/10">
+                    <span class="inline-flex items-center space-x-1.5 text-xs px-3 py-1 rounded-full bg-[#073b35] text-white font-extrabold border border-black/10">
                         <span class="w-2 h-2 rounded-full bg-emerald-600"></span>
                         <span>Duka Liko Hewani</span>
                     </span>
@@ -21,14 +21,14 @@
             </div>
 
             <!-- BMC Pill Copy Box -->
-            <div class="flex items-center bg-[#FAF9F6] border-2 border-slate-900 rounded-full p-1.5 max-w-md w-full shadow-sm overflow-hidden">
+            <div class="flex items-center bg-[#f7f7ef] border-2 border-slate-900 rounded-full p-1.5 max-w-md w-full shadow-sm overflow-hidden">
                 <input type="text" readonly value="{{ store_url }}" class="bg-transparent text-xs sm:text-sm font-extrabold text-slate-900 font-mono flex-1 min-w-0 px-3 focus:outline-none truncate">
                 <button @click="navigator.clipboard.writeText('{{ store_url }}'); copied = true; setTimeout(() => copied = false, 2000)" 
-                        class="px-3 sm:px-5 py-2 bg-[#FFDD00] hover:bg-yellow-400 text-black text-[11px] sm:text-xs font-black rounded-full transition flex-shrink-0 border border-black/10 active:scale-95 inline-flex items-center space-x-1 whitespace-nowrap">
+                        class="px-3 sm:px-5 py-2 bg-[#073b35] hover:bg-[#052e29] text-white text-[11px] sm:text-xs font-black rounded-full transition flex-shrink-0 border border-black/10 active:scale-95 inline-flex items-center space-x-1 whitespace-nowrap">
                     <span x-show="!copied">Nakili Link</span>
                     <span x-show="copied" x-cloak class="inline-flex items-center space-x-1">
                         <span>Imenakiliwa!</span>
-                        <svg class="w-3.5 h-3.5 text-black" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
+                        <svg class="w-3.5 h-3.5 text-white" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
                     </span>
                 </button>
             </div>
@@ -49,7 +49,7 @@
     <div class="bg-[#FFF8E1] border-2 border-amber-400 rounded-3xl p-5 sm:p-6 shadow-sm">
         <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
             <div class="flex items-start space-x-3">
-                <div class="w-10 h-10 rounded-2xl bg-amber-400 text-black flex items-center justify-center flex-shrink-0 border border-black/10">
+                <div class="w-10 h-10 rounded-2xl bg-[#073b35] text-white flex items-center justify-center flex-shrink-0 border border-black/10">
                     <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
                 </div>
                 <div>
@@ -97,8 +97,8 @@
 
     <!-- Quick Action Cards (BMC Style) -->
     <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
-        <a href="{% url 'dashboard:product_create' %}" class="flex items-center space-x-3.5 p-4 sm:p-5 bg-white hover:bg-[#FAF9F6] border-2 border-slate-900 rounded-3xl transition shadow-sm group">
-            <div class="w-11 h-11 rounded-2xl bg-[#FFDD00] text-black font-black text-lg flex items-center justify-center border border-black/10 flex-shrink-0 group-hover:scale-105 transition">
+        <a href="{% url 'dashboard:product_create' %}" class="flex items-center space-x-3.5 p-4 sm:p-5 bg-white hover:bg-[#f7f7ef] border-2 border-slate-900 rounded-3xl transition shadow-sm group">
+            <div class="w-11 h-11 rounded-2xl bg-[#073b35] text-white font-black text-lg flex items-center justify-center border border-black/10 flex-shrink-0 group-hover:scale-105 transition">
                 +
             </div>
             <div>
@@ -107,7 +107,7 @@
             </div>
         </a>
 
-        <a href="{% url 'dashboard:banner_create' %}" class="flex items-center space-x-3.5 p-4 sm:p-5 bg-white hover:bg-[#FAF9F6] border border-slate-200 rounded-3xl transition shadow-sm group">
+        <a href="{% url 'dashboard:banner_create' %}" class="flex items-center space-x-3.5 p-4 sm:p-5 bg-white hover:bg-[#f7f7ef] border border-slate-200 rounded-3xl transition shadow-sm group">
             <div class="w-11 h-11 rounded-2xl bg-slate-100 text-slate-800 flex items-center justify-center border border-slate-200 flex-shrink-0 group-hover:scale-105 transition">
                 <svg class="w-5 h-5 text-slate-800" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M7 7h.01M7 3h5c.512 0 1.024.195 1.414.586l7 7a2 2 0 010 2.828l-7 7a2 2 0 01-2.828 0l-7-7A1.994 1.994 0 013 12V7a4 4 0 014-4z"/></svg>
             </div>
@@ -149,7 +149,7 @@
                         <td class="py-3 px-3">
                             <span class="inline-block px-2.5 py-0.5 rounded-full text-[10px] font-black
                                 {% if order.status == 'delivered' %}bg-emerald-100 text-emerald-800
-                                {% elif order.status == 'pending' %}bg-[#FFDD00]/30 text-amber-900
+                                {% elif order.status == 'pending' %}bg-amber-100 text-amber-800
                                 {% else %}bg-slate-100 text-slate-700{% endif %}">
                                 {{ order.get_status_display }}
                             </span>

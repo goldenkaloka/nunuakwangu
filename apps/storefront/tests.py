@@ -504,11 +504,12 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Duka Rasmi', html)
+        self.assertIn('Karibu', html)
         self.assertIn('Mkusanyiko Maalum', html)
-        self.assertIn('Hadithi ya Duka', html)
-        self.assertIn('Hadithi ya duka letu.', html)
+        self.assertIn('Unahitaji msaada?', html)
         self.assertIn('Kiatu Teule', html)
+        self.assertNotIn('Hadithi ya Duka', html)
+        self.assertNotIn('Kwa nini nunua', html)
         self.assertNotIn('@duka-la-muonekano', html)
 
     def test_unknown_experience_falls_back_to_classic(self):
@@ -533,7 +534,7 @@ class StoreExperienceRenderingTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertNotIn('Mkusanyiko Maalum', html)
-        self.assertIn('Hadithi ya Duka', html)
+        self.assertIn('Unahitaji msaada?', html)
         self.assertIn('Kiatu Teule', html)
 
     def test_brand_search_hides_editorial_sections(self):
@@ -547,6 +548,7 @@ class StoreExperienceRenderingTests(TestCase):
         self.assertIn('Matokeo ya Utafutaji', html)
         self.assertNotIn('Mkusanyiko Maalum', html)
         self.assertNotIn('Hadithi ya Duka', html)
+        self.assertNotIn('Unahitaji msaada?', html)
         self.assertIn('Kiatu Teule', html)
 
     def test_brand_product_page_uses_brand_chrome(self):

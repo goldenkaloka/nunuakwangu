@@ -2,10 +2,12 @@
 
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
+{% block extra_head %}{% if store.experience == 'brand' %}{% include 'storefront/partials/brand_motion.html' %}{% endif %}{% endblock %}
+
 {% block title %}Oda #{{ order.order_number }} - {{ store.name }}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-black{% else %}bg-[#FAF9F6] selection:bg-[#FFDD00] selection:text-black{% endif %} py-8 px-4 sm:px-6 flex justify-center"
+<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-white{% else %}bg-[#f7f7ef] selection:bg-[#073b35] selection:text-white{% endif %} py-8 px-4 sm:px-6 flex justify-center"
      {% if store.experience == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}
      x-data="{
         paymentStatus: '{{ order.payment_status }}',
@@ -47,7 +49,7 @@
             }
         }
      }">
-    <div class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-6 sm:p-8 flex flex-col justify-between space-y-6 my-auto">
+    <div data-reveal class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-6 sm:p-8 flex flex-col justify-between space-y-6 my-auto">
 
         <!-- CONTENT AREA -->
         <div class="space-y-6">
@@ -57,8 +59,8 @@
                 <div class="space-y-4 text-center">
                     <!-- Animated Radar / Pulse Ring -->
                     <div class="relative w-20 h-20 mx-auto flex items-center justify-center">
-                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full {% if store.experience == 'brand' %}bg-slate-900 opacity-20{% else %}bg-[#FFDD00] opacity-40{% endif %}"></span>
-                        <div class="relative w-16 h-16 {% if store.experience == 'brand' %}bg-slate-950 text-white border-slate-950{% else %}bg-[#FFDD00] text-slate-900 border-slate-900{% endif %} rounded-full border-2 flex items-center justify-center shadow-sm">
+                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full {% if store.experience == 'brand' %}bg-slate-900 opacity-20{% else %}bg-[#073b35] opacity-40{% endif %}"></span>
+                        <div class="relative w-16 h-16 {% if store.experience == 'brand' %}bg-slate-950 text-white border-slate-950{% else %}bg-[#073b35] text-white border-slate-900{% endif %} rounded-full border-2 flex items-center justify-center shadow-sm">
                             <svg class="w-8 h-8 animate-pulse" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="2" ry="2"/><line x1="12" y1="18" x2="12.01" y2="18"/></svg>
                         </div>
                     </div>
@@ -74,7 +76,7 @@
                     </div>
 
                     <!-- Countdown & Reference Box -->
-                    <div class="bg-[#FAF9F6] p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-xs">
+                    <div class="bg-[#f7f7ef] p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-xs">
                         <div class="flex items-center justify-between">
                             <span class="text-slate-500 font-bold">Kumbukumbu ya Malipo:</span>
                             <span class="font-mono font-black text-slate-900">{{ order.payment_reference|default:order.order_number }}</span>
@@ -89,8 +91,8 @@
                     <div class="space-y-2 pt-2">
                         <button @click="verifyPayment()" 
                                 :disabled="isVerifying"
-                                class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} font-black rounded-full transition text-sm active:scale-[0.98] flex items-center justify-center space-x-2 shadow-sm">
-                            <svg x-show="isVerifying" class="animate-spin w-4 h-4 {% if store.experience == 'brand' %}text-white{% else %}text-black{% endif %}" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
+                                class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white border border-black/10{% endif %} font-black rounded-full transition text-sm active:scale-[0.98] flex items-center justify-center space-x-2 shadow-sm">
+                            <svg x-show="isVerifying" class="animate-spin w-4 h-4 text-white" fill="none" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v8H4z"></path></svg>
                             <span x-text="isVerifying ? 'Inakagua malipo...' : 'Nimeshaweka PIN - Thibitisha Sasa'"></span>
                         </button>
 
@@ -123,7 +125,7 @@
                     {% if order.payment_method == 'lipa_namba' and order.payment_status != 'paid' %}
                     <div class="bg-amber-50/80 border-2 border-amber-300 rounded-3xl p-5 text-left space-y-4 shadow-xs">
                         <div class="flex items-center space-x-3">
-                            <span class="w-10 h-10 rounded-2xl bg-[#FFDD00] text-black font-black flex items-center justify-center text-lg shrink-0 border border-black/10">
+                            <span class="w-10 h-10 rounded-2xl bg-[#073b35] text-white font-black flex items-center justify-center text-lg shrink-0 border border-black/10">
                                 💸
                             </span>
                             <div>
@@ -145,7 +147,7 @@
                                 </div>
                                 <button type="button" 
                                         @click="navigator.clipboard.writeText('{{ store.lipa_namba_number|default:store.whatsapp_number }}'); copied = true; setTimeout(() => copied = false, 2000)"
-                                        class="px-3.5 py-1.5 {% if store.experience == 'brand' %}bg-slate-950 text-white hover:bg-slate-800{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} text-xs font-black rounded-full transition active:scale-95">
+                                        class="px-3.5 py-1.5 {% if store.experience == 'brand' %}bg-slate-950 text-white hover:bg-slate-800{% else %}bg-[#073b35] hover:bg-[#052e29] text-white border border-black/10{% endif %} text-xs font-black rounded-full transition active:scale-95">
                                     <span x-show="!copied">Nakili Namba</span>
                                     <span x-show="copied" x-cloak>Imenakiliwa! ✓</span>
                                 </button>
@@ -181,7 +183,7 @@
                     {% endif %}
 
                     <!-- 4-Step Order Progress Tracker -->
-                    <div class="bg-[#FAF9F6] p-4 sm:p-5 rounded-2xl border border-slate-200 text-left space-y-3">
+                    <div class="bg-[#f7f7ef] p-4 sm:p-5 rounded-2xl border border-slate-200 text-left space-y-3">
                         <span class="text-[10px] font-black uppercase tracking-wider text-slate-400 block">Mwenendo wa Oda (Live Tracking):</span>
                         <div class="grid grid-cols-4 gap-2 text-center">
                             <div class="space-y-1">
@@ -189,12 +191,12 @@
                                 <div class="w-7 h-7 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs font-black mx-auto">✓</div>
                                 <span class="text-[10px] font-extrabold text-emerald-700 block leading-tight">Imelipwa</span>
                                 {% else %}
-                                <div class="w-7 h-7 rounded-full bg-amber-400 text-black border border-black/10 flex items-center justify-center text-xs font-black mx-auto">1</div>
+                                <div class="w-7 h-7 rounded-full bg-[#073b35] text-white border border-black/10 flex items-center justify-center text-xs font-black mx-auto">1</div>
                                 <span class="text-[10px] font-extrabold text-amber-700 block leading-tight">Subiri Malipo</span>
                                 {% endif %}
                             </div>
                             <div class="space-y-1">
-                                <div class="w-7 h-7 rounded-full {% if store.experience == 'brand' %}bg-slate-950 text-white{% else %}bg-[#FFDD00] text-black border border-black/10{% endif %} flex items-center justify-center text-xs font-black mx-auto">2</div>
+                                <div class="w-7 h-7 rounded-full {% if store.experience == 'brand' %}bg-slate-950 text-white{% else %}bg-[#073b35] text-white border border-black/10{% endif %} flex items-center justify-center text-xs font-black mx-auto">2</div>
                                 <span class="text-[10px] font-extrabold text-slate-800 block leading-tight">Inafungashwa</span>
                             </div>
                             <div class="space-y-1">
@@ -209,7 +211,7 @@
                     </div>
 
                     <!-- Digital Receipt Card -->
-                    <div class="bg-[#FAF9F6] p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-xs">
+                    <div class="bg-[#f7f7ef] p-4 rounded-2xl border border-slate-200 text-left space-y-2 text-xs">
                         <div class="flex items-center justify-between border-b border-slate-200 pb-2">
                             <span class="text-slate-500 font-bold">Kiasi Kilicholipwa:</span>
                             <span class="text-base font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</span>
@@ -234,6 +236,16 @@
 
         <!-- FOOTER ACTIONS -->
         <div class="pt-4 border-t border-slate-100 space-y-2.5 text-center">
+            {% if order.is_protected and order.payment_status == 'paid' %}
+            <div class="rounded-2xl bg-slate-900 text-white p-4 text-left space-y-1">
+                <p class="text-[10px] font-black uppercase tracking-wider text-[#073b35]">Nunua Salama</p>
+                {% if order.buyer_confirmed_at %}
+                <p class="text-xs font-medium text-slate-200">Umethibitisha kupokea mzigo. Malipo ya muuzaji yametolewa.</p>
+                {% else %}
+                <p class="text-xs font-medium text-slate-200">Malipo yako yanatunzwa kwa muda. Yatatumwa kwa muuzaji baada ya kuwasilisha na wewe kuthibitisha kupokea (au saa 48 baadaye).</p>
+                {% endif %}
+            </div>
+            {% endif %}
             <a href="{% url 'storefront:store_home' store.slug %}" 
                class="inline-flex items-center space-x-1.5 py-2 px-4 text-xs font-extrabold text-slate-700 hover:text-black bg-slate-100 hover:bg-slate-200 rounded-full transition">
                 <span>&larr; Rudi kwenye duka la {{ store.name }}</span>

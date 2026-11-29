@@ -68,6 +68,27 @@
                     <span class="text-xl sm:text-2xl font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</span>
                 </div>
 
+                {% if order.is_protected %}
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-1">
+                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">Nunua Salama</p>
+                    {% if order.payment_status == 'refunded' %}
+                    <p class="text-[11px] font-bold text-rose-700">Malipo yamerudishwa kwa mteja tarehe {{ order.refunded_at|date:"d M Y, H:i" }}.</p>
+                    {% elif order.buyer_confirmed_at %}
+                    <p class="text-[11px] font-bold text-emerald-700">
+                        Mteja amethibitisha kupokea{% if order.auto_confirmed %} (kiotomatiki baada ya saa 48){% endif %}. Malipo yanaweza kutumwa.
+                    </p>
+                    {% elif order.delivered_at %}
+                    <p class="text-[11px] font-bold text-slate-700">
+                        Malipo yanatunzwa kwa muda hadi mteja athibitishe, au {{ order.protection_hold_ends_at|date:"d M, H:i" }}.
+                    </p>
+                    {% else %}
+                    <p class="text-[11px] font-bold text-slate-700">
+                        Malipo yanatunzwa kwa muda. Weka oda kama “Imekamilika” baada ya kuwasilisha ili mteja athibitishe.
+                    </p>
+                    {% endif %}
+                </div>
+                {% endif %}
+
                 {% if order.payment_method == 'lipa_namba' and order.payment_status != 'paid' %}
                 <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-2.5">
                     <p class="text-[11px] text-amber-800 font-bold leading-relaxed">
@@ -114,7 +135,7 @@
                         <img src="{{ item.product.main_image.url }}" alt="{{ item.product_name }}"
                              class="w-11 h-11 rounded-xl object-cover border border-slate-100 shrink-0">
                         {% else %}
-                        <div class="w-11 h-11 rounded-xl bg-[#FAF9F6] border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
+                        <div class="w-11 h-11 rounded-xl bg-[#f7f7ef] border border-slate-200 flex items-center justify-center text-slate-400 shrink-0">
                             <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                         </div>
                         {% endif %}
@@ -190,7 +211,7 @@
                     </div>
 
                     <button type="submit"
-                            class="w-full h-11 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
+                            class="w-full h-11 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
                         Sasisha Hadhi
                     </button>
                 </form>

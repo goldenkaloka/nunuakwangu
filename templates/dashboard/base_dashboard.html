@@ -5,7 +5,7 @@
 
 {% block extra_head %}
 <link rel="manifest" href="{% url 'dashboard:manifest' %}">
-<meta name="theme-color" content="#FFDD00">
+<meta name="theme-color" content="#073b35">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Nunua Kwangu">
@@ -13,14 +13,14 @@
 {% endblock %}
 
 {% block content %}
-<div class="min-h-screen flex flex-col md:flex-row bg-[#FAF9F6] text-slate-900">
+<div class="min-h-screen flex flex-col md:flex-row bg-[#f7f7ef] text-slate-900">
 
     <!-- Desktop Sidebar -->
     <aside class="hidden md:flex flex-col w-56 bg-white border-r border-slate-200 p-5 justify-between flex-shrink-0">
         <div class="space-y-5">
             <!-- Logo -->
             <a href="/" class="flex items-center space-x-2.5">
-                <span class="w-8 h-8 rounded-full bg-[#FFDD00] text-black flex items-center justify-center border border-black/10">
+                <span class="w-8 h-8 rounded-full bg-[#073b35] text-white flex items-center justify-center border border-black/10">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 </span>
                 <div>
@@ -31,7 +31,7 @@
 
             <!-- Store Card -->
             {% if user_store %}
-            <div class="p-3 bg-[#FAF9F6] rounded-2xl border border-slate-200 space-y-2">
+            <div class="p-3 bg-[#f7f7ef] rounded-2xl border border-slate-200 space-y-2">
                 <div class="flex items-center space-x-2">
                     {% if user_store.logo %}
                         <img src="{{ user_store.logo.url }}" alt="{{ user_store.name }}" class="w-7 h-7 rounded-full object-cover border border-slate-200">
@@ -52,28 +52,28 @@
 
             <!-- Nav Links — 5 only -->
             <nav class="space-y-0.5">
-                <a href="{% url 'dashboard:overview' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if request.resolver_match.url_name == 'overview' %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-100{% endif %}">
+                <a href="{% url 'dashboard:overview' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if request.resolver_match.url_name == 'overview' %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-slate-900 hover:bg-[#f7f7ef]{% endif %}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
                     <span>Nyumbani</span>
                 </a>
 
-                <a href="{% url 'dashboard:products_list' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if 'product' in request.resolver_match.url_name %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-100{% endif %}">
+                <a href="{% url 'dashboard:products_list' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if 'product' in request.resolver_match.url_name %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-slate-900 hover:bg-[#f7f7ef]{% endif %}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
                     <span>Bidhaa</span>
                 </a>
 
-                <a href="{% url 'dashboard:orders_list' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if 'order' in request.resolver_match.url_name %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-100{% endif %}">
+                <a href="{% url 'dashboard:orders_list' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if 'order' in request.resolver_match.url_name %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-slate-900 hover:bg-[#f7f7ef]{% endif %}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     <span>Oda</span>
                 </a>
 
-                <a href="{% url 'dashboard:settings' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if request.resolver_match.url_name == 'settings' %}bg-[#FFDD00] text-black border border-black/10{% else %}text-slate-600 hover:text-black hover:bg-slate-100{% endif %}">
+                <a href="{% url 'dashboard:settings' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if request.resolver_match.url_name == 'settings' %}bg-[#073b35] text-white border border-black/10{% else %}text-slate-600 hover:text-slate-900 hover:bg-[#f7f7ef]{% endif %}">
                     <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
                     <span>Mipangilio</span>
                 </a>
 
                 <!-- Donate -->
-                <a href="{% url 'dashboard:subscription' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if request.resolver_match.url_name == 'subscription' %}bg-[#FFDD00] text-black border border-black/10{% else %}text-amber-600 hover:text-black hover:bg-amber-50{% endif %}">
+                <a href="{% url 'dashboard:subscription' %}" class="flex items-center space-x-3 px-3 py-2.5 rounded-full text-xs font-extrabold transition {% if request.resolver_match.url_name == 'subscription' %}bg-[#073b35] text-white border border-black/10{% else %}text-[#d7a94f] hover:text-slate-900 hover:bg-[#f7f7ef]{% endif %}">
                     <span class="text-sm shrink-0">🤝</span>
                     <span>Donate</span>
                 </a>
@@ -95,14 +95,14 @@
         <!-- Mobile Top Bar -->
         <header class="md:hidden flex items-center justify-between px-4 py-3 bg-white border-b border-slate-200 sticky top-0 z-30">
             <div class="flex items-center space-x-2">
-                <span class="w-7 h-7 rounded-full bg-[#FFDD00] text-black flex items-center justify-center border border-black/10">
+                <span class="w-7 h-7 rounded-full bg-[#073b35] text-white flex items-center justify-center border border-black/10">
                     <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 </span>
                 <span class="font-extrabold text-sm text-slate-900 truncate max-w-[150px]">{{ user_store.name|default:"Nunua Kwangu" }}</span>
             </div>
             <div class="flex items-center space-x-2">
                 {% if user_store %}
-                <a href="{{ user_store.get_absolute_url }}" target="_blank" class="px-3 py-1 bg-[#FFDD00] text-black text-xs font-black rounded-full border border-black/10">Duka →</a>
+                <a href="{{ user_store.get_absolute_url }}" target="_blank" class="px-3 py-1 bg-[#073b35] text-white text-xs font-black rounded-full border border-black/10">Duka →</a>
                 {% endif %}
                 <a href="{% url 'accounts:logout' %}" class="p-1.5 text-slate-400 hover:text-black">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
@@ -119,27 +119,27 @@
     <!-- Mobile Bottom Nav — 5 tabs only, all fit -->
     <nav class="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-white border-t border-slate-200 px-2 py-2 flex items-center justify-around shadow-sm">
 
-        <a href="{% url 'dashboard:overview' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if request.resolver_match.url_name == 'overview' %}bg-[#FFDD00] text-black{% else %}text-slate-400{% endif %}">
+        <a href="{% url 'dashboard:overview' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if request.resolver_match.url_name == 'overview' %}bg-[#073b35] text-white{% else %}text-slate-400{% endif %}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg>
             <span class="text-[9px] mt-0.5 font-bold">Home</span>
         </a>
 
-        <a href="{% url 'dashboard:products_list' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if 'product' in request.resolver_match.url_name %}bg-[#FFDD00] text-black{% else %}text-slate-400{% endif %}">
+        <a href="{% url 'dashboard:products_list' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if 'product' in request.resolver_match.url_name %}bg-[#073b35] text-white{% else %}text-slate-400{% endif %}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
             <span class="text-[9px] mt-0.5 font-bold">Bidhaa</span>
         </a>
 
-        <a href="{% url 'dashboard:orders_list' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if 'order' in request.resolver_match.url_name %}bg-[#FFDD00] text-black{% else %}text-slate-400{% endif %}">
+        <a href="{% url 'dashboard:orders_list' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if 'order' in request.resolver_match.url_name %}bg-[#073b35] text-white{% else %}text-slate-400{% endif %}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
             <span class="text-[9px] mt-0.5 font-bold">Oda</span>
         </a>
 
-        <a href="{% url 'dashboard:settings' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if request.resolver_match.url_name == 'settings' %}bg-[#FFDD00] text-black{% else %}text-slate-400{% endif %}">
+        <a href="{% url 'dashboard:settings' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if request.resolver_match.url_name == 'settings' %}bg-[#073b35] text-white{% else %}text-slate-400{% endif %}">
             <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10.325 4.317c.426-1.756 2.924-1.756 3.35 0a1.724 1.724 0 002.573 1.066c1.543-.94 3.31.826 2.37 2.37a1.724 1.724 0 001.065 2.572c1.756.426 1.756 2.924 0 3.35a1.724 1.724 0 00-1.066 2.573c.94 1.543-.826 3.31-2.37 2.37a1.724 1.724 0 00-2.572 1.065c-.426 1.756-2.924 1.756-3.35 0a1.724 1.724 0 00-2.573-1.066c-1.543.94-3.31-.826-2.37-2.37a1.724 1.724 0 00-1.065-2.572c-1.756-.426-1.756-2.924 0-3.35a1.724 1.724 0 001.066-2.573c-.94-1.543.826-3.31 2.37-2.37.996.608 2.296.07 2.572-1.065z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/></svg>
             <span class="text-[9px] mt-0.5 font-bold">Settings</span>
         </a>
 
-        <a href="{% url 'dashboard:subscription' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if request.resolver_match.url_name == 'subscription' %}bg-[#FFDD00] text-black{% else %}text-amber-500{% endif %}">
+        <a href="{% url 'dashboard:subscription' %}" class="flex flex-col items-center py-1 px-2.5 rounded-full transition {% if request.resolver_match.url_name == 'subscription' %}bg-[#073b35] text-white{% else %}text-amber-500{% endif %}">
             <span class="text-lg leading-none">🤝</span>
             <span class="text-[9px] mt-0.5 font-bold">Donate</span>
         </a>

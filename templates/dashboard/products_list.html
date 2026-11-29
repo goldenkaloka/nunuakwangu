@@ -15,7 +15,7 @@
             <a href="{% url 'dashboard:categories_list' %}" class="inline-flex items-center justify-center px-4 py-2.5 bg-white hover:bg-slate-50 text-slate-700 font-black rounded-full text-xs transition border border-slate-200 shadow-sm active:scale-95">
                 Kategoria
             </a>
-            <a href="{% url 'dashboard:product_create' %}" class="inline-flex items-center justify-center space-x-1.5 px-6 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
+            <a href="{% url 'dashboard:product_create' %}" class="inline-flex items-center justify-center space-x-1.5 px-6 py-2.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full text-xs transition border border-black/10 shadow-sm active:scale-95">
                 <span>+ Ongeza Bidhaa</span>
             </a>
         </div>
@@ -26,7 +26,7 @@
     <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-4">
         {% for product in products %}
         <div class="bg-white border border-slate-200 rounded-3xl overflow-hidden flex flex-col justify-between shadow-sm hover:border-slate-300 transition">
-            <div class="relative aspect-square bg-[#FAF9F6] overflow-hidden">
+            <div class="relative aspect-square bg-[#f7f7ef] overflow-hidden">
                 {% if product.main_image %}
                 <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
                 {% else %}
@@ -36,13 +36,13 @@
                 {% endif %}
 
                 {% if product.has_discount %}
-                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#FFDD00] text-black font-black text-[10px] border border-black/10">
+                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-full bg-[#073b35] text-white font-black text-[10px] border border-black/10">
                     -{{ product.discount_percent }}%
                 </span>
                 {% endif %}
 
                 {% if product.display_order < 999 %}
-                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-900 text-[#FFDD00] font-black text-[10px] border border-black/10">
+                <span class="absolute top-2.5 right-2.5 px-2 py-0.5 rounded-full bg-slate-900 text-emerald-300 font-black text-[10px] border border-black/10">
                     #{{ product.display_order }}
                 </span>
                 {% endif %}
@@ -81,12 +81,12 @@
     </div>
     {% else %}
     <div class="text-center py-16 bg-white border border-slate-200 rounded-3xl space-y-3 shadow-sm p-6">
-        <div class="w-14 h-14 rounded-full bg-[#FAF9F6] border border-slate-200 flex items-center justify-center mx-auto text-slate-400">
+        <div class="w-14 h-14 rounded-full bg-[#f7f7ef] border border-slate-200 flex items-center justify-center mx-auto text-slate-400">
             <svg class="w-7 h-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"/></svg>
         </div>
         <h3 class="text-base font-black text-slate-900">Huna bidhaa bado</h3>
         <p class="text-xs text-slate-500 font-medium">Ukiweka bidhaa yako hapa, huonekana mara moja kwenye duka lako la bio.</p>
-        <a href="{% url 'dashboard:product_create' %}" class="inline-block px-6 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black text-xs font-black rounded-full border border-black/10 transition">
+        <a href="{% url 'dashboard:product_create' %}" class="inline-block px-6 py-2.5 bg-[#073b35] hover:bg-[#052e29] text-white text-xs font-black rounded-full border border-black/10 transition">
             + Ongeza Bidhaa Sasa
         </a>
     </div>

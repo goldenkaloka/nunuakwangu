@@ -6,7 +6,7 @@
 {% block structured_data %}{% if structured_data %}<script type="application/ld+json">{{ structured_data }}</script>{% endif %}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-[#FAF9F6] text-slate-900 selection:bg-[#FFDD00] selection:text-black flex flex-col justify-between overflow-x-hidden"
+<div class="min-h-screen bg-[#f7f7ef] text-slate-900 selection:bg-[#073b35] selection:text-white flex flex-col justify-between overflow-x-hidden"
      x-data="{ 
         cartCount: {{ cart|length }}, 
         cartTotal: {{ cart.get_total_price|default:0 }},
@@ -58,7 +58,7 @@
     <aside aria-label="Jiunge na Nunua Kwangu" class="bg-slate-950 text-white text-[11px] sm:text-xs py-2 px-3 sm:px-6 border-b border-slate-800 w-full relative z-30">
         <div class="max-w-7xl mx-auto flex items-center justify-between gap-3">
             <div class="flex items-center space-x-2.5 min-w-0">
-                <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#FFDD00] text-black font-black text-[10px] tracking-wide shrink-0">
+                <span class="inline-flex items-center space-x-1 px-2 py-0.5 rounded-full bg-[#073b35] text-white font-black text-[10px] tracking-wide shrink-0">
                     <svg class="w-3 h-3 fill-current" viewBox="0 0 24 24"><path d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     <span>Nunua Kwangu</span>
                 </span>
@@ -70,7 +70,7 @@
 
             <div class="flex items-center space-x-2 shrink-0">
                 <a href="{% url 'accounts:register' %}" 
-                   class="inline-flex items-center space-x-1.5 px-3 sm:px-4 py-1 sm:py-1.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black text-[11px] sm:text-xs rounded-full transition shadow-xs border border-black/10 active:scale-95 whitespace-nowrap">
+                   class="inline-flex items-center space-x-1.5 px-3 sm:px-4 py-1 sm:py-1.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black text-[11px] sm:text-xs rounded-full transition shadow-xs border border-black/10 active:scale-95 whitespace-nowrap">
                     <span>Fungua Duka Lako</span>
                     <span class="font-extrabold">&rarr;</span>
                 </a>
@@ -102,12 +102,12 @@
             <!-- Cart Button -->
             <a href="{% url 'storefront:checkout' store.slug %}" 
                class="relative inline-flex items-center space-x-2 px-3.5 sm:px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black transition shadow-xs border border-slate-900">
-                <svg class="w-4 h-4 text-[#FFDD00]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                 </svg>
                 <span class="hidden sm:inline">Kapu:</span>
-                <span class="text-[#FFDD00]">TZS <span x-text="Number(cartTotal).toLocaleString()"></span></span>
-                <span class="ml-1 w-5 h-5 rounded-full bg-[#FFDD00] text-black text-[11px] font-black flex items-center justify-center" 
+                <span class="text-emerald-300">TZS <span x-text="Number(cartTotal).toLocaleString()"></span></span>
+                <span class="ml-1 w-5 h-5 rounded-full bg-[#073b35] text-white text-[11px] font-black flex items-center justify-center" 
                       x-text="cartCount"></span>
             </a>
         </div>
@@ -142,7 +142,7 @@
                     {% endif %}
 
                     {% if product.has_discount %}
-                    <span class="absolute top-4 left-4 px-3 py-1 rounded-md bg-[#FFDD00] text-black font-black text-xs shadow-xs border border-black/10">
+                    <span class="absolute top-4 left-4 px-3 py-1 rounded-md bg-[#073b35] text-white font-black text-xs shadow-xs border border-black/10">
                         -{{ product.discount_percent }}% OFA
                     </span>
                     {% endif %}
@@ -256,14 +256,14 @@
 
                         <button @click="addToCart({{ product.id }}, false)" 
                                 class="flex-1 py-3.5 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs sm:text-sm font-black transition flex items-center justify-center space-x-2 active:scale-95 shadow-sm">
-                            <svg class="w-4 h-4 text-[#FFDD00]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
+                            <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 4v16m8-8H4"/></svg>
                             <span>Weka Kwenye Kapu</span>
                         </button>
                     </div>
 
                     <!-- Buy Now Button (Direct to Checkout) -->
                     <button @click="addToCart({{ product.id }}, true)" 
-                            class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black rounded-full text-xs sm:text-sm font-black transition flex items-center justify-center space-x-2 active:scale-95 border border-black/10 shadow-sm">
+                            class="w-full py-3.5 bg-[#073b35] hover:bg-[#052e29] text-white rounded-full text-xs sm:text-sm font-black transition flex items-center justify-center space-x-2 active:scale-95 border border-black/10 shadow-sm">
                         <span>Lipa Moja kwa Moja Sasa</span>
                         <span>&rarr;</span>
                     </button>
@@ -307,7 +307,7 @@
                         <img src="{{ p.main_image.url }}" alt="{{ p.name }}" loading="lazy" decoding="async" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
                         {% endif %}
                         {% if p.has_discount %}
-                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#FFDD00] text-black font-black text-[10px] border border-black/10">
+                        <span class="absolute top-2 left-2 px-2 py-0.5 rounded-md bg-[#073b35] text-white font-black text-[10px] border border-black/10">
                             -{{ p.discount_percent }}%
                         </span>
                         {% endif %}
@@ -317,7 +317,7 @@
                             <p class="font-bold text-slate-900 text-xs line-clamp-1 group-hover:text-slate-700 transition">{{ p.name }}</p>
                             <span class="text-xs sm:text-sm font-black text-slate-900 block mt-1">TZS {{ p.final_price|floatformat:0 }}</span>
                         </div>
-                        <span class="text-[11px] font-black text-slate-900 text-center py-1.5 bg-slate-100 group-hover:bg-[#FFDD00] rounded-xl transition mt-2">
+                        <span class="text-[11px] font-black text-white text-center py-1.5 bg-slate-100 group-hover:bg-[#073b35] rounded-xl transition mt-2">
                             Tazama Bidhaa &rarr;
                         </span>
                     </div>
@@ -349,7 +349,7 @@
             </div>
         </div>
         <a href="{% url 'storefront:checkout' store.slug %}" 
-           class="px-3.5 py-1.5 bg-[#FFDD00] text-black font-black text-xs rounded-full whitespace-nowrap hover:bg-yellow-400 transition">
+           class="px-3.5 py-1.5 bg-[#073b35] text-white font-black text-xs rounded-full whitespace-nowrap hover:bg-[#052e29] transition">
             Lipa &rarr;
         </a>
     </div>
@@ -358,7 +358,7 @@
     <footer class="bg-white border-t border-slate-200 mt-12 py-8 px-4 sm:px-6 lg:px-8 text-xs text-slate-500">
         <div class="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
             <div class="flex items-center space-x-3">
-                <div class="w-8 h-8 rounded-lg bg-slate-900 text-[#FFDD00] font-black text-sm flex items-center justify-center">
+                <div class="w-8 h-8 rounded-lg bg-slate-900 text-white font-black text-sm flex items-center justify-center">
                     {{ store.name|slice:":1"|upper }}
                 </div>
                 <div>

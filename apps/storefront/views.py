@@ -1,9 +1,15 @@
 from django.conf import settings
 from django.contrib import messages
 from django.db.models import F, Q
-from django.http import HttpResponsePermanentRedirect, JsonResponse
+from django.http import (
+    Http404,
+    HttpResponsePermanentRedirect,
+    HttpResponseRedirect,
+    JsonResponse,
+)
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.views.decorators.http import require_POST
 
 from apps.accounts.utils import normalize_tz_phone, phones_match
 from apps.gateways.payments import get_payment_gateway, payment_gateway_is_live
@@ -50,6 +56,28 @@ def legacy_at_store_redirect(request, slug, rest=''):
     if request.method not in ('GET', 'HEAD'):
         response.status_code = 308
     return response
+
+
+def product_short_link_view(request, code):
+    """Short product link used in bios, chats and live captions."""
+    normalized = code.strip().upper()
+    if not normalized.startswith('NK'):
+        raise Http404
+    try:
+        product_id = int(normalized[2:])
+    except ValueError as exc:
+        raise Http404 from exc
+
+    product = get_object_or_404(
+        Product.objects.select_related('store'),
+        pk=product_id,
+        is_active=True,
+        store__is_active=True,
+    )
+    target = product.get_absolute_url()
+    params = request.GET.copy()
+    params.setdefault('src', 'link')
+    return HttpResponseRedirect(f'{target}?{params.urlencode()}')
 
 
 def _store_same_as(store):
@@ -105,18 +133,6 @@ def render_store_home(request, store, experience_key=None, preview_mode=False):
         id__in=featured_qs.values_list('id', flat=True)
     )
 
-    banner = banners.first()
-    story_bio = store.bio or (
-        "Duka hili linawapa wateja bidhaa halisi, bei nafuu na huduma ya "
-        "haraka kupitia Nunua Kwangu."
-    )
-    # The hero already shows the banner line (or falls back to the bio); don't repeat it below.
-    if store.bio:
-        banner_title = (banner.title or '').strip() if banner else ''
-        if not banner_title or banner_title == store.bio.strip():
-            story_bio = ''
-
-    # Filter products
     category_slug = request.GET.get('cat')
     search_query = request.GET.get('q', '').strip()
     sort_option = request.GET.get('sort', '')
@@ -163,7 +179,6 @@ def render_store_home(request, store, experience_key=None, preview_mode=False):
         'products': products,
         'featured_products': featured_products,
         'remaining_products': remaining_products,
-        'story_bio': story_bio,
         'selected_cat': category_slug,
         'search_query': search_query,
         'sort_option': sort_option,
@@ -522,6 +537,27 @@ def verify_payment_view(request, slug, order_number):
         return JsonResponse({'status': 'paid', 'order_number': order.order_number, 'message': 'Malipo yamethibitishwa kikamilifu!'})
 
     return JsonResponse({'status': 'pending', 'order_number': order.order_number, 'message': 'Malipo yanasubiri uthibitisho.'})
+
+@require_POST
+def confirm_receipt_view(request, slug, order_number):
+    cleaned_slug = slug.lstrip('@')
+    store = get_object_or_404(Store, slug=cleaned_slug, is_active=True)
+
+    if order_number not in request.session.get('my_order_numbers', []):
+        messages.info(request, "Thibitisha namba yako ya simu kwanza ili kuthibitisha oda hii.")
+        return redirect('storefront:track_order', slug=store.slug)
+
+    order = get_object_or_404(Order, store=store, order_number=order_number)
+    from apps.orders.services import confirm_order_receipt
+
+    try:
+        confirm_order_receipt(order.pk)
+    except ValueError as exc:
+        messages.warning(request, str(exc))
+    else:
+        messages.success(request, "Asante! Umethibitisha kuwa umepokea mzigo wako.")
+    return redirect('storefront:order_success', slug=store.slug, order_number=order.order_number)
+
 
 def order_success_view(request, slug, order_number):
     cleaned_slug = slug.lstrip('@')

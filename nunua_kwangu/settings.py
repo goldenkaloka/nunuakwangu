@@ -66,6 +66,7 @@ INSTALLED_APPS = [
     'apps.gateways',
     'apps.dashboard',
     'apps.storefront',
+    'apps.api',
 ]
 
 MIDDLEWARE = [
@@ -79,6 +80,7 @@ MIDDLEWARE = [
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
     'nunua_kwangu.middleware.NoCacheHTMLMiddleware',
     'axes.middleware.AxesMiddleware',
+    'apps.api.middleware.SellerApiCorsMiddleware',
 ]
 
 ROOT_URLCONF = 'nunua_kwangu.urls'

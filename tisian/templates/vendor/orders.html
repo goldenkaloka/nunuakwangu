@@ -1,0 +1,49 @@
+{% extends "vendor/base.html" %}
+{% load tisian_tags %}
+
+{% block vendor_content %}
+<div class="flex flex-wrap gap-2">
+  <a href="{% url 'vendor:orders' %}" class="rounded-full px-3 py-1.5 text-xs font-bold {% if not active_status %}bg-slate-900 text-white{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-100{% endif %}">All</a>
+  {% for value, label in statuses %}
+    <a href="{% url 'vendor:orders' %}?status={{ value }}"
+       class="rounded-full px-3 py-1.5 text-xs font-bold {% if active_status == value %}bg-slate-900 text-white{% else %}bg-white text-slate-600 border border-slate-200 hover:bg-slate-100{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="mt-4 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm">
+  {% if orders %}
+    <table class="w-full text-left text-sm">
+      <thead class="hidden bg-slate-50 text-xs uppercase tracking-wide text-slate-500 sm:table-header-group">
+        <tr>
+          <th class="px-5 py-3">Order</th>
+          <th class="px-5 py-3">Customer</th>
+          <th class="px-5 py-3">Total</th>
+          <th class="px-5 py-3">Status</th>
+          <th class="px-5 py-3"></th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-slate-100">
+        {% for order in orders %}
+          <tr class="block px-5 py-4 sm:table-row sm:px-0 sm:py-0">
+            <td class="block sm:table-cell sm:px-5 sm:py-3.5">
+              <span class="font-bold">#{{ order.short_code }}</span>
+              <span class="ml-2 text-xs text-slate-400">{{ order.created_at|date:'d M, H:i' }}</span>
+            </td>
+            <td class="mt-1 block sm:mt-0 sm:table-cell sm:px-5 sm:py-3.5">
+              {{ order.customer_name }}
+              <span class="block text-xs text-slate-500">{{ order.delivery_address }}</span>
+            </td>
+            <td class="mt-1 block font-semibold sm:mt-0 sm:table-cell sm:px-5 sm:py-3.5">{{ order.total|tzs }}</td>
+            <td class="mt-1 block sm:mt-0 sm:table-cell sm:px-5 sm:py-3.5">{% include "partials/food_status_pill.html" with order=order %}</td>
+            <td class="mt-2 block sm:mt-0 sm:table-cell sm:px-5 sm:py-3.5 sm:text-right">
+              <a href="{% url 'vendor:order_detail' order.pk %}" class="text-sm font-semibold text-orange-600 hover:text-orange-700">Open</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  {% else %}
+    <p class="px-5 py-12 text-center text-sm text-slate-500">No orders in this filter.</p>
+  {% endif %}
+</div>
+{% endblock %}

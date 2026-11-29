@@ -10,7 +10,7 @@
                     {% if store.logo %}
                     <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl object-cover border border-slate-200 shadow-xs group-hover:scale-105 transition shrink-0">
                     {% else %}
-                    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-900 text-[#FFDD00] font-black text-base sm:text-lg flex items-center justify-center shadow-xs border border-slate-800 group-hover:scale-105 transition shrink-0">
+                    <div class="w-9 h-9 sm:w-11 sm:h-11 rounded-xl bg-slate-900 text-white font-black text-base sm:text-lg flex items-center justify-center shadow-xs border border-slate-800 group-hover:scale-105 transition shrink-0">
                         {{ store.name|slice:":1"|upper }}
                     </div>
                     {% endif %}
@@ -18,7 +18,8 @@
                         <div class="flex items-center space-x-1">
                             <h1 class="font-black text-slate-900 text-xs sm:text-base leading-tight truncate max-w-[140px] xs:max-w-[190px] sm:max-w-none">{{ store.name }}</h1>
                             {% if store.is_verified %}
-                            <svg class="w-3.5 h-3.5 text-emerald-600 fill-current shrink-0" viewBox="0 0 20 20" title="Duka Limethibitishwa">
+                            <svg class="w-3.5 h-3.5 text-emerald-600 fill-current shrink-0" viewBox="0 0 20 20" role="img" aria-label="Duka limethibitishwa na Nunua Kwangu">
+                                <title>Duka limethibitishwa na Nunua Kwangu</title>
                                 <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                             </svg>
                             {% endif %}
@@ -26,6 +27,9 @@
                         <span class="text-[10px] sm:text-[11px] text-slate-500 font-semibold truncate">
                             @{{ store.slug }}
                         </span>
+                        {% if store.is_verified %}
+                        <a href="{% url 'trust_center' %}" class="text-[9px] font-black uppercase tracking-wider text-emerald-700 hover:underline">Imethibitishwa &middot; Nunua Salama</a>
+                        {% endif %}
                     </div>
                 </a>
             </div>
@@ -44,12 +48,12 @@
                 <!-- Cart Button (Responsive: Compact on Mobile, Full on Desktop) -->
                 <a href="{% url 'storefront:checkout' store.slug %}"
                    class="relative inline-flex items-center space-x-1.5 sm:space-x-2 px-3 sm:px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white rounded-full text-xs font-black transition shadow-xs border border-slate-900 shrink-0">
-                    <svg class="w-4 h-4 text-[#FFDD00]" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+                    <svg class="w-4 h-4 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z"/>
                     </svg>
                     <span class="hidden sm:inline">Kapu:</span>
-                    <span class="hidden md:inline text-[#FFDD00]">TZS <span x-text="Number(cartTotal).toLocaleString()"></span></span>
-                    <span class="w-5 h-5 rounded-full bg-[#FFDD00] text-black text-[11px] font-black flex items-center justify-center shrink-0"
+                    <span class="hidden md:inline text-emerald-300">TZS <span x-text="Number(cartTotal).toLocaleString()"></span></span>
+                    <span class="w-5 h-5 rounded-full bg-[#073b35] text-white text-[11px] font-black flex items-center justify-center shrink-0"
                           x-text="cartCount"></span>
                 </a>
             </div>
@@ -78,7 +82,7 @@
                 </a>
                 {% endif %}
                 <button type="submit"
-                        class="absolute right-1 top-1 bottom-1 px-4 bg-[#FFDD00] hover:bg-yellow-400 text-black font-extrabold text-xs rounded-full transition border border-black/10">
+                        class="absolute right-1 top-1 bottom-1 px-4 bg-[#073b35] hover:bg-[#052e29] text-white font-extrabold text-xs rounded-full transition border border-black/10">
                     Tafuta
                 </button>
             </form>
@@ -87,7 +91,7 @@
 
     <!-- Category Navigation Bar -->
     {% if categories %}
-    <nav aria-label="Kategoria za Bidhaa" class="border-t border-slate-100 bg-[#FAF9F6] w-full overflow-hidden">
+    <nav aria-label="Kategoria za Bidhaa" class="border-t border-slate-100 bg-[#f7f7ef] w-full overflow-hidden">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center space-x-1.5 sm:space-x-2 py-2 sm:py-2.5 overflow-x-auto no-scrollbar">
                 <a href="{% url 'storefront:store_home' store.slug %}{% if search_query %}?q={{ search_query }}{% endif %}"

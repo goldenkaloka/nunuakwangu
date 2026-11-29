@@ -1,209 +1,704 @@
 {% extends 'base.html' %}
+{% load static %}
 
-{% block title %}Nunua Kwangu - Wape Wateja Njia Rahisi ya Kununua Kutoka Kwako{% endblock %}
+{% block html_lang %}en{% endblock %}
+
+{% block title %}{{ seo.title|default:"Nunua Kwangu — Where trade is trusted" }}{% endblock %}
 
 {% block structured_data %}{% if structured_data %}<script type="application/ld+json">{{ structured_data }}</script>{% endif %}{% endblock %}
 
 {% block extra_head %}
 <style>
-    /* Buy Me a Coffee iconic warm aesthetic */
-    body {
-        background-color: #FAF9F6;
+    html { scroll-behavior: smooth; scroll-padding-top: 90px; }
+    .landing-page {
+        --green: #073b35;
+        --green2: #0c4b41;
+        --lime: #b4f078;
+        --cream: #f7f7ef;
+        --ink: #102f2b;
+        --muted: #687a73;
+        --line: #e4e8df;
+        --font: 'Barlow', Arial, sans-serif;
+        --display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+        position: relative;
+        background: #fff;
+        color: var(--ink);
+        font-family: var(--font);
+        font-size: 14px;
+        line-height: 1.65;
+        -webkit-font-smoothing: antialiased;
+    }
+    .landing-page * { box-sizing: border-box; }
+    .landing-page a { color: inherit; text-decoration: none; }
+    .landing-page img { display: block; max-width: 100%; }
+    .landing-page button { font: inherit; }
+    .landing-page .wrap { width: min(1180px, calc(100% - 64px)); margin: auto; }
+
+    .landing-page .utility { height: 31px; background: var(--lime); color: #143c32; font-size: 10px; font-weight: 700; }
+    .landing-page .utility .wrap { height: 100%; display: flex; align-items: center; justify-content: space-between; }
+    .landing-page .utility-left,
+    .landing-page .utility-right { display: flex; align-items: center; gap: 20px; }
+    .landing-page .utility-item { display: flex; align-items: center; gap: 6px; }
+    .landing-page .utility-dot { width: 6px; height: 6px; background: var(--green); border-radius: 50%; }
+
+    .landing-page header {
+        position: absolute; z-index: 10; top: 31px; left: 0; right: 0;
+        color: #fff; border-bottom: 1px solid rgba(255, 255, 255, .16);
+    }
+    .landing-page .nav { height: 76px; display: flex; align-items: center; justify-content: space-between; gap: 25px; }
+    .landing-page .brand { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-size: 20px; font-weight: 700; letter-spacing: -.015em; white-space: nowrap; }
+    .landing-page .brand-mark { width: 28px; height: 28px; color: var(--lime); display: grid; place-items: center; }
+    .landing-page .brand-mark svg { width: 27px; height: 27px; }
+    .landing-page .nav-links { display: flex; align-items: center; gap: 30px; font-size: 11px; font-weight: 700; color: rgba(255, 255, 255, .84); }
+    .landing-page .nav-links a { transition: color .2s; }
+    .landing-page .nav-links .mobile-signin { display: none; }
+    .landing-page .nav-links a:hover { color: var(--lime); }
+    .landing-page .nav-actions { display: flex; align-items: center; gap: 17px; font-size: 11px; font-weight: 700; }
+    .landing-page .lang { border: 0; background: transparent; color: #fff; cursor: pointer; font-size: 10px; font-weight: 800; letter-spacing: .1em; padding: 8px; }
+    .landing-page .menu-toggle {
+        display: none; width: 32px; height: 32px; border: 1px solid rgba(255, 255, 255, .35);
+        border-radius: 8px; background: transparent; color: #fff; cursor: pointer;
+        align-items: center; justify-content: center; padding: 0;
+    }
+    .landing-page .menu-toggle svg { width: 15px; height: 15px; }
+
+    .landing-page .btn {
+        display: inline-flex; align-items: center; justify-content: center; gap: 15px;
+        min-height: 45px; padding: 0 20px; border: 1px solid var(--lime); border-radius: 30px;
+        background: var(--lime); color: #103b32; font-size: 11px; font-weight: 800;
+        white-space: nowrap; transition: background .2s, transform .2s, color .2s;
+    }
+    .landing-page .btn:hover { background: #d0ffa4; transform: translateY(-2px); }
+    .landing-page .btn .arrow { width: 20px; height: 20px; border-radius: 50%; background: var(--green); color: var(--lime); display: grid; place-items: center; font-size: 14px; }
+
+    .landing-page .hero { min-height: 650px; background: var(--green); color: #fff; position: relative; overflow: hidden; display: flex; align-items: center; }
+    .landing-page .hero-image {
+        position: absolute; inset: 0 0 0 43%;
+        background:
+            linear-gradient(90deg, var(--green) 0%, rgba(7, 59, 53, .9) 5%, rgba(7, 59, 53, .22) 39%, rgba(7, 59, 53, .02) 100%),
+            linear-gradient(0deg, rgba(4, 31, 27, .2), transparent 55%),
+            url("{% get_static_prefix %}images/landing/hero-trade.jpg") center / cover no-repeat;
+    }
+    .landing-page .hero:after { content: ""; position: absolute; inset: 0; background: linear-gradient(90deg, rgba(5, 48, 43, .15), transparent 70%); pointer-events: none; }
+    .landing-page .hero-content { position: relative; z-index: 1; padding-top: 90px; padding-bottom: 70px; max-width: 610px; }
+    .landing-page .hero-rating { display: inline-flex; align-items: center; gap: 10px; padding: 5px 11px; border-radius: 30px; background: rgba(255, 255, 255, .13); font-size: 10px; color: #fff; margin-bottom: 22px; }
+    .landing-page .stars { color: var(--lime); letter-spacing: 2px; }
+    .landing-page .hero h1 {
+        font-family: var(--display); font-size: clamp(48px, 5.8vw, 76px); line-height: .96;
+        font-weight: 700; letter-spacing: -.012em; margin: 0 0 20px; max-width: 590px; text-transform: uppercase;
+    }
+    .landing-page .hero h1 em { font-style: normal; color: var(--lime); }
+    .landing-page .hero-copy { max-width: 470px; color: rgba(255, 255, 255, .78); font-size: 13px; line-height: 1.8; margin: 0 0 27px; }
+    .landing-page .hero-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; }
+    .landing-page .callout { display: flex; align-items: center; gap: 10px; font-size: 10px; color: rgba(255, 255, 255, .85); }
+    .landing-page .call-icon { width: 34px; height: 34px; border-radius: 50%; background: var(--lime); color: var(--green); display: grid; place-items: center; font-size: 15px; }
+    .landing-page .hero-caption { position: absolute; right: 32px; bottom: 28px; z-index: 2; color: #fff; font-size: 10px; letter-spacing: .12em; text-transform: uppercase; }
+
+    .landing-page .section { padding: 100px 0; }
+    .landing-page .section-cream { background: var(--cream); }
+    .landing-page .section-kicker { font-size: 11px; font-weight: 700; color: var(--green); display: flex; align-items: center; gap: 8px; margin-bottom: 12px; letter-spacing: .015em; }
+    .landing-page .section-kicker:before { content: "✳"; color: #75ad54; font-size: 13px; }
+    .landing-page .section-heading {
+        font-family: var(--display); font-size: clamp(31px, 3.3vw, 43px); line-height: 1.02;
+        font-weight: 600; letter-spacing: -.015em; margin: 0; max-width: 470px; color: var(--green);
+    }
+    .landing-page .section-intro { font-size: 12px; line-height: 1.55; color: var(--muted); max-width: 390px; margin: 0; }
+    .landing-page .section-top { display: flex; align-items: center; justify-content: space-between; gap: 50px; margin-bottom: 27px; }
+    .landing-page .trust-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px; margin-top: 38px; }
+    .landing-page .trust-item { border-top: 1px solid var(--line); padding-top: 18px; }
+    .landing-page .trust-item small { font-size: 10px; font-weight: 800; color: #80b45d; letter-spacing: .12em; }
+    .landing-page .trust-item h3 { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 12px 0 8px; color: var(--green); }
+    .landing-page .trust-item p { font-size: 11px; line-height: 1.8; color: var(--muted); margin: 0; }
+    .landing-page .trust-note { margin: 30px 0 0; font-family: var(--display); font-size: clamp(21px, 2.2vw, 27px); font-weight: 600; letter-spacing: -.01em; color: var(--green); }
+
+    .landing-page .principle { background: var(--green); color: #fff; padding: 90px 0; }
+    .landing-page .principle .rule { height: 1px; background: rgba(255, 255, 255, .18); margin-bottom: 42px; }
+    .landing-page .principle q {
+        display: block; quotes: none; font-family: var(--display);
+        font-size: clamp(30px, 4vw, 50px); line-height: 1.06; font-weight: 600;
+        letter-spacing: -.015em; color: #fff; max-width: 880px;
+    }
+    .landing-page .principle p { font-size: 12px; line-height: 1.7; color: rgba(255, 255, 255, .66); max-width: 420px; margin: 26px 0 0; }
+    .landing-page .principle .section-kicker { color: var(--lime); margin-bottom: 18px; }
+    .landing-page .principle .section-kicker:before { color: var(--lime); }
+
+    .landing-page .buyer-grid { display: grid; grid-template-columns: 1.05fr .95fr; gap: 65px; align-items: center; }
+    .landing-page .buyer-copy .section-heading { margin-bottom: 16px; }
+    .landing-page .buyer-copy .section-intro { max-width: 460px; }
+    .landing-page .buyer-actions { display: flex; align-items: center; gap: 22px; flex-wrap: wrap; margin-top: 26px; }
+    .landing-page .buyer-link { font-size: 11px; font-weight: 700; color: var(--green); border-bottom: 1px solid rgba(7, 59, 53, .35); padding-bottom: 2px; }
+    .landing-page .buyer-link:hover { border-color: var(--green); }
+    .landing-page .buyer-card { background: var(--green2); color: #fff; border-radius: 18px; padding: 34px 36px; }
+    .landing-page .buyer-item { display: grid; grid-template-columns: 34px 1fr; gap: 14px; padding: 18px 0; border-top: 1px solid rgba(255, 255, 255, .14); }
+    .landing-page .buyer-item:first-child { border-top: 0; padding-top: 0; }
+    .landing-page .buyer-item:last-child { padding-bottom: 0; }
+    .landing-page .buyer-item > span { font-size: 10px; font-weight: 800; letter-spacing: .12em; color: var(--lime); padding-top: 4px; }
+    .landing-page .buyer-item h3 { font-family: var(--display); font-size: 20px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 6px; }
+    .landing-page .buyer-item p { font-size: 11px; line-height: 1.8; color: rgba(255, 255, 255, .68); margin: 0; }
+
+    .landing-page .process-grid.process-cards-exact {
+        display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 15px;
+        align-items: stretch; margin-top: 30px;
+    }
+    .landing-page .process-grid.process-cards-exact .process-card {
+        position: relative; min-width: 0; min-height: 250px;
+        border-radius: 24px; padding: 32px; display: flex; flex-direction: column;
+        overflow: hidden; transition: transform .25s ease;
+    }
+    .landing-page .process-grid.process-cards-exact .process-card:hover { transform: translateY(-4px); }
+    .landing-page .process-grid.process-cards-exact .step-no {
+        position: absolute; top: 28px; right: 30px; z-index: 1;
+        font-size: 10px; font-weight: 800; letter-spacing: .14em; opacity: .45;
+    }
+    .landing-page .process-grid.process-cards-exact .card--white { background: #fff; color: #082f28; }
+    .landing-page .process-grid.process-cards-exact .card--lime { background: var(--lime); color: #082f28; }
+    .landing-page .process-grid.process-cards-exact .card--dark { background: #082f28; color: #fff; }
+    .landing-page .process-grid.process-cards-exact .card--lime::after {
+        content: ""; position: absolute; right: -65px; bottom: -65px; width: 190px; height: 190px;
+        border-radius: 50%; border: 24px solid rgba(120, 185, 65, .35);
+        box-shadow: inset 0 0 0 22px rgba(120, 185, 65, .22); pointer-events: none; z-index: 0;
+    }
+    .landing-page .process-grid.process-cards-exact .icon-box { position: relative; z-index: 1; width: 44px; height: 44px; margin-bottom: 24px; flex-shrink: 0; color: #082f28; }
+    .landing-page .process-grid.process-cards-exact .card--dark .icon-box { color: var(--lime); }
+    .landing-page .process-grid.process-cards-exact .icon-box svg { width: 100%; height: 100%; }
+    .landing-page .process-grid.process-cards-exact .process-card h3 {
+        position: relative; z-index: 1; font-family: var(--font);
+        font-size: 1.45rem; font-weight: 600; line-height: 1.15; letter-spacing: -.015em;
+        color: inherit; max-width: 240px; margin: 0 0 14px;
+    }
+    .landing-page .process-grid.process-cards-exact .process-card p {
+        position: relative; z-index: 1; font-size: .92rem; line-height: 1.5; max-width: 275px; margin: 0;
+    }
+    .landing-page .process-grid.process-cards-exact .card--white p { color: #5c6f68; }
+    .landing-page .process-grid.process-cards-exact .card--lime p { color: #3c5a2e; }
+    .landing-page .process-grid.process-cards-exact .card--dark p { color: #9eb3ad; }
+
+    .landing-page .shop-grid { display: grid; grid-template-columns: 1fr .95fr; gap: 65px; align-items: center; }
+    .landing-page .shop-copy .section-heading { margin-bottom: 16px; }
+    .landing-page .shop-copy .section-intro { max-width: 490px; }
+    .landing-page .shop-list { margin: 25px 0 28px; padding: 0; list-style: none; display: grid; gap: 11px; }
+    .landing-page .shop-list li { display: flex; gap: 10px; align-items: center; font-size: 11px; font-weight: 700; color: #42564d; }
+    .landing-page .shop-list li:before {
+        content: "✓"; width: 19px; height: 19px; flex-shrink: 0; border-radius: 50%;
+        background: #e8f6dc; color: var(--green); display: grid; place-items: center; font-size: 10px;
+    }
+    .landing-page .store-preview { background: var(--cream); border-radius: 14px; padding: 20px; box-shadow: 0 20px 55px rgba(10, 48, 39, .1); }
+    .landing-page .store-head { display: flex; justify-content: space-between; align-items: center; padding: 2px 2px 14px; }
+    .landing-page .store-name { font-family: var(--display); font-size: 17px; font-weight: 700; letter-spacing: -.01em; }
+    .landing-page .store-label { font-size: 8px; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: var(--green); }
+    .landing-page .store-photo { height: 225px; border-radius: 9px; overflow: hidden; }
+    .landing-page .store-photo img { width: 100%; height: 100%; object-fit: cover; }
+    .landing-page .store-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px 2px 0; font-size: 9px; color: var(--muted); }
+    .landing-page .store-foot strong { color: var(--green); text-align: right; }
+
+    .landing-page .final-cta { background: var(--green); color: #fff; padding: 72px 0; }
+    .landing-page .final-inner { display: flex; align-items: center; justify-content: space-between; gap: 35px; }
+    .landing-page .final-inner h2 { font-family: var(--display); font-size: clamp(32px, 3.7vw, 46px); font-weight: 600; line-height: 1.03; letter-spacing: -.015em; margin: 0; max-width: 620px; }
+    .landing-page .final-inner p { font-size: 11px; color: rgba(255, 255, 255, .72); margin: 12px 0 0; }
+
+    .landing-page footer { background: #052e29; color: rgba(255, 255, 255, .68); padding: 32px 0; }
+    .landing-page .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 25px; flex-wrap: wrap; }
+    .landing-page .footer-brand { font-family: var(--display); font-size: 18px; font-weight: 700; color: #fff; letter-spacing: 0; }
+    .landing-page .footer-links { display: flex; gap: 20px; flex-wrap: wrap; font-size: 10px; font-weight: 600; }
+    .landing-page .footer-links a:hover { color: var(--lime); }
+    .landing-page .copyright { font-size: 9px; line-height: 1.6; }
+    .landing-page .attribution { font-size: 9px; color: rgba(255, 255, 255, .45); margin-top: 4px; }
+    .landing-page .attribution a:hover { color: var(--lime); }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .landing-page .hero-image { animation: nk-hero-image 1.5s cubic-bezier(.2, .65, .3, 1) both; }
+        .landing-page .hero-content > * { animation: nk-rise .7s cubic-bezier(.2, .65, .3, 1) both; }
+        .landing-page .hero-content > :nth-child(1) { animation-delay: .04s; }
+        .landing-page .hero-content > :nth-child(2) { animation-delay: .12s; }
+        .landing-page .hero-content > :nth-child(3) { animation-delay: .2s; }
+        .landing-page .hero-content > :nth-child(4) { animation-delay: .28s; }
+        .landing-page .hero-caption { animation: nk-rise .8s .4s cubic-bezier(.2, .65, .3, 1) both; }
+        html.reveal-ready .landing-page .reveal {
+            opacity: 0; transform: translateY(16px);
+            transition: opacity .7s cubic-bezier(.2, .65, .3, 1), transform .7s cubic-bezier(.2, .65, .3, 1);
+            transition-delay: var(--reveal-delay, 0ms);
+        }
+        html.reveal-ready .landing-page .reveal.is-visible { opacity: 1; transform: translateY(0); }
+        .landing-page .nav-links.open { animation: nk-menu .22s ease both; }
+        .landing-page .btn .arrow,
+        .landing-page .call-icon { transition: transform .22s ease; }
+        .landing-page .btn:hover .arrow { transform: translateX(2px); }
+        .landing-page .callout:hover .call-icon { transform: translate(2px, 2px); }
+        .landing-page .store-preview { transition: transform .35s ease, box-shadow .35s ease; }
+        .landing-page .store-photo img { transition: transform .6s ease; }
+        @keyframes nk-rise {
+            from { opacity: 0; transform: translateY(18px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes nk-hero-image {
+            from { transform: scale(1.04); }
+            to { transform: scale(1); }
+        }
+        @keyframes nk-menu {
+            from { opacity: 0; transform: translateY(-6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    }
+    @media (hover: hover) and (prefers-reduced-motion: no-preference) {
+        .landing-page .store-preview:hover { transform: translateY(-4px); box-shadow: 0 28px 70px rgba(10, 48, 39, .15); }
+        .landing-page .store-preview:hover .store-photo img { transform: scale(1.035); }
     }
 
-    @keyframes ld-up {
-        from { opacity: 0; transform: translateY(20px); }
-        to   { opacity: 1; transform: none; }
+    .landing-page a:focus-visible,
+    .landing-page button:focus-visible { outline: 2px solid var(--lime); outline-offset: 3px; }
+
+    @media (max-width: 900px) {
+        .landing-page .wrap { width: min(100% - 42px, 760px); }
+        .landing-page .nav-links { gap: 15px; }
+        .landing-page .hero { min-height: 610px; }
+        .landing-page .hero-image { left: 35%; opacity: .88; }
+        .landing-page .section { padding: 78px 0; }
+        .landing-page .shop-grid { gap: 35px; }
+        .landing-page .buyer-grid { gap: 35px; }
+        .landing-page .trust-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+        .landing-page .process-grid.process-cards-exact { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
-    @keyframes ld-pulse {
-        0%, 100% { transform: scale(1); }
-        50%      { transform: scale(1.025); }
+    @media (max-width: 680px) {
+        .landing-page .wrap { width: calc(100% - 36px); }
+        .landing-page .utility { height: 28px; }
+        .landing-page .utility-right { display: none; }
+        .landing-page header { top: 28px; }
+        .landing-page .nav { height: 65px; }
+        .landing-page .menu-toggle { display: flex; }
+        .landing-page .nav-links { display: none; }
+        .landing-page .nav-links { align-items: stretch; text-align: left; }
+        .landing-page .nav-links.open {
+            display: flex; position: absolute; top: 100%; left: 18px; right: 18px;
+            flex-direction: column; gap: 0; padding: 4px 18px 10px;
+            background: var(--green2); border-radius: 0 0 14px 14px;
+            box-shadow: 0 24px 40px rgba(3, 24, 20, .35);
+        }
+        .landing-page .nav-links.open a { padding: 13px 0; border-bottom: 1px solid rgba(255, 255, 255, .12); font-size: 12px; }
+        .landing-page .nav-links.open a:last-child { border-bottom: 0; }
+        .landing-page .nav-links.open .mobile-signin { display: block; color: var(--lime); }
+        .landing-page .nav-actions { gap: 8px; }
+        .landing-page .nav-actions .signin { display: none; }
+        .landing-page .nav-actions .btn { min-height: 38px; padding: 0 13px; font-size: 9px; gap: 7px; }
+        .landing-page .nav-actions .btn .arrow { width: 17px; height: 17px; }
+        .landing-page .brand { font-size: 18px; }
+        .landing-page .hero { min-height: 700px; align-items: flex-end; }
+        .landing-page .hero-image {
+            inset: 0;
+            background:
+                linear-gradient(0deg, rgba(5, 48, 43, .98) 0%, rgba(5, 48, 43, .9) 36%, rgba(5, 48, 43, .1) 100%),
+                url("{% get_static_prefix %}images/landing/hero-trade.jpg") center 30% / cover no-repeat;
+        }
+        .landing-page .hero-content { padding: 0 0 48px; }
+        .landing-page .hero h1 { font-size: clamp(43px, 12vw, 60px); line-height: .98; }
+        .landing-page .hero-copy { font-size: 12px; }
+        .landing-page .hero-caption { display: none; }
+        .landing-page .section { padding: 68px 0; }
+        .landing-page .section-top { display: block; }
+        .landing-page .section-intro { margin-top: 14px; }
+        .landing-page .trust-grid { grid-template-columns: 1fr; gap: 20px; margin-top: 26px; }
+        .landing-page .section-heading { font-size: 34px; line-height: 1.04; }
+        .landing-page .principle { padding: 64px 0; }
+        .landing-page .principle .rule { margin-bottom: 30px; }
+        .landing-page .principle q { font-size: clamp(28px, 8vw, 38px); }
+        .landing-page .process-grid.process-cards-exact { grid-template-columns: 1fr; gap: 18px; }
+        .landing-page .process-grid.process-cards-exact .process-card { min-height: 0; padding: 26px 24px; }
+        .landing-page .process-grid.process-cards-exact .step-no { top: 22px; right: 22px; }
+        .landing-page .shop-grid { grid-template-columns: 1fr; gap: 34px; }
+        .landing-page .buyer-grid { grid-template-columns: 1fr; gap: 30px; }
+        .landing-page .buyer-card { padding: 28px 26px; }
+        .landing-page .store-photo { height: 200px; }
+        .landing-page .final-inner { display: block; }
+        .landing-page .final-inner .btn { margin-top: 23px; }
+        .landing-page .footer-inner { align-items: flex-start; flex-direction: column; }
+        .landing-page .footer-links { gap: 13px 17px; }
     }
-
-    .ld-up { opacity: 0; animation: ld-up .8s cubic-bezier(.22, 1, .36, 1) forwards; }
-
-    .ld-card { transition: transform .35s cubic-bezier(.22, 1, .36, 1), box-shadow .35s ease, border-color .35s ease; }
-    .ld-card:hover {
-        transform: translateY(-6px);
-        box-shadow: 0 20px 40px -22px rgba(15, 23, 42, .35);
-        border-color: #CBD5E1;
+    @media (max-width: 520px) {
+        .landing-page .utility-left .utility-item + .utility-item { display: none; }
     }
-
-    .ld-btn { transition: transform .25s cubic-bezier(.34, 1.56, .64, 1), background-color .2s ease, box-shadow .25s ease; }
-    .ld-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px -12px rgba(15, 23, 42, .35); }
-    .ld-btn:active { transform: scale(.97); }
-
-    .ld-claim:focus-within { animation: ld-pulse .6s ease; }
-
-    /* Kadi tatu — zinapanda kwa mpangilio */
-    .ld-grid > * { opacity: 0; animation: ld-up .8s cubic-bezier(.22, 1, .36, 1) forwards; }
-    .ld-grid > *:nth-child(1) { animation-delay: .36s; }
-    .ld-grid > *:nth-child(2) { animation-delay: .44s; }
-    .ld-grid > *:nth-child(3) { animation-delay: .52s; }
-
+    @media (max-width: 380px) {
+        .landing-page .nav { gap: 10px; }
+        .landing-page .nav-actions { gap: 4px; }
+        .landing-page .nav-actions .btn { display: none; }
+        .landing-page .brand { font-size: 16px; }
+    }
     @media (prefers-reduced-motion: reduce) {
-        .ld-up, .ld-grid > * { animation: none !important; opacity: 1 !important; transform: none !important; }
-        .ld-card, .ld-btn { transition: none !important; }
-        .ld-card:hover, .ld-btn:hover, .ld-btn:active { transform: none !important; }
-        .ld-claim:focus-within { animation: none !important; }
+        html { scroll-behavior: auto; }
+        .landing-page *,
+        .landing-page *:before,
+        .landing-page *:after { transition: none !important; animation: none !important; }
+        html.reveal-ready .landing-page .reveal { opacity: 1 !important; transform: none !important; }
     }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="min-h-screen bg-[#FAF9F6] text-slate-900 flex flex-col justify-between selection:bg-[#FFDD00] selection:text-black">
+<div class="landing-page">
+    <div class="utility">
+        <div class="wrap">
+            <div class="utility-left">
+                <span class="utility-item"><i class="utility-dot"></i><span data-sw="Soko lililojengwa kwa uaminifu na urahisi">A marketplace built on trust and simplicity</span></span>
+                {% if support_email %}<a class="utility-item" href="mailto:{{ support_email }}">✉ <span>{{ support_email }}</span></a>{% endif %}
+            </div>
+            <div class="utility-right">
+                <span data-sw="Uaminifu hujengwa kwa matendo">Trust is earned through conduct</span>
+            </div>
+        </div>
+    </div>
 
-    <!-- Top Navbar (Buy Me a Coffee Style) -->
-    <header class="px-5 py-4 sm:px-10">
-        <div class="max-w-5xl mx-auto flex items-center justify-between">
-            <a href="/" class="flex items-center space-x-2.5">
-                <span class="w-9 h-9 rounded-full bg-[#FFDD00] text-black flex items-center justify-center border border-black/10">
-                    <svg class="w-4 h-4 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+    <header>
+        <div class="wrap nav">
+            <a class="brand" href="#top">
+                <span class="brand-mark">
+                    <svg viewBox="0 0 32 32" fill="currentColor" aria-hidden="true">
+                        <path d="M16 2.5 28 9.2v13.6L16 29.5 4 22.8V9.2L16 2.5Zm0 5.2-7.5 4.2v8.2l7.5 4.2 7.5-4.2v-8.2L16 7.7Z"/>
+                        <path d="m11 16 3.2 3.2 6.8-7" fill="none" stroke="#073b35" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+                    </svg>
                 </span>
-                <span class="font-extrabold text-lg tracking-tight text-slate-900">Nunua Kwangu</span>
+                Nunua Kwangu
             </a>
-
-            <div class="flex items-center space-x-3 sm:space-x-4">
-                <a href="{% url 'accounts:login' %}" class="font-bold text-sm text-slate-700 hover:text-black">
-                    Ingia
-                </a>
-                <a href="{% url 'accounts:register' %}" class="ld-btn px-5 py-2.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-extrabold rounded-full text-xs sm:text-sm transition border border-black/10">
-                    Anza bure
-                </a>
+            <nav class="nav-links" id="nav-links" aria-label="Main menu">
+                <a href="#top" data-sw="Nyumbani">Home</a>
+                <a href="#shop" data-sw="Duka lako">Your shop</a>
+                <a href="#principle" data-sw="Msingi wetu">Our principle</a>
+                <a href="#buyers" data-sw="Kwa wanunuzi">For buyers</a>
+                <a href="#standard" data-sw="Inavyofanya kazi">How it works</a>
+                <a href="#trust" data-sw="Usalama">Security</a>
+                {% if not request.user.is_authenticated %}
+                <a class="mobile-signin" href="{% url 'accounts:login' %}" data-sw="Ingia">Sign in</a>
+                {% endif %}
+            </nav>
+            <div class="nav-actions">
+                <button class="lang" id="lang" type="button" aria-label="Change language">SW</button>
+                {% if request.user.is_authenticated %}
+                <a class="btn" href="{% url 'dashboard:overview' %}"><span data-sw="Dashibodi yangu">My dashboard</span><span class="arrow">›</span></a>
+                {% else %}
+                <a class="signin" href="{% url 'accounts:login' %}" data-sw="Ingia">Sign in</a>
+                <a class="btn" href="{% url 'accounts:register' %}"><span data-sw="Fungua duka">Open a storefront</span><span class="arrow">›</span></a>
+                {% endif %}
+                <button class="menu-toggle" id="menu-toggle" type="button" aria-controls="nav-links" aria-expanded="false" aria-label="Open menu">
+                    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M2 5h12M2 8h12M2 11h12"/></svg>
+                </button>
             </div>
         </div>
     </header>
 
-    <!-- Hero Section (Classic BMC Claim Your Link Layout) -->
-    <main class="max-w-4xl mx-auto px-5 pt-12 sm:pt-20 pb-16 text-center space-y-6">
-
-        <!-- Social Proof Pill -->
-        <div class="ld-up inline-flex items-center space-x-2 px-3.5 py-1.5 rounded-full bg-white border border-slate-200 text-xs font-bold text-slate-700 shadow-sm">
-            <div class="flex items-center space-x-0.5 text-amber-500">
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 20 20"><path d="M9.049 2.927c.3-.921 1.603-.921 1.902 0l1.07 3.292a1 1 0 00.95.69h3.462c.969 0 1.371 1.24.588 1.81l-2.8 2.034a1 1 0 00-.364 1.118l1.07 3.292c.3.921-.755 1.688-1.54 1.118l-2.8-2.034a1 1 0 00-1.175 0l-2.8 2.034c-.784.57-1.838-.197-1.539-1.118l1.07-3.292a1 1 0 00-.364-1.118L2.98 8.72c-.783-.57-.38-1.81.588-1.81h3.461a1 1 0 00.951-.69l1.07-3.292z"/></svg>
-            </div>
-            <span>Inatumiwa na wauzaji wa mitandaoni Tanzania</span>
-        </div>
-        
-
-        <!-- Big Headline (BMC Cadence) -->
-        <h1 class="ld-up text-4xl sm:text-6xl font-black tracking-tight text-slate-900 leading-[1.12] max-w-3xl mx-auto" style="animation-delay: .08s">
-            Wape wateja njia rahisi ya kununua kutoka kwako.
-        </h1>
-
-        <!-- Subheadline -->
-        <p class="ld-up text-base sm:text-lg text-slate-600 max-w-xl mx-auto font-medium leading-relaxed" style="animation-delay: .14s">
-Weka bidhaa. Share link. Pokea oda. Ni easy saana.        </p>
-
-        <!-- The Iconic Buy Me a Coffee Claim Bar -->
-        <div class="ld-up pt-4 max-w-lg mx-auto" x-data="{ handle: '' }" style="animation-delay: .2s">
-            <form action="{% url 'accounts:register' %}" method="GET" class="ld-claim flex items-center bg-white border-2 border-slate-900 rounded-full p-1.5 sm:p-2 shadow-sm focus-within:ring-2 focus-within:ring-yellow-400 transition">
-                <div class="flex items-center pl-3 sm:pl-4 pr-1 py-1 min-w-0 flex-1">
-                    <span class="hidden sm:inline text-sm font-extrabold text-slate-400 select-none font-mono">nunuakwangu.com/</span>
-                    <span class="text-xs sm:text-sm font-extrabold text-slate-400 select-none font-mono">store/</span>
-                    <input type="text" 
-                           name="name" 
-                           x-model="handle"
-                           required
-                           placeholder="jina-lako" 
-                           class="bg-transparent border-none p-0 text-xs sm:text-sm font-extrabold text-slate-900 focus:outline-none focus:ring-0 ml-0.5 w-full min-w-0 font-mono lowercase"
-                           @input="handle = handle.toLowerCase().replace(/\s+/g, '-').replace(/[^a-z0-9\-]/g, '')">
-                </div>
-                <button type="submit" 
-                        class="ld-btn shrink-0 px-4 sm:px-7 py-2.5 sm:py-3 bg-[#FFDD00] hover:bg-yellow-400 text-black font-extrabold text-xs sm:text-sm rounded-full whitespace-nowrap transition border border-black/10">
-                    Anza bure
-                </button>
-            </form>
-
-            <p class="ld-up text-xs text-slate-400 mt-3 font-medium" style="animation-delay: .26s">
-                Ni bure, na inachukua chini ya dakika moja.
-            </p>
-        </div>
-
-        <!-- Featured Sample Store Preview Pill -->
-        <div class="ld-up pt-8" style="animation-delay: .32s">
-            <a href="/store/juma-fashions/" class="inline-flex items-center space-x-3 bg-white px-4 py-2.5 rounded-full border border-slate-200 text-xs hover:border-slate-400 transition shadow-sm">
-                <span class="w-6 h-6 rounded-full bg-slate-900 text-white font-bold flex items-center justify-center text-[10px]">JF</span>
-                <span class="font-bold text-slate-800">Tazama duka la mfano (juma-fashions)</span>
-                <span class="text-slate-400">&rarr;</span>
-            </a>
-        </div>
-
-        <!-- 3 Feature Cards (BMC Style Rounded-3xl Cards) -->
-        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 text-left pt-12 max-w-4xl mx-auto ld-grid">
-            <!-- Card 1 -->
-            <div class="ld-card bg-white p-6 rounded-3xl border border-slate-200 space-y-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#FFDD00]/20 flex items-center justify-center text-slate-950">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                </div>
-                <h3 class="font-extrabold text-sm text-slate-900">Duka Kwenye Bio</h3>
-                <p class="text-xs text-slate-600 leading-relaxed font-medium">
-                    Weka picha, bei na mabango ya matangazo. Mteja akifungua link ndani ya Instagram au TikTok, huona bidhaa zako zote mara moja.
-                </p>
-            </div>
-
-            <!-- Card 2 -->
-            <div class="ld-card bg-white p-6 rounded-3xl border border-slate-200 space-y-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#FFDD00]/20 flex items-center justify-center text-slate-950">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z"/></svg>
-                </div>
-                <h3 class="font-extrabold text-sm text-slate-900">Oda Moja kwa Moja</h3>
-                <p class="text-xs text-slate-600 leading-relaxed font-medium">
-                    Mteja akichagua bidhaa, oda hufika moja kwa moja WhatsApp ikiwa tayari imekamilika pamoja na anwani yake ya kuletewa mzigo.
-                </p>
-            </div>
-
-            <!-- Card 3 -->
-            <div class="ld-card bg-white p-6 rounded-3xl border border-slate-200 space-y-3">
-                <div class="w-10 h-10 rounded-2xl bg-[#FFDD00]/20 flex items-center justify-center text-slate-950">
-                    <svg class="w-5 h-5 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                </div>
-                <h3 class="font-extrabold text-sm text-slate-900">Lipa Namba Yako</h3>
-                <p class="text-xs text-slate-600 leading-relaxed font-medium">
-                    Tumia Till au namba yako ya simu. Malipo yote huingia moja kwa moja kwako bila mtu wa kati kuishika pesa yako.
-                </p>
-            </div>
-        </div>
-
-        <!-- Bottom CTA Box (BMC Style Big Warm Banner) -->
-        <div class="pt-12">
-            <div class="ld-up bg-slate-900 text-white p-8 sm:p-12 rounded-3xl space-y-4 max-w-3xl mx-auto text-center" style="animation-delay: .6s">
-                <h2 class="text-2xl sm:text-4xl font-black tracking-tight">
-                    Tayari kuanza kuuza mtandaoni?
-                </h2>
-                <p class="text-xs sm:text-sm text-slate-300 max-w-md mx-auto">
-                    Jiunge na wauzaji wengine wanaotumia Nunua Kwangu kukuza biashara zao.
-                </p>
-                <div class="pt-2">
-                    <a href="{% url 'accounts:register' %}" class="ld-btn inline-block px-8 py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-extrabold rounded-full text-sm transition">
-                        Fungua duka lako bure &rarr;
-                    </a>
+    <main id="top">
+        <section class="hero">
+            <div class="hero-image"></div>
+            <div class="wrap">
+                <div class="hero-content">
+                    <div class="hero-rating">
+                        <span class="stars">●</span>
+                        <span data-sw="Link moja. Bidhaa zako zote.">One link. Everything you sell.</span>
+                    </div>
+                    <h1 data-sw="Biashara hujengwa na uaminifu na urahisi, <em>Nunua Kwangu inakupa hayo yote.</em>">BUSINESS IS BUILT ON TRUST AND SIMPLICITY. <em>NUNUA KWANGU GIVES YOU BOTH.</em></h1>
+                    <p class="hero-copy" data-sw="Link moja ya kudumu inabeba duka lako lote pamoja na kila bidhaa unayouza. Malipo yanatunzwa kwa muda hadi mteja athibitishe kuwa amepokea.">One permanent link carries your whole shop, with every product you sell. And the payment is held until the buyer confirms receipt.</p>
+                    <div class="hero-actions">
+                        {% if request.user.is_authenticated %}
+                        <a class="btn" href="{% url 'dashboard:overview' %}"><span data-sw="Dashibodi yangu">My dashboard</span><span class="arrow">›</span></a>
+                        {% else %}
+                        <a class="btn" href="{% url 'accounts:register' %}"><span data-sw="Fungua duka">Open a storefront</span><span class="arrow">›</span></a>
+                        {% endif %}
+                        <a class="callout" href="#principle"><span class="call-icon">↘</span><span data-sw="Soma msingi wetu">Read our principle</span></a>
+                    </div>
                 </div>
             </div>
-        </div>
+            <div class="hero-caption">WHERE TRADE IS TRUSTED</div>
+        </section>
 
+        <section class="section" id="shop">
+            <div class="wrap shop-grid">
+                <div class="shop-copy">
+                    <div class="section-kicker" data-sw="Urahisi">Simplicity</div>
+                    <h2 class="section-heading" data-sw="Bidhaa zako zote, link moja.">Your whole shop, one link.</h2>
+                    <p class="section-intro" data-sw="Hakuna app ya kupakua wala kitu kipya cha kujifunza. Kila unachouza kinaonekana kwenye ukurasa mmoja tu — link rahisi kushiriki, na unaweza kuweka bidhaa zote unazotaka.">No app to install, no new channel to learn. Everything you sell lives on one page you already know how to share, with room for as many products as you add.</p>
+                    <ul class="shop-list">
+                        <li data-sw="Link moja ya kudumu kwa duka lako lote">One permanent link for your whole shop</li>
+                        <li data-sw="Hakuna kikomo cha bidhaa unazoweza kuweka">No limit on the number of products you list</li>
+                        <li data-sw="Oda, wateja na mauzo — vyote kwenye dashibodi moja">Orders, customers and sales in one dashboard</li>
+                        <li data-sw="Tumia link hiyo hiyo kwenye Instagram, WhatsApp na TikTok">Share the same link on Instagram, WhatsApp or TikTok</li>
+                    </ul>
+                    {% if request.user.is_authenticated %}
+                    <a class="btn" href="{% url 'dashboard:overview' %}"><span data-sw="Dashibodi yangu">My dashboard</span><span class="arrow">›</span></a>
+                    {% else %}
+                    <a class="btn" href="{% url 'accounts:register' %}"><span data-sw="Fungua duka">Open a storefront</span><span class="arrow">›</span></a>
+                    {% endif %}
+                </div>
+                <div class="store-preview">
+                    <div class="store-head">
+                        <span class="store-name">Nunua Kwangu</span>
+                        <span class="store-label" data-sw="Mfano wa duka">Storefront example</span>
+                    </div>
+                    <div class="store-photo">
+                        <img src="{% get_static_prefix %}images/landing/storefront-fabric.jpg" alt="A fabric shop in Arusha, Tanzania" loading="lazy" width="1024" height="727">
+                    </div>
+                    <div class="store-foot">
+                        <span data-sw="Link ya duka lako">Your storefront link</span>
+                        <strong>nunuakwangu.mwanachuoshop.com ↗</strong>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="principle" id="principle">
+            <div class="wrap">
+                <div class="rule"></div>
+                <div class="section-kicker" data-sw="Ahadi yetu">Our promise</div>
+                <q data-sw="“Malipo yanatunzwa kwa muda hadi mteja athibitishe kuwa amepokea bidhaa.”">“Payment is held until the buyer confirms receipt.”</q>
+                <p data-sw="Huu ndio msingi wa Nunua Kwangu. Utaratibu ni huo huo kwa kila oda.">This is the principle behind Nunua Kwangu. It is the same rule for every order.</p>
+            </div>
+        </section>
+
+        <section class="section" id="buyers">
+            <div class="wrap buyer-grid">
+                <div class="buyer-copy">
+                    <div class="section-kicker" data-sw="Kwa wanunuzi">For buyers</div>
+                    <h2 class="section-heading" data-sw="Utaratibu huo huo unakulinda.">The same rule protects the buyer.</h2>
+                    <p class="section-intro" data-sw="Unafika kwenye duka kupitia link ya Nunua Kwangu. Kuanzia hapo, kila oda inaenda kwa utaratibu huo huo.">You reach a shop through its Nunua Kwangu link. From there, every order follows the same terms.</p>
+                    <div class="buyer-actions">
+                        <a class="btn" href="{% url 'trust_center' %}"><span data-sw="Jifunze kuhusu Nunua Salama">Read Nunua Salama</span><span class="arrow">›</span></a>
+                        <a class="buyer-link" href="{% url 'report_problem' %}" data-sw="Ripoti tatizo">Report a problem</a>
+                    </div>
+                </div>
+                <div class="buyer-card">
+                    <div class="buyer-item">
+                        <span>01</span>
+                        <div>
+                            <h3 data-sw="Lipa kwenye duka.">Pay inside the checkout.</h3>
+                            <p data-sw="Usilipe kwa namba unayotumiwa kwenye chat.">Pay for the order, not to a number sent to you in a chat.</p>
+                        </div>
+                    </div>
+                    <div class="buyer-item">
+                        <span>02</span>
+                        <div>
+                            <h3 data-sw="Thibitisha kwa code yako.">Confirm with your code.</h3>
+                            <p data-sw="Malipo yanatunzwa kwa muda hadi uthibitishe kuwa umepokea bidhaa.">Your payment stays held until you confirm the goods arrived.</p>
+                        </div>
+                    </div>
+                    <div class="buyer-item">
+                        <span>03</span>
+                        <div>
+                            <h3 data-sw="Oda yako inabaki.">Keep the record.</h3>
+                            <p data-sw="Unaweza kuiona kwenye akaunti yako wakati wowote, na ukipata tatizo unaweza kuripoti, tutalishughulikia.">The order stays on your account, and a problem can be reported and reviewed.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section section-cream" id="standard">
+            <div class="wrap">
+                <div class="section-top">
+                    <div>
+                        <div class="section-kicker" data-sw="Inavyofanya kazi">How it works</div>
+                        <h2 class="section-heading" data-sw="Hatua tatu, sawa kwa kila oda.">Three steps, the same for every order.</h2>
+                    </div>
+                    <p class="section-intro" data-sw="Oda ya kwanza au ya elfu, utaratibu ni huo huo: pesa zinatunzwa kwa muda, mteja anathibitisha, pesa zinaachiliwa.">The same rule holds for your first order and your thousandth: payment is held, receipt is confirmed, funds are released.</p>
+                </div>
+                <div class="process-grid process-cards-exact">
+                    <article class="process-card card--white">
+                        <span class="step-no" aria-hidden="true">01</span>
+                        <div class="icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="13" width="36" height="27" rx="2"/><path d="M6 20h36M18 13V8h12v5M20 27h8"/></svg>
+                        </div>
+                        <h3 data-sw="Pesa zinatunzwa kwa muda">Payment is held</h3>
+                        <p data-sw="Pesa zinapokelewa na kutunzwa kwa muda wakati oda inashughulikiwa. Muuzaji hapati pesa kabla mteja hajathibitisha.">Payment is received and held while the order is being fulfilled. It is not released to the seller before the confirmation step.</p>
+                    </article>
+                    <article class="process-card card--lime">
+                        <span class="step-no" aria-hidden="true">02</span>
+                        <div class="icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 40h36M10 40V27h7v13M21 40V20h7v20M32 40V12h7v28M10 19l12-9 6 5 12-11M34 4h6v6"/></svg>
+                        </div>
+                        <h3 data-sw="Mteja anathibitisha">Receipt is confirmed</h3>
+                        <p data-sw="Bidhaa zikifika, mteja anatumia OTP kuthibitisha kuwa amepokea.">When the goods arrive, the buyer uses a one-time password (OTP) to confirm receipt.</p>
+                    </article>
+                    <article class="process-card card--dark">
+                        <span class="step-no" aria-hidden="true">03</span>
+                        <div class="icon-box" aria-hidden="true">
+                            <svg viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17l8-8 9 3 7-3 10 10-8 9-7-4-5 5-5-5-4 2-7-9z"/><path d="M15 16l8 7 5-4 8 6M18 29l4 4 4-3 4 3 5-5"/></svg>
+                        </div>
+                        <h3 data-sw="Pesa zinaachiliwa">Funds are released</h3>
+                        <p data-sw="Mteja akithibitisha, pesa zinapelekwa kwa muuzaji kulingana na makubaliano ya oda.">Once receipt is confirmed, funds are released to the seller in accordance with the transaction terms.</p>
+                    </article>
+                </div>
+            </div>
+        </section>
+
+        <section class="section" id="trust">
+            <div class="wrap">
+                <div class="section-top">
+                    <div>
+                        <div class="section-kicker" data-sw="Usalama">Security</div>
+                        <h2 class="section-heading" data-sw="Kwa nini uko salama hapa.">Why it's safe here.</h2>
+                    </div>
+                    <p class="section-intro" data-sw="Ni rahisi kwa nje, lakini kila oda inapitia ukaguzi huo huo.">Simple on the outside. Behind every order, the same checks apply.</p>
+                </div>
+                <div class="trust-grid">
+                    <article class="trust-item">
+                        <small data-sw="01 / UTHIBITISHO">01 / VERIFICATION</small>
+                        <h3 data-sw="Tunahakiki biashara.">We verify the business.</h3>
+                        <p data-sw="Duka linapata alama yetu ya uthibitisho baada ya biashara yake kuhakikiwa.">A storefront carries our verified mark only after the business behind it has been checked.</p>
+                    </article>
+                    <article class="trust-item">
+                        <small data-sw="02 / REKODI">02 / RECORD</small>
+                        <h3 data-sw="Tunahifadhi rekodi.">We keep the record.</h3>
+                        <p data-sw="Kila oda inahifadhiwa pamoja na bidhaa, kiasi na hali yake — kwenye akaunti ya mteja na ya muuzaji.">Every order is stored with its items, amount and status, on both accounts.</p>
+                    </article>
+                    <article class="trust-item">
+                        <small data-sw="03 / MALALAMIKO">03 / REVIEW</small>
+                        <h3 data-sw="Tunashughulikia malalamiko.">We review concerns.</h3>
+                        <p data-sw="Mteja akileta tatizo, timu yetu inapitia oda kabla ya kutoa uamuzi.">If a buyer raises a problem, our team reviews the order before a decision is made.</p>
+                    </article>
+                    <article class="trust-item">
+                        <small data-sw="04 / BILA UPENDELEO">04 / NEUTRALITY</small>
+                        <h3 data-sw="Hatupendelei.">We take no side.</h3>
+                        <p data-sw="Sheria ni hiyo hiyo kwa muuzaji mpya na wa muda mrefu.">The same rules apply to a new seller and an established one.</p>
+                    </article>
+                </div>
+                <p class="trust-note" data-sw="Hizi si hisani. Kila oda inapata ulinzi huu.">These are not favours. Every order gets this protection.</p>
+            </div>
+        </section>
+
+        <section class="final-cta">
+            <div class="wrap final-inner">
+                <div>
+                    {% if request.user.is_authenticated %}
+                    <h2 data-sw="Endelea kuuza leo. Duka lako lipo tayari.">Keep selling today. Your shop is ready.</h2>
+                    <p data-sw="Ongeza bidhaa na angalia oda kwenye dashibodi yako.">Add products and check orders from your dashboard.</p>
+                    {% else %}
+                    <h2 data-sw="Anza kuuza leo. Link moja inatosha.">Start selling today. One link is all it takes.</h2>
+                    <p data-sw="Fungua duka lako kwenye Nunua Kwangu — bila app, bila usumbufu.">Open your storefront on Nunua Kwangu — no app, no fuss.</p>
+                    {% endif %}
+                </div>
+                {% if request.user.is_authenticated %}
+                <a class="btn" href="{% url 'dashboard:overview' %}"><span data-sw="Dashibodi yangu">My dashboard</span><span class="arrow">›</span></a>
+                {% else %}
+                <a class="btn" href="{% url 'accounts:register' %}"><span data-sw="Fungua duka">Open a storefront</span><span class="arrow">›</span></a>
+                {% endif %}
+            </div>
+        </section>
     </main>
 
-    <!-- Footer (BMC Style Minimalist) -->
-    <footer class="border-t border-slate-200 py-6 text-center text-xs text-slate-500">
-        <div class="max-w-5xl mx-auto px-5 flex flex-col sm:flex-row items-center justify-between gap-3">
-            <span>© Nunua Kwangu • Imejengwa kwa ajili ya wauzaji wa mitandaoni.</span>
-            <div class="space-x-4 font-bold text-slate-700">
-                <a href="{% url 'accounts:login' %}" class="hover:text-black">Ingia</a>
-                <a href="{% url 'accounts:register' %}" class="hover:text-black">Jisajili</a>
-                <a href="/store/juma-fashions/" class="hover:text-black">Duka la Mfano</a>
+    <footer>
+        <div class="wrap footer-inner">
+            <div>
+                <div class="footer-brand">Nunua Kwangu</div>
+                <div class="copyright" data-sw="Biashara hujengwa na uaminifu na urahisi.">Business built on trust and simplicity.</div>
+            </div>
+            <nav class="footer-links" aria-label="Footer menu">
+                <a href="{% url 'trust_center' %}" data-sw="Nunua Salama">Nunua Salama</a>
+                <a href="{% url 'report_problem' %}" data-sw="Ripoti tatizo">Raise a concern</a>
+                <a href="{% url 'returns' %}" data-sw="Kurudisha bidhaa">Returns</a>
+                <a href="{% url 'privacy' %}" data-sw="Faragha">Privacy</a>
+                <a href="{% url 'terms' %}" data-sw="Masharti">Terms</a>
+            </nav>
+            <div>
+                <div class="copyright">© 2026 Nunua Kwangu</div>
+                <div class="attribution">
+                    Photos: <a href="https://www.flickr.com/photos/adam_jones/8868579677/" rel="noopener" target="_blank">Adam Jones</a> (CC BY-SA 2.0),
+                    <a href="https://www.flickr.com/photos/92082510@N04/8368579152" rel="noopener" target="_blank">rboed</a> (CC BY 2.0)
+                </div>
             </div>
         </div>
-        <div class="max-w-5xl mx-auto px-5 mt-3 flex flex-wrap justify-center gap-x-4 gap-y-1 text-[11px] font-semibold text-slate-500">
-            <a href="{% url 'privacy' %}" class="hover:text-slate-900">Sera ya Faragha</a>
-            <a href="{% url 'terms' %}" class="hover:text-slate-900">Masharti</a>
-            <a href="{% url 'returns' %}" class="hover:text-slate-900">Kurudisha Bidhaa</a>
-        </div>
     </footer>
-
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+(function () {
+    var button = document.getElementById('lang');
+    if (!button) return;
+    var nodes = Array.prototype.slice.call(document.querySelectorAll('[data-sw]'));
+    var language = 'en';
+    nodes.forEach(function (node) { node.dataset.en = node.innerHTML; });
+
+    function setLanguage(next) {
+        language = next;
+        nodes.forEach(function (node) {
+            node.innerHTML = language === 'sw' ? node.dataset.sw : node.dataset.en;
+        });
+        document.documentElement.lang = language;
+        button.textContent = language === 'sw' ? 'EN' : 'SW';
+        try { localStorage.setItem('nk-language', language); } catch (e) {}
+    }
+
+    button.addEventListener('click', function () {
+        setLanguage(language === 'en' ? 'sw' : 'en');
+    });
+
+    try {
+        if (localStorage.getItem('nk-language') === 'sw') { setLanguage('sw'); }
+    } catch (e) {}
+})();
+(function () {
+    var toggle = document.getElementById('menu-toggle');
+    var nav = document.getElementById('nav-links');
+    if (!toggle || !nav) return;
+    function setMenu(open) {
+        nav.classList.toggle('open', open);
+        toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    toggle.addEventListener('click', function () {
+        setMenu(!nav.classList.contains('open'));
+    });
+    nav.addEventListener('click', function (event) {
+        if (event.target.closest('a')) { setMenu(false); }
+    });
+    document.addEventListener('keydown', function (event) {
+        if (event.key === 'Escape') { setMenu(false); }
+    });
+    document.addEventListener('click', function (event) {
+        if (!nav.classList.contains('open')) return;
+        if (nav.contains(event.target) || toggle.contains(event.target)) return;
+        setMenu(false);
+    });
+})();
+(function () {
+    if (!('IntersectionObserver' in window)) return;
+    if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+
+    var targets = [];
+    function reveal(selector, step) {
+        Array.prototype.forEach.call(document.querySelectorAll(selector), function (el) {
+            el.classList.add('reveal');
+            if (step) {
+                var index = 0;
+                var sibling = el.previousElementSibling;
+                while (sibling) {
+                    if (sibling.classList && sibling.classList.contains('reveal')) { index += 1; }
+                    sibling = sibling.previousElementSibling;
+                }
+                if (index) { el.style.setProperty('--reveal-delay', (index * step) + 'ms'); }
+            }
+            targets.push(el);
+        });
+    }
+
+    reveal('#shop .shop-copy');
+    reveal('#shop .store-preview');
+    reveal('#principle .rule, #principle q, #principle p', 90);
+    reveal('#buyers .buyer-copy');
+    reveal('#buyers .buyer-card');
+    reveal('#standard .section-top');
+    reveal('#standard .process-card', 90);
+    reveal('#trust .section-top');
+    reveal('#trust .trust-item', 90);
+    reveal('#trust .trust-note');
+    reveal('.final-inner > div');
+    reveal('.final-inner > .btn');
+
+    document.documentElement.classList.add('reveal-ready');
+
+    var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+            if (!entry.isIntersecting) return;
+            entry.target.classList.add('is-visible');
+            observer.unobserve(entry.target);
+        });
+    }, { threshold: 0.08, rootMargin: '0px 0px -8% 0px' });
+
+    targets.forEach(function (el) { observer.observe(el); });
+})();
+</script>
 {% endblock %}

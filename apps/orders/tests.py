@@ -88,3 +88,172 @@ class WhatsAppOrderLinkTests(TestCase):
         self.store.save()
 
         self.assertIsNone(generate_whatsapp_order_link(self.order))
+
+
+class NunuaSalamaProtectionTests(TestCase):
+    """Malipo ya Nunua Salama: kushikiliwa, uthibitisho na refund."""
+
+    def setUp(self):
+        owner = User.objects.create_user(
+            username='muuzaji_salama',
+            password='password123',
+            phone_number='0755555555',
+            is_seller=True,
+        )
+        self.store = Store.objects.create(
+            owner=owner,
+            name='Duka la Salama',
+            slug='duka-la-salama',
+            whatsapp_number='0755555555',
+            lipa_namba_type='M-Pesa Till',
+            lipa_namba_number='778899',
+            lipa_namba_name='DUKA LA SALAMA',
+        )
+        self.product = Product.objects.create(
+            store=self.store,
+            name='Shati',
+            price=10000,
+            stock=10,
+        )
+
+    def make_order(self, payment_method='mobile_money'):
+        from apps.orders.models import OrderItem
+        order = Order.objects.create(
+            store=self.store,
+            customer_name='Mteja Salama',
+            customer_phone='0711222333',
+            delivery_region='Dar es Salaam',
+            delivery_address='Kinondoni',
+            total_amount=10000,
+            payment_method=payment_method,
+        )
+        OrderItem.objects.create(
+            order=order,
+            product=self.product,
+            product_name='Shati',
+            unit_price=10000,
+            quantity=1,
+            subtotal=10000,
+        )
+        return order
+
+    def pay(self, order):
+        from apps.orders.services import confirm_order_payment
+        return confirm_order_payment(order.pk)[0]
+
+    def settle(self):
+        from types import SimpleNamespace
+        from unittest.mock import patch
+
+        from apps.orders.services import settle_store_payout
+
+        with patch('apps.gateways.payments.get_payment_gateway', return_value=SimpleNamespace()):
+            return settle_store_payout(self.store)
+
+    def test_gateway_payment_is_protected_and_held(self):
+        order = self.pay(self.make_order())
+
+        self.assertTrue(order.is_protected)
+        self.assertTrue(order.protection_is_holding)
+
+        payout, err = self.settle()
+
+        order.refresh_from_db()
+        self.assertIsNone(payout)
+        self.assertIn('zilizolindwa', err)
+        self.assertFalse(order.is_settled)
+
+    def test_buyer_confirmation_releases_payout(self):
+        from apps.orders.services import confirm_order_receipt
+
+        order = self.pay(self.make_order())
+        order.status = 'delivered'
+        order.save()
+
+        confirm_order_receipt(order.pk)
+        order.refresh_from_db()
+        self.assertIsNotNone(order.buyer_confirmed_at)
+
+        payout, err = self.settle()
+        order.refresh_from_db()
+        self.assertIsNone(err)
+        self.assertIsNotNone(payout)
+        self.assertTrue(order.is_settled)
+
+    def test_auto_release_after_48_hours(self):
+        from datetime import timedelta
+
+        from django.utils import timezone
+
+        order = self.pay(self.make_order())
+        order.status = 'delivered'
+        order.save()
+        order.delivered_at = timezone.now() - timedelta(hours=49)
+        order.save(update_fields=['delivered_at'])
+
+        payout, err = self.settle()
+
+        order.refresh_from_db()
+        self.assertIsNone(err)
+        self.assertIsNotNone(payout)
+        self.assertTrue(order.auto_confirmed)
+        self.assertTrue(order.is_settled)
+
+    def test_refund_reverses_seller_balance(self):
+        from apps.orders.models import Wallet
+        from apps.orders.services import refund_protected_order
+
+        order = self.pay(self.make_order())
+        wallet = Wallet.objects.get(store=self.store)
+        self.assertGreater(wallet.pending_balance, 0)
+
+        refund_protected_order(order.pk, reason='Mzigo haukufika')
+        order.refresh_from_db()
+        wallet.refresh_from_db()
+
+        self.assertEqual(order.payment_status, 'refunded')
+        self.assertTrue(order.is_settled)
+        self.assertEqual(wallet.pending_balance, 0)
+        self.assertIn('[REFUND]', order.notes)
+
+    def test_direct_lipa_namba_is_not_protected(self):
+        order = self.pay(self.make_order(payment_method='lipa_namba'))
+        self.assertFalse(order.is_protected)
+
+        payout, err = self.settle()
+        self.assertIsNone(err)
+        self.assertIsNotNone(payout)
+
+    def test_buyer_can_confirm_receipt_from_tracking_session(self):
+        from django.urls import reverse
+
+        order = self.pay(self.make_order())
+        order.status = 'delivered'
+        order.save()
+
+        session = self.client.session
+        session['my_order_numbers'] = [order.order_number]
+        session.save()
+
+        response = self.client.post(
+            reverse('storefront:confirm_receipt', args=[self.store.slug, order.order_number])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        order.refresh_from_db()
+        self.assertIsNotNone(order.buyer_confirmed_at)
+
+    def test_account_without_session_cannot_confirm_receipt(self):
+        from django.urls import reverse
+
+        order = self.pay(self.make_order())
+        order.status = 'delivered'
+        order.save()
+
+        response = self.client.post(
+            reverse('storefront:confirm_receipt', args=[self.store.slug, order.order_number])
+        )
+
+        self.assertEqual(response.status_code, 302)
+        order.refresh_from_db()
+        self.assertIsNone(order.buyer_confirmed_at)

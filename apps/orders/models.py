@@ -1,4 +1,5 @@
 import uuid
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import models
@@ -10,6 +11,7 @@ from apps.products.models import Product
 from apps.stores.models import Store
 
 PLATFORM_FEE_RATE = Decimal('0.015')  # Tozo ya Nunua Kwangu ni asilimia 1.5%
+PROTECTION_WINDOW_HOURS = 48  # Saa za mteja kuthibitisha kabla malipo kutumwa kiotomatiki
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -49,6 +51,14 @@ class Order(models.Model):
     seller_amount = models.DecimalField(max_digits=12, decimal_places=2, default=Decimal('0.00'), verbose_name="Kiasi Halisi cha Muuzaji (TZS)")
     is_settled = models.BooleanField(default=False, verbose_name="Kimeshalipwa kwa Muuzaji")
 
+    # Nunua Salama: malipo yaliyokusanywa na Nunua Kwangu hushikiliwa hadi
+    # mteja athibitishe kuwa amepokea mzigo (au dirisha la saa 48 liishe).
+    is_protected = models.BooleanField(default=False, db_index=True, verbose_name="Malipo Yalindwa (Nunua Salama)")
+    delivered_at = models.DateTimeField(null=True, blank=True, verbose_name="Muda wa Kuwasilisha")
+    buyer_confirmed_at = models.DateTimeField(null=True, blank=True, verbose_name="Mteja Alithibitisha Kupokea")
+    auto_confirmed = models.BooleanField(default=False, verbose_name="Ilithibitishwa Kiotomatiki")
+    refunded_at = models.DateTimeField(null=True, blank=True, verbose_name="Muda wa Kurejesha Fedha")
+
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending', verbose_name="Hadhi ya Oda")
     payment_method = models.CharField(max_length=30, choices=PAYMENT_METHOD_CHOICES, default='mobile_money', verbose_name="Njia ya Malipo")
     payment_status = models.CharField(max_length=30, choices=PAYMENT_STATUS_CHOICES, default='unpaid', verbose_name="Hadhi ya Malipo")
@@ -74,7 +84,25 @@ class Order(models.Model):
             self.order_number = f"NK-{short_id}"
         if not self.platform_fee and not self.seller_amount and self.total_amount:
             self.calculate_splits()
+        if self.status == 'delivered' and not self.delivered_at:
+            self.delivered_at = timezone.now()
         super().save(*args, **kwargs)
+
+    @property
+    def protection_hold_ends_at(self):
+        if self.is_protected and self.delivered_at:
+            return self.delivered_at + timedelta(hours=PROTECTION_WINDOW_HOURS)
+        return None
+
+    @property
+    def protection_is_holding(self):
+        """Malipo yamezuiwa kwa sasa bila uthibitisho wa mteja."""
+        if not self.is_protected or self.payment_status != 'paid' or self.is_settled:
+            return False
+        if self.buyer_confirmed_at:
+            return False
+        hold_end = self.protection_hold_ends_at
+        return bool(hold_end and timezone.now() < hold_end) or not bool(self.delivered_at)
 
     def __str__(self):
         return f"{self.order_number} - {self.customer_name} (TZS {self.total_amount:,.0f})"

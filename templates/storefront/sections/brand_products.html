@@ -1,7 +1,7 @@
 {% if search_query or selected_cat or sort_option or remaining_products %}
 <section id="products-grid" aria-label="Bidhaa Zote" class="bg-white">
     <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
-        <div class="flex items-end justify-between gap-4">
+        <div data-reveal class="flex items-end justify-between gap-4">
             <div>
                 <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">
                     {% if search_query %}Matokeo ya Utafutaji{% else %}Duka Letu{% endif %}

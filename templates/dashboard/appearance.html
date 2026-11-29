@@ -6,14 +6,14 @@
 <div class="max-w-4xl mx-auto space-y-6">
 
     {% if welcome %}
-    <div class="bg-[#FFDD00] border-2 border-slate-900 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div class="bg-[#073b35] border-2 border-slate-900 rounded-3xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
         <div>
-            <h2 class="text-lg sm:text-xl font-black text-slate-900">Hatua ya mwisho: chagua muonekano wa duka lako</h2>
-            <p class="text-xs sm:text-sm font-medium text-slate-800 mt-1">
+            <h2 class="text-lg sm:text-xl font-black text-white">Hatua ya mwisho: chagua muonekano wa duka lako</h2>
+            <p class="text-xs sm:text-sm font-medium text-white/80 mt-1">
                 Hii ndiyo watu wataona wanapofungua link yako. Unaweza kuubadilisha wakati wowote.
             </p>
         </div>
-        <a href="{% url 'dashboard:overview' %}" class="shrink-0 text-xs font-black text-slate-900 underline underline-offset-4">Baadaye &rarr;</a>
+        <a href="{% url 'dashboard:overview' %}" class="shrink-0 text-xs font-black text-white underline underline-offset-4">Baadaye &rarr;</a>
     </div>
     {% endif %}
 
@@ -21,7 +21,7 @@
         <div>
             <h2 class="text-2xl font-black text-slate-900 tracking-tight">Muonekano wa Duka</h2>
             <p class="text-xs text-slate-500 font-medium mt-1">
-                Chagua jinsi wateja wanavyoona space . Bidhaa, oda na kategori  hazibadiliki.
+                Chagua jinsi wateja wanavyoona duka lako. Bidhaa, oda na kategoria hazibadiliki.
             </p>
         </div>
         <a href="{{ store.get_absolute_url }}" target="_blank" rel="noopener"
@@ -37,7 +37,7 @@
             <!-- Preview mockup -->
             <div class="rounded-2xl overflow-hidden border border-slate-200 shrink-0">
                 {% if card.key == 'classic' %}
-                <div class="aspect-[4/3] bg-[#FAF9F6] p-2.5 flex flex-col gap-1.5">
+                <div class="aspect-[4/3] bg-[#f7f7ef] p-2.5 flex flex-col gap-1.5">
                     <div class="bg-white rounded-lg border border-slate-200 px-2 py-1.5 flex items-center gap-1.5">
                         <span class="w-4 h-4 rounded-md bg-slate-900 shrink-0"></span>
                         <span class="h-1.5 w-10 rounded bg-slate-800"></span>
@@ -48,7 +48,7 @@
                     </div>
                     <div class="bg-slate-900 rounded-lg flex-1 relative overflow-hidden">
                         <div class="absolute left-2 top-2 space-y-1">
-                            <span class="block h-1.5 w-8 rounded bg-[#FFDD00]"></span>
+                            <span class="block h-1.5 w-8 rounded bg-[#073b35]"></span>
                             <span class="block h-2 w-24 rounded bg-white/90"></span>
                             <span class="block h-1.5 w-16 rounded bg-white/40"></span>
                         </div>
@@ -58,7 +58,7 @@
                         <div class="bg-white rounded-md border border-slate-200 p-1 space-y-1">
                             <div class="aspect-square rounded bg-slate-100"></div>
                             <div class="h-1 w-full rounded bg-slate-300"></div>
-                            <div class="h-1 w-2/3 rounded bg-[#FFDD00]"></div>
+                            <div class="h-1 w-2/3 rounded bg-[#073b35]"></div>
                         </div>
                         {% endfor %}
                     </div>
@@ -107,7 +107,7 @@
                     <p class="text-[11px] text-slate-500 font-medium">{{ card.tagline }}</p>
                 </div>
                 {% if card.key == current.key %}
-                <span class="shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-[#FFDD00] text-black border border-black/10">Inatumika</span>
+                <span class="shrink-0 text-[10px] font-black uppercase tracking-wider px-2 py-1 rounded-full bg-[#073b35] text-white border border-black/10">Inatumika</span>
                 {% endif %}
             </div>
 

@@ -2,10 +2,12 @@
 
 {% block meta_robots %}<meta name="robots" content="noindex, nofollow">{% endblock %}
 
+{% block extra_head %}{% if store.experience == 'brand' %}{% include 'storefront/partials/brand_motion.html' %}{% endif %}{% endblock %}
+
 {% block title %}Kamilisha Oda - {{ store.name }}{% endblock %}
 
 {% block content %}
-<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-black{% else %}bg-[#FAF9F6] selection:bg-[#FFDD00] selection:text-black{% endif %} py-6 px-4 sm:px-6 flex justify-center"
+<div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-white{% else %}bg-[#f7f7ef] selection:bg-[#073b35] selection:text-white{% endif %} py-6 px-4 sm:px-6 flex justify-center"
      {% if store.experience == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}
      x-data="{ 
         paymentMethod: 'lipa_namba',
@@ -44,7 +46,7 @@
         }
      }">
 
-    <div class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-5 sm:p-7 space-y-6">
+    <div data-reveal class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-5 sm:p-7 space-y-6">
 
         <!-- Top Navigation -->
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -56,7 +58,7 @@
         </div>
 
         <!-- Order Summary -->
-        <div class="{% if store.experience == 'brand' %}bg-[#f5f5f7] border border-black/[0.06]{% else %}bg-[#FAF9F6] border border-slate-200/80{% endif %} p-4 sm:p-5 rounded-2xl space-y-3">
+        <div class="{% if store.experience == 'brand' %}bg-[#f5f5f7] border border-black/[0.06]{% else %}bg-[#f7f7ef] border border-slate-200/80{% endif %} p-4 sm:p-5 rounded-2xl space-y-3">
             <div class="flex items-center justify-between gap-2">
                 <div class="flex items-center space-x-2 min-w-0">
                     <span class="text-[11px] sm:text-xs font-extrabold text-slate-500 uppercase tracking-wider truncate">Muhtasari wa Oda</span>
@@ -198,7 +200,7 @@
                 
                 <!-- Option 1: Direct Lipa Namba / Phone Number (Primary & Zero Fee) -->
                 <div class="border-2 rounded-2xl p-3.5 transition"
-                     :class="paymentMethod === 'lipa_namba' ? 'border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#FAF9F6]{% endif %}' : 'border-slate-200 bg-white'">
+                     :class="paymentMethod === 'lipa_namba' ? 'border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#f7f7ef]{% endif %}' : 'border-slate-200 bg-white'">
                     
                     <label class="flex items-start justify-between cursor-pointer">
                         <div class="flex items-start space-x-2.5">
@@ -206,31 +208,40 @@
                                    name="payment_method" 
                                    value="lipa_namba" 
                                    x-model="paymentMethod" 
-                                   class="text-black focus:ring-yellow-400 mt-0.5">
+                                   class="text-black focus:ring-[#073b35] mt-0.5">
                             <div>
                                 <div class="flex items-center space-x-1.5">
-                                    <span class="text-xs font-black text-slate-900">Lipa Moja kwa Moja (Lipa Namba ya Till / Simu)</span>
-                                    <span class="px-2 py-0.5 text-[9px] font-black uppercase rounded-full {% if store.experience == 'brand' %}bg-slate-950 text-white{% else %}bg-[#FFDD00] text-black border border-black/10{% endif %}">Inapendekezwa</span>
+                                    <span class="text-xs font-black text-slate-900 whitespace-nowrap">
+                                        {% if store.experience == 'brand' %}Lipa Namba{% else %}Lipa Moja kwa Moja (Lipa Namba ya Till / Simu){% endif %}
+                                    </span>
+                                    <span class="whitespace-nowrap {% if store.experience == 'brand' %}px-1.5{% else %}px-2{% endif %} py-0.5 text-[9px] font-black uppercase rounded-full {% if store.experience == 'brand' %}bg-slate-950 text-white{% else %}bg-[#073b35] text-white border border-black/10{% endif %}">Inapendekezwa</span>
                                 </div>
                                 <p class="text-[11px] text-slate-500 font-medium mt-0.5">
+                                    {% if store.experience == 'brand' %}
+                                    <strong class="text-slate-900 font-mono">{{ store.lipa_namba_number|default:store.whatsapp_number }}</strong>
+                                    <span class="block text-slate-500">{{ store.lipa_namba_name|default:store.name }}</span>
+                                    {% else %}
                                     Lipa moja kwa moja kwenda: 
                                     <strong class="text-slate-900 font-mono">{{ store.lipa_namba_number|default:store.whatsapp_number }}</strong> 
                                     ({{ store.lipa_namba_name|default:store.name }})
+                                    {% endif %}
                                 </p>
                             </div>
                         </div>
                         <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
                     </label>
 
+                    {% if store.experience != 'brand' %}
                     <div x-show="paymentMethod === 'lipa_namba'" class="mt-2.5 pt-2.5 border-t border-slate-200/80 text-[11px] text-slate-600 font-medium">
                         ✓ Utapata maelezo kamili ya Lipa Namba na muuzaji atapokea oda yako papo hapo.
                     </div>
+                    {% endif %}
                 </div>
 
                 {% if gateway_live %}
                 <!-- Option 2: Automated Mobile Money (Push Prompt) -->
                 <div class="border-2 rounded-2xl p-3.5 transition"
-                     :class="paymentMethod === 'mobile_money' ? 'border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#FAF9F6]{% endif %}' : 'border-slate-200 bg-white'">
+                     :class="paymentMethod === 'mobile_money' ? 'border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#f7f7ef]{% endif %}' : 'border-slate-200 bg-white'">
                     
                     <label class="flex items-center justify-between cursor-pointer">
                         <div class="flex items-center space-x-2.5">
@@ -238,10 +249,12 @@
                                    name="payment_method" 
                                    value="mobile_money" 
                                    x-model="paymentMethod" 
-                                   class="text-black focus:ring-yellow-400">
+                                   class="text-black focus:ring-[#073b35]">
                             <span class="text-xs font-black text-slate-900">Ombi la Malipo Simuni (Push Prompt)</span>
                         </div>
                     </label>
+
+                    <p class="text-[10px] text-emerald-700 font-bold mt-1.5 ml-6">Nunua Salama: malipo yanatunzwa kwa muda hadi uthibitishe umepokea mzigo.</p>
 
                     <!-- Network Pills -->
                     <div x-show="paymentMethod === 'mobile_money'" class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/80">
@@ -293,13 +306,15 @@
             <!-- Submit Button -->
             <div class="pt-2">
                 <button type="submit" 
-                        class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#FFDD00] hover:bg-yellow-400 text-black border border-black/10{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] flex items-center justify-center space-x-2">
-                    <svg class="w-4 h-4 {% if store.experience == 'brand' %}text-white{% else %}text-black{% endif %}" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    <span>Kamilisha Oda — TZS {{ cart.get_total_price|floatformat:0 }}</span>
+                        class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white border border-black/10{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] flex items-center justify-center space-x-2">
+                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                    <span>{% if store.experience == 'brand' %}Kamilisha Oda{% else %}Kamilisha Oda — TZS {{ cart.get_total_price|floatformat:0 }}{% endif %}</span>
                 </button>
+                {% if store.experience != 'brand' %}
                 <p class="text-center text-[11px] text-slate-400 font-semibold mt-2.5">
                     Unalipa moja kwa moja kwa muuzaji — malipo hayapiti kwenye Nunua Kwangu.
                 </p>
+                {% endif %}
             </div>
         </form>
 

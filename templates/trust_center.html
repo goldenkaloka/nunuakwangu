@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}Nunua Salama - Ulinzi wa Mnunuzi | Nunua Kwangu{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-[#f7f7ef] text-slate-900 selection:bg-[#073b35] selection:text-white">
+
+    <header class="px-5 py-4 sm:px-10">
+        <div class="max-w-5xl mx-auto flex items-center justify-between">
+            <a href="/" class="flex items-center space-x-2.5">
+                <span class="w-9 h-9 rounded-full bg-[#073b35] text-white flex items-center justify-center border border-black/10">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6 2A8.6 8.6 0 0112 21a8.6 8.6 0 01-8.6-9A8.6 8.6 0 0112 3a8.6 8.6 0 018.6 9z"/></svg>
+                </span>
+                <span class="font-extrabold text-lg tracking-tight">Nunua Kwangu</span>
+            </a>
+            <a href="/" class="text-xs font-bold text-slate-600 hover:text-black">Nyumbani &rarr;</a>
+        </div>
+    </header>
+
+    <main class="max-w-3xl mx-auto px-5 pb-16 space-y-6">
+
+        <section class="text-center space-y-3 pt-8">
+            <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full bg-white border border-slate-200 text-[10px] font-black uppercase tracking-widest text-slate-600">
+                <svg class="w-3.5 h-3.5 text-emerald-600" fill="currentColor" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/></svg>
+                Nunua Salama
+            </span>
+            <h1 class="font-display text-3xl sm:text-5xl leading-tight">Ununuzi wa mtandaoni<br>upewe uzito na usalama.</h1>
+            <p class="text-sm sm:text-base text-slate-600 font-medium max-w-xl mx-auto">
+                Tunathibitisha wauzaji, tunafuatilia oda, na tunasaidia pale kuna tatizo. Hii ni jinsi tunavyolinda ununuzi wako.
+            </p>
+        </section>
+
+        <section class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-2">
+                <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m5.6 2A8.6 8.6 0 0112 21a8.6 8.6 0 01-8.6-9A8.6 8.6 0 0112 3a8.6 8.6 0 018.6 9z"/></svg>
+                </div>
+                <h2 class="text-sm font-black">Duka lililothibitishwa</h2>
+                <p class="text-[11px] text-slate-600 font-medium leading-relaxed">Beji ya uthibitisho huonyesha kuwa timu yetu imekagua taarifa za msingi za duka.</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-2">
+                <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+                </div>
+                <h2 class="text-sm font-black">Oda inayofuatilika</h2>
+                <p class="text-[11px] text-slate-600 font-medium leading-relaxed">Fuatilia hali ya oda kwa namba ya oda na simu yako, popote ulipo.</p>
+            </div>
+            <div class="bg-white border border-slate-200 rounded-3xl p-5 space-y-2">
+                <div class="w-8 h-8 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/></svg>
+                </div>
+                <h2 class="text-sm font-black">Msaada wa tatizo</h2>
+                <p class="text-[11px] text-slate-600 font-medium leading-relaxed">Ripoti tatizo na timu yetu itakagua, itawasiliana na muuzaji na kukusaidia.</p>
+            </div>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-4">
+            <h2 class="text-xl font-black tracking-tight">Tunavyothibitisha duka</h2>
+            <ul class="space-y-2.5 text-xs text-slate-700 font-medium">
+                <li class="flex items-start space-x-2.5"><span class="text-emerald-600 font-black">✓</span><span>Taarifa za msingi za mmiliki na duka hukaguliwa kabla ya beji kutolewa.</span></li>
+                <li class="flex items-start space-x-2.5"><span class="text-emerald-600 font-black">✓</span><span>Mawasiliano ya duka na bidhaa zinazoonekana hukaguliwa kwa uthibitisho.</span></li>
+                <li class="flex items-start space-x-2.5"><span class="text-emerald-600 font-black">✓</span><span>Beji inaweza kuondolewa endapo tutapokea malalamiko ya kurudia.</span></li>
+            </ul>
+            <p class="text-[11px] text-slate-500 font-medium">Beji haimaanishi bidhaa ni bora kila wakati. Ni ishara kwamba duka limetambulika na lipo chini ya uangalizi.</p>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-4">
+            <h2 class="text-xl font-black tracking-tight">Kabla ya kulipa</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-2xl bg-[#f7f7ef] border border-slate-200"><strong class="block text-slate-900 mb-1">Hakikisha jina la mpokeaji</strong>Linganisha jina la Lipa Namba na jina la duka.</div>
+                <div class="p-3 rounded-2xl bg-[#f7f7ef] border border-slate-200"><strong class="block text-slate-900 mb-1">Hifadhi kumbukumbu</strong>Weka ujumbe, risiti na namba ya malipo.</div>
+                <div class="p-3 rounded-2xl bg-[#f7f7ef] border border-slate-200"><strong class="block text-slate-900 mb-1">Uliza kabla ya kutuma</strong>Kama bei au namba imebadilika ghafla, simama na uulize.</div>
+                <div class="p-3 rounded-2xl bg-[#f7f7ef] border border-slate-200"><strong class="block text-slate-900 mb-1">Fuatilia oda</strong>Tumia namba ya oda na simu kwenye ukurasa wa duka.</div>
+            </div>
+            <p class="text-[11px] text-slate-500 font-medium leading-relaxed">
+                Malipo ya moja kwa moja (Lipa Namba) huenda kwa muuzaji. Nunua Kwangu haishikii fedha hizi na haiwezi kuzirejesha yenyewe. Tunasaidia kwa uthibitisho, ushahidi na mpatanishi.
+            </p>
+        </section>
+
+        <section class="bg-slate-900 text-white rounded-3xl p-6 sm:p-8 space-y-3">
+            <h2 class="text-xl font-black tracking-tight">Kuna tatizo? Tuambie.</h2>
+            <p class="text-xs text-slate-300 font-medium">Tuma namba ya oda, duka na maelezo. Tutakagua na kukujibu kwa namba uliyotumia.</p>
+            <div class="flex flex-col sm:flex-row gap-2 pt-1">
+                <a href="{% url 'report_problem' %}" class="inline-flex items-center justify-center px-5 py-2.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full text-xs transition">
+                    Ripoti tatizo &rarr;
+                </a>
+                <a href="mailto:{{ support_email }}" class="inline-flex items-center justify-center px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/15 text-white font-bold rounded-full text-xs transition">
+                    {{ support_email }}
+                </a>
+            </div>
+        </section>
+
+        <section class="bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-3">
+            <h2 class="text-xl font-black tracking-tight">Wewe ni muuzaji?</h2>
+            <p class="text-xs text-slate-600 font-medium">Jenga uaminifu na wateja wako. Fungua duka, weka taarifa sahihi, na omba uthibitisho ili beji ya Nunua Salama ionekane kwenye duka lako.</p>
+            <a href="{% url 'accounts:register' %}" class="inline-flex items-center px-5 py-2.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full text-xs border border-black/10 transition">
+                Fungua duka lako &rarr;
+            </a>
+        </section>
+
+        <footer class="pt-2 flex flex-wrap justify-center gap-x-4 gap-y-2 text-[11px] font-bold text-slate-500">
+            <a href="{% url 'returns' %}" class="hover:text-slate-900">Sera ya Marejesho</a>
+            <a href="{% url 'terms' %}" class="hover:text-slate-900">Masharti</a>
+            <a href="{% url 'privacy' %}" class="hover:text-slate-900">Faragha</a>
+            <a href="/" class="hover:text-slate-900">Nyumbani</a>
+        </footer>
+
+    </main>
+</div>
+{% endblock %}

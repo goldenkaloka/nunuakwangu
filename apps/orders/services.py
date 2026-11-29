@@ -1,15 +1,16 @@
 import csv
 import io
 import logging
+from datetime import timedelta
 from decimal import Decimal
 
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.utils import timezone
 
 from apps.products.models import Product
 
-from .models import PLATFORM_FEE_RATE, Order, Payout, Wallet
+from .models import PROTECTION_WINDOW_HOURS, Order, Payout, Wallet
 
 logger = logging.getLogger(__name__)
 
@@ -77,7 +78,10 @@ def confirm_order_payment(order_id):
 
         order.payment_status = 'paid'
         order.status = 'confirmed'
-        order.save(update_fields=['payment_status', 'status', 'updated_at'])
+        order.is_protected = order.payment_method == 'mobile_money'
+        order.save(update_fields=[
+            'payment_status', 'status', 'is_protected', 'updated_at',
+        ])
 
         credit_order_to_wallet(order)
         deduct_order_stock(order)
@@ -86,25 +90,116 @@ def confirm_order_payment(order_id):
     transaction.on_commit(lambda: _queue_payment_confirmed(confirmed_id))
     return order, True
 
+def _release_expired_holds(store, now=None):
+    """
+    Oda zilizolindwa zilizowasilishwa na kupita dirisha la saa 48
+    huthibitishwa kiotomatiki ili muuzaji alipwe.
+    """
+    now = now or timezone.now()
+    cutoff = now - timedelta(hours=PROTECTION_WINDOW_HOURS)
+    return store.orders.filter(
+        payment_status='paid',
+        is_settled=False,
+        is_protected=True,
+        buyer_confirmed_at__isnull=True,
+        delivered_at__isnull=False,
+        delivered_at__lte=cutoff,
+    ).update(buyer_confirmed_at=now, auto_confirmed=True, updated_at=now)
+
+
+def payout_eligible_orders(store, now=None):
+    """Oda zilizolipwa ambazo zinaweza kupelekwa kwenye malipo ya muuzaji."""
+    now = now or timezone.now()
+    cutoff = now - timedelta(hours=PROTECTION_WINDOW_HOURS)
+    return store.orders.filter(payment_status='paid', is_settled=False).filter(
+        Q(is_protected=False)
+        | Q(buyer_confirmed_at__isnull=False)
+        | Q(delivered_at__isnull=False, delivered_at__lte=cutoff)
+    )
+
+
+def protected_held_orders(store):
+    """Malipo yanayoshikiliwa chini ya Nunua Salama."""
+    return store.orders.filter(
+        payment_status='paid',
+        is_settled=False,
+        is_protected=True,
+        buyer_confirmed_at__isnull=True,
+    ).filter(Q(delivered_at__isnull=True) | Q(delivered_at__gt=timezone.now() - timedelta(hours=PROTECTION_WINDOW_HOURS)))
+
+
+def confirm_order_receipt(order_id, automatic=False):
+    """Mteja (au mfumo baada ya muda) anathibitisha kuwa mzigo umepokelewa."""
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id)
+        if not order.is_protected:
+            raise ValueError("Oda hii haiko chini ya ulinzi wa malipo.")
+        if order.payment_status != 'paid':
+            raise ValueError("Malipo ya oda hii hayajakamilika.")
+        if order.buyer_confirmed_at:
+            return order, False
+        if not order.delivered_at:
+            raise ValueError("Muuzaji hajawasilisha oda bado.")
+        order.buyer_confirmed_at = timezone.now()
+        order.auto_confirmed = automatic
+        order.save(update_fields=['buyer_confirmed_at', 'auto_confirmed', 'updated_at'])
+        return order, True
+
+
+def refund_protected_order(order_id, reason=''):
+    """
+    Admin anarudisha malipo ya oda iliyolindwa kabla ya malipo ya muuzaji.
+    Salio la muuzaji hupunguzwa ili fedha zisilipe mara mbili.
+    """
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id)
+        if not order.is_protected:
+            raise ValueError("Oda hii haiko chini ya ulinzi wa malipo.")
+        if order.payment_status != 'paid':
+            raise ValueError("Malipo ya oda hii hayajakamilika au yamesharudishwa.")
+        if order.is_settled:
+            raise ValueError("Malipo ya oda hii tayari yameshalipwa kwa muuzaji; rejesha kwa mkono.")
+
+        wallet, _ = Wallet.objects.select_for_update().get_or_create(store=order.store)
+        wallet.pending_balance = max(Decimal('0.00'), wallet.pending_balance - order.seller_amount)
+        wallet.total_platform_fees = max(Decimal('0.00'), wallet.total_platform_fees - order.platform_fee)
+        wallet.save(update_fields=['pending_balance', 'total_platform_fees', 'updated_at'])
+
+        order.payment_status = 'refunded'
+        order.status = 'cancelled'
+        order.is_settled = True
+        order.refunded_at = timezone.now()
+        if reason:
+            order.notes = f"{order.notes}\n[REFUND] {reason}".strip()
+        order.save(update_fields=[
+            'payment_status', 'status', 'is_settled', 'refunded_at', 'notes', 'updated_at',
+        ])
+        return order
+
+
 def settle_store_payout(store):
     """
     Hufanya uhamishaji wa fedha za mauzo ya siku (daily settlement)
     kwa duka husika kwenda kwenye Lipa Namba au namba ya simu ya muuzaji.
-    """
-    wallet, _ = Wallet.objects.get_or_create(store=store)
-    unsettled_orders = store.orders.filter(payment_status='paid', is_settled=False)
 
-    if not unsettled_orders.exists() and wallet.pending_balance <= Decimal('0.00'):
+    Oda za Nunua Salama zinazoshikiliwa hazilipwi hadi mteja athibitishe
+    kupokea au dirisha la saa 48 liishe.
+    """
+    _release_expired_holds(store)
+    wallet, _ = Wallet.objects.get_or_create(store=store)
+    unsettled_orders = payout_eligible_orders(store)
+
+    if not unsettled_orders.exists():
+        if protected_held_orders(store).exists():
+            return None, (
+                "Malipo ya oda zilizolindwa yanasubiri mteja kuthibitisha kupokea. "
+                "Yatatumwa baada ya uthibitisho au saa 48 baada ya kuwasilishwa."
+            )
         return None, "Hakuna mauzo yanayosubiri kulipwa kwa sasa."
 
-    if unsettled_orders.exists():
-        gross_amount = sum(o.total_amount for o in unsettled_orders)
-        platform_fee = sum(o.platform_fee for o in unsettled_orders)
-        net_amount = sum(o.seller_amount for o in unsettled_orders)
-    else:
-        net_amount = wallet.pending_balance
-        gross_amount = (net_amount / (Decimal('1.00') - PLATFORM_FEE_RATE)).quantize(Decimal('0.01'))
-        platform_fee = (gross_amount - net_amount).quantize(Decimal('0.01'))
+    gross_amount = sum(o.total_amount for o in unsettled_orders)
+    platform_fee = sum(o.platform_fee for o in unsettled_orders)
+    net_amount = sum(o.seller_amount for o in unsettled_orders)
 
     channel = store.lipa_namba_type or "M-Pesa / Tigo Pesa Simu"
     account_number = store.lipa_namba_number or store.whatsapp_number or store.phone_number or "Bila Namba"
@@ -156,10 +251,9 @@ def settle_all_pending_payouts():
 
     stores = Store.objects.filter(is_active=True)
     for store in stores:
-        wallet, _ = Wallet.objects.get_or_create(store=store)
-        has_unsettled = store.orders.filter(payment_status='paid', is_settled=False).exists()
-        
-        if has_unsettled or wallet.pending_balance > Decimal('0.00'):
+        has_unsettled = payout_eligible_orders(store).exists()
+
+        if has_unsettled:
             payout, err = settle_store_payout(store)
             if payout:
                 results.append(payout)

@@ -7,18 +7,18 @@
 {% block content %}
 <style>[x-cloak] { display: none !important; }</style>
 <noscript><style>[x-cloak] { display: block !important; }</style></noscript>
-<div class="min-h-screen bg-[#FAF9F6] flex items-center justify-center p-4">
+<div class="min-h-screen bg-[#f7f7ef] flex items-center justify-center p-4">
     <div class="w-full max-w-md bg-white border border-slate-200 rounded-3xl p-6 sm:p-8 space-y-6 shadow-sm"
          x-data="{ step: {% if not form.is_bound or form.business_name.errors or form.phone_number.errors or form.password.errors or form.password_confirm.errors or form.non_field_errors %}1{% else %}2{% endif %} }">
 
         <!-- Header -->
         <div class="text-center space-y-1">
             <a href="/" class="inline-block">
-                <span class="w-12 h-12 rounded-full bg-[#FFDD00] text-black flex items-center justify-center mx-auto mb-2 border border-black/10 shadow-sm">
-                    <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                <span class="w-12 h-12 rounded-full bg-[#073b35] text-white flex items-center justify-center mx-auto mb-2 border border-black/10 shadow-sm">
+                    <svg class="w-6 h-6 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                 </span>
             </a>
-            <h1 class="text-2xl font-black text-slate-900 tracking-tight">Fungua Duka Lako</h1>
+            <h1 class="font-display text-2xl text-slate-900">Fungua Duka Lako</h1>
             <p class="text-xs text-slate-500 font-medium">Bure &middot; Bila kodi ya mwezi &middot; Malipo moja kwa moja</p>
         </div>
 
@@ -92,7 +92,7 @@
                 </div>
 
                 <button type="button" @click="if (typeof $refs.step1.reportValidity !== 'function' || $refs.step1.reportValidity()) step = 2"
-                        class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                        class="w-full py-3.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
                     Endelea &rarr;
                 </button>
             </fieldset>
@@ -140,7 +140,7 @@
                 {% endif %}
 
                 <div class="space-y-2 pt-1">
-                    <button type="submit" class="w-full py-3.5 bg-[#FFDD00] hover:bg-yellow-400 text-black font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
+                    <button type="submit" class="w-full py-3.5 bg-[#073b35] hover:bg-[#052e29] text-white font-black rounded-full transition text-sm border border-black/10 active:scale-[0.98]">
                         Anza bure sasa &rarr;
                     </button>
                     <button type="button" @click="step = 1"

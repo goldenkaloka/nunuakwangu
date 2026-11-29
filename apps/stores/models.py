@@ -177,3 +177,53 @@ class Banner(models.Model):
 
     def __str__(self):
         return f"{self.title} - {self.store.name}"
+
+
+class TrustReport(models.Model):
+    """Malalamiko ya mnunuzi yanayopitiwa na timu ya Nunua Kwangu."""
+
+    CATEGORY_CHOICES = [
+        ('not_received', 'Mzigo haujafika'),
+        ('wrong_item', 'Bidhaa isiyo sahihi au iliyoharibika'),
+        ('seller_unresponsive', 'Muuzaji hajibu'),
+        ('fake_store', 'Duka la uongo au taarifa za kupotosha'),
+        ('payment_issue', 'Tatizo la malipo'),
+        ('other', 'Tatizo lingine'),
+    ]
+    STATUS_CHOICES = [
+        ('new', 'Mpya'),
+        ('reviewing', 'Inachunguzwa'),
+        ('resolved', 'Imeshughulikiwa'),
+    ]
+
+    store = models.ForeignKey(
+        Store, on_delete=models.SET_NULL, null=True, blank=True, related_name='trust_reports',
+        verbose_name="Duka",
+    )
+    store_name = models.CharField(max_length=100, blank=True, verbose_name="Jina la Duka (snapshot)")
+    order_number = models.CharField(max_length=30, blank=True, verbose_name="Namba ya Oda")
+    category = models.CharField(max_length=30, choices=CATEGORY_CHOICES, verbose_name="Aina ya Tatizo")
+    reporter_name = models.CharField(max_length=100, verbose_name="Jina Lako")
+    reporter_phone = models.CharField(max_length=20, verbose_name="Namba ya Simu")
+    details = models.TextField(verbose_name="Maelezo ya Tatizo")
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='new', verbose_name="Hadhi")
+    admin_note = models.TextField(blank=True, verbose_name="Maelezo ya Timu")
+    created_at = models.DateTimeField(auto_now_add=True)
+    resolved_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        ordering = ['-created_at']
+        verbose_name = "Ripoti ya Tatizo"
+        verbose_name_plural = "Ripoti za Matatizo"
+
+    def save(self, *args, **kwargs):
+        if self.store and not self.store_name:
+            self.store_name = self.store.name
+        super().save(*args, **kwargs)
+
+    @property
+    def reference(self):
+        return f"RPT-{self.pk:05d}" if self.pk else "RPT"
+
+    def __str__(self):
+        return f"{self.reference} - {self.get_category_display()} ({self.store_name or 'Bila duka'})"

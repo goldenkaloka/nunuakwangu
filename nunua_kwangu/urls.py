@@ -7,7 +7,12 @@ from django.shortcuts import render
 from django.templatetags.static import static
 from django.urls import include, path, re_path
 
-from apps.storefront.views import legacy_at_store_redirect, tanzania_regions_api
+from apps.storefront.views import (
+    legacy_at_store_redirect,
+    product_short_link_view,
+    tanzania_regions_api,
+)
+from apps.stores.trust_views import report_problem_view, trust_center_view
 from nunua_kwangu.seo import SITEMAPS, json_ld, robots_txt, sitemap_xml
 
 
@@ -61,15 +66,12 @@ def landing_page(request):
     """
     Nunua Kwangu Platform Homepage - explaining the product and allowing sellers to register.
     """
-    from apps.stores.models import Store
-    featured_stores = Store.objects.filter(is_active=True)[:6]
-
     base = settings.BASE_URL.rstrip('/')
     request.seo = {
-        'title': 'Nunua Kwangu - Fungua Duka Lako la Mtandaoni Bure Tanzania',
+        'title': 'Nunua Kwangu - Where trade is trusted',
         'description': (
-            'Uza mtandaoni bila tozo. Weka bidhaa, share link ya duka lako, '
-            'na pokea oda kupitia WhatsApp na mobile money kote Tanzania.'
+            'Nunua Kwangu puts your whole shop on one permanent link, with payment held until the '
+            'buyer confirms receipt.'
         ),
         'canonical': f'{base}/',
         'og_type': 'website',
@@ -82,19 +84,21 @@ def landing_page(request):
                 'name': settings.PLATFORM_NAME,
                 'url': f'{base}/',
                 'logo': f'{base}{static("pwa/icon-512.png")}',
-                'description': 'Jukwaa la bure la kufungua duka la mtandaoni Tanzania.',
+                'description': (
+                    'Nunua Kwangu is a Tanzanian storefront platform that brings a clear process '
+                    'to the space between payment and delivery.'
+                ),
             },
             {
                 '@type': 'WebSite',
                 'name': settings.PLATFORM_NAME,
                 'url': f'{base}/',
-                'inLanguage': 'sw-TZ',
+                'inLanguage': 'en',
             },
         ],
     })
 
     return render(request, 'landing.html', {
-        'featured_stores': featured_stores,
         'structured_data': structured_data,
     })
 
@@ -120,6 +124,8 @@ urlpatterns = [
     path('privacy/', privacy_view, name='privacy'),
     path('terms/', terms_view, name='terms'),
     path('returns/', returns_view, name='returns'),
+    path('nunua-salama/', trust_center_view, name='trust_center'),
+    path('ripoti/', report_problem_view, name='report_problem'),
 
     # TANZANIA LOCATIONS API
     path('api/tanzania/regions/', tanzania_regions_api, name='global_tanzania_regions_api'),
@@ -127,7 +133,11 @@ urlpatterns = [
     # PAYMENT GATEWAYS & WEBHOOKS
     path('api/gateways/', include('apps.gateways.urls', namespace='gateways')),
 
+    # SELLER MOBILE APP API
+    path('api/seller/', include('apps.api.urls', namespace='seller_api')),
+
     # 5. PUBLIC STOREFRONTS (plain /store/store-slug/ links; old /@store-slug/ redirects)
+    path('l/<str:code>/', product_short_link_view, name='product_short_link'),
     re_path(r'^@(?P<slug>[\w-]+)(?P<rest>/.*)?$', legacy_at_store_redirect, name='legacy_store_redirect'),
     path('store/<str:slug>/', include('apps.storefront.urls', namespace='storefront')),
 ]

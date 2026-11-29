@@ -200,6 +200,8 @@ def order_detail_view(request, pk):
             # Locking + wallet credit + stock deduction happen once, inside the service.
             from apps.orders.services import confirm_order_payment
             order, _ = confirm_order_payment(order.pk)
+        elif new_payment_status == 'refunded':
+            messages.warning(request, "Marejesho ya fedha hufanywa na timu ya Nunua Kwangu. Wasiliana nasi badala ya kubadili hadhi hii.")
         elif new_payment_status:
             order.payment_status = new_payment_status
         if new_status:
@@ -222,7 +224,11 @@ def payouts_view(request):
     store = request.user.store
     wallet, _ = Wallet.objects.get_or_create(store=store)
     payouts = store.payouts.all()
-    unsettled_orders = store.orders.filter(payment_status='paid', is_settled=False)
+
+    from apps.orders.services import payout_eligible_orders, protected_held_orders
+    unsettled_orders = payout_eligible_orders(store)
+    held_orders = protected_held_orders(store)
+    held_total = sum(o.seller_amount for o in held_orders)
 
     if request.method == 'POST' and request.POST.get('action') == 'request_payout':
         from apps.orders.services import settle_store_payout
@@ -241,6 +247,9 @@ def payouts_view(request):
         'wallet': wallet,
         'payouts': payouts,
         'unsettled_orders': unsettled_orders,
+        'held_orders': held_orders,
+        'held_total': held_total,
+        'can_request_payout': unsettled_orders.exists(),
     }
     return render(request, 'dashboard/payouts.html', context)
 
@@ -337,8 +346,8 @@ def manifest_view(request):
         'scope': '/dashboard/',
         'display': 'standalone',
         'orientation': 'portrait-primary',
-        'background_color': '#FAF9F6',
-        'theme_color': '#FFDD00',
+        'background_color': '#f7f7ef',
+        'theme_color': '#073b35',
         'lang': 'sw',
         'dir': 'ltr',
         'categories': ['business', 'shopping'],

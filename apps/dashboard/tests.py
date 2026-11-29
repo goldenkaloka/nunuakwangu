@@ -167,7 +167,7 @@ class PwaTests(TestCase):
         self.assertEqual(data['start_url'], '/dashboard/')
         self.assertEqual(data['scope'], '/dashboard/')
         self.assertEqual(data['display'], 'standalone')
-        self.assertEqual(data['theme_color'], '#FFDD00')
+        self.assertEqual(data['theme_color'], '#073b35')
         self.assertEqual(data['lang'], 'sw')
 
         sizes = {icon['sizes'] for icon in data['icons']}

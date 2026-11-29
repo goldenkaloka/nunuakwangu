@@ -11,10 +11,9 @@
             <h2 class="text-2xl font-black text-slate-900 tracking-tight">Waleti & Malipo ya Mauzo</h2>
             <p class="text-xs text-slate-500 font-medium mt-0.5">
                 Nunua Kwangu hukata tozo nafuu ya <span class="font-bold text-slate-800">asilimia 1.5% tu</span> kwa mauzo yaliyokamilika. Malipo hutumwa moja kwa moja kila siku jioni.
-            </p>
-        </div>
+            </p>        </div>
 
-        {% if wallet.pending_balance > 0 %}
+        {% if can_request_payout %}
         <form method="POST">
             {% csrf_token %}
             <input type="hidden" name="action" value="request_payout">
@@ -28,7 +27,7 @@
 
     <!-- Alert / Explanation -->
     <div class="bg-amber-50 border border-amber-200/80 rounded-2xl p-4 flex items-start space-x-3.5">
-        <div class="w-8 h-8 rounded-xl bg-[#FFDD00] text-black flex items-center justify-center shrink-0 font-black text-sm">
+        <div class="w-8 h-8 rounded-xl bg-[#073b35] text-white flex items-center justify-center shrink-0 font-black text-sm">
             %
         </div>
         <div class="text-xs text-amber-900 leading-relaxed">
@@ -37,7 +36,17 @@
         </div>
     </div>
 
-    <!-- 4 Financial Metric Cards -->
+    {% if held_orders %}
+    <div class="bg-white border border-slate-200 rounded-2xl p-4 flex items-start space-x-3.5">
+        <div class="w-8 h-8 rounded-xl bg-slate-900 text-emerald-300 flex items-center justify-center shrink-0">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="5" y="11" width="14" height="10" rx="2"/><path stroke-linecap="round" d="M8 11V7a4 4 0 118 0v4"/></svg>
+        </div>
+        <div class="text-xs text-slate-600 leading-relaxed">
+            <strong class="font-extrabold text-slate-900">Nunua Salama: TZS {{ held_total|floatformat:0 }} inatunzwa kwa muda</strong>
+            kwenye oda {{ held_orders.count }}. Fedha hizi hutumwa baada ya mteja kuthibitisha kupokea, au saa 48 baada ya kuwasilisha.
+        </div>
+    </div>
+    {% endif %}
     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         
         <!-- Pending Settlement -->
@@ -87,17 +96,17 @@
             <div>
                 <div class="flex items-center justify-between mb-1">
                     <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Akaunti ya Kupokelea</span>
-                    <span class="text-[10px] bg-[#FFDD00] text-black font-black px-2 py-0.5 rounded-full">
+                    <span class="text-[10px] bg-[#073b35] text-white font-black px-2 py-0.5 rounded-full">
                         {{ store.lipa_namba_type|default:"Simu ya Mfanyabiashara" }}
                     </span>
                 </div>
-                <div class="text-lg font-black text-[#FFDD00] font-mono mt-1">
+                <div class="text-lg font-black text-emerald-300 font-mono mt-1">
                     {{ store.lipa_namba_number|default:store.whatsapp_number }}
                 </div>
                 <p class="text-[11px] text-slate-400 font-medium truncate">{{ store.lipa_namba_name|default:store.name }}</p>
             </div>
             <div class="mt-3 pt-2 border-t border-slate-800">
-                <a href="{% url 'dashboard:settings' %}" class="text-xs text-slate-300 hover:text-[#FFDD00] font-bold flex items-center space-x-1">
+                <a href="{% url 'dashboard:settings' %}" class="text-xs text-slate-300 hover:text-white font-bold flex items-center space-x-1">
                     <span>Badilisha Namba ya Kupokelea &rarr;</span>
                 </a>
             </div>

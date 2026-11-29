@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% load tisian_tags %}
+
+{% block title %}Driver dashboard — Tisian{% endblock %}
+
+{% block content %}
+<div class="mx-auto max-w-4xl px-4 py-8">
+  <div class="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-widest text-slate-400">Driver dashboard</p>
+      <h1 class="mt-1 text-2xl font-extrabold">{{ request.user.get_full_name }}</h1>
+      <p class="text-sm text-slate-500">{{ driver.vehicle_label }} · {{ driver.vehicle_model }} · <span class="font-semibold tracking-widest">{{ driver.plate_number }}</span></p>
+    </div>
+    <form method="post" action="{% url 'rides:toggle_online' %}">
+      {% csrf_token %}
+      <button type="submit" class="rounded-xl px-5 py-3 text-sm font-bold
+        {% if driver.is_online %}bg-white border border-slate-200 text-slate-700 hover:bg-slate-100{% else %}bg-emerald-600 text-white hover:bg-emerald-700{% endif %}">
+        {% if driver.is_online %}Go offline{% else %}Go online{% endif %}
+      </button>
+    </form>
+  </div>
+
+  <div class="mt-3 inline-flex items-center gap-2 rounded-full px-3 py-1.5 text-xs font-bold
+    {% if driver.is_online %}bg-emerald-100 text-emerald-700{% else %}bg-slate-200 text-slate-600{% endif %}">
+    <span class="h-2 w-2 rounded-full {% if driver.is_online %}bg-emerald-500{% else %}bg-slate-400{% endif %}"></span>
+    {% if driver.is_online %}You are online — customers can see you{% else %}You are offline — no requests will appear{% endif %}
+  </div>
+
+  {% if active_ride %}
+    <div class="mt-6 rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2">
+        <h2 class="text-lg font-extrabold">Active ride · #{{ active_ride.short_code }}</h2>
+        {% include "partials/ride_status_pill.html" with ride=active_ride %}
+      </div>
+      <div class="mt-4 grid gap-4 sm:grid-cols-2">
+        <div class="text-sm">
+          <p class="text-xs font-semibold uppercase text-slate-400">Customer</p>
+          <p class="mt-1 font-bold">{{ active_ride.customer_name }}</p>
+          <a href="tel:{{ active_ride.customer_phone|cut:' ' }}" class="font-semibold text-emerald-700">{{ active_ride.customer_phone }}</a>
+        </div>
+        <div class="text-sm">
+          <p class="text-xs font-semibold uppercase text-slate-400">Fare</p>
+          <p class="mt-1 text-xl font-black">{{ active_ride.fare|tzs }}</p>
+          <p class="text-xs text-slate-500">{{ active_ride.distance_km }} km · paid by mobile money</p>
+        </div>
+      </div>
+      <div class="mt-4 space-y-2 rounded-xl bg-slate-50 p-3 text-sm">
+        <div class="flex gap-2">
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600"></span>
+          <div><p class="text-xs font-semibold uppercase text-slate-400">Pick-up</p><p>{{ active_ride.pickup_address }}</p></div>
+        </div>
+        <div class="flex gap-2">
+          <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500"></span>
+          <div><p class="text-xs font-semibold uppercase text-slate-400">Drop-off</p><p>{{ active_ride.dropoff_address }}</p></div>
+        </div>
+      </div>
+      <a href="https://www.openstreetmap.org/directions?route={{ active_ride.pickup_lat }},{{ active_ride.pickup_lng }};{{ active_ride.dropoff_lat }},{{ active_ride.dropoff_lng }}"
+         target="_blank" rel="noopener"
+         class="mt-3 inline-block rounded-xl border border-emerald-300 bg-emerald-50 px-4 py-2 text-sm font-bold text-emerald-800 hover:bg-emerald-100">
+        Open route in Maps
+      </a>
+
+      <div class="mt-4 flex flex-wrap gap-2">
+        {% for action, label, color in next_actions %}
+          <form method="post" action="{% url 'rides:driver_status' active_ride.pk %}">
+            {% csrf_token %}
+            <input type="hidden" name="action" value="{{ action }}">
+            <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-3 text-sm font-bold text-white hover:bg-emerald-700">{{ label }}</button>
+          </form>
+        {% endfor %}
+        <form method="post" action="{% url 'rides:driver_status' active_ride.pk %}" onsubmit="return confirm('Cancel this ride?');">
+          {% csrf_token %}
+          <input type="hidden" name="action" value="cancel">
+          <button type="submit" class="rounded-xl border border-red-200 bg-red-50 px-5 py-3 text-sm font-bold text-red-700 hover:bg-red-100">Cancel</button>
+        </form>
+      </div>
+    </div>
+  {% else %}
+    <div class="mt-6">
+      <h2 class="text-lg font-extrabold">Ride requests</h2>
+      {% if not driver.is_online %}
+        <div class="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <p class="font-semibold">Go online to receive requests.</p>
+          <p class="mt-1 text-sm text-slate-500">Customers requesting a {{ driver.vehicle_label|lower }} will appear here instantly.</p>
+        </div>
+      {% elif open_rides %}
+        <div class="mt-3 space-y-3">
+          {% for ride in open_rides %}
+            <div class="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <p class="font-extrabold">#{{ ride.short_code }} · {{ ride.customer_name }}</p>
+                  <p class="text-xs text-slate-500">{{ ride.created_at|date:'H:i' }} · {{ ride.get_vehicle_type_display }}</p>
+                </div>
+                <p class="text-lg font-black">{{ ride.fare|tzs }}</p>
+              </div>
+              <div class="mt-3 space-y-2 text-sm">
+                <div class="flex gap-2">
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-600"></span>
+                  <p>{{ ride.pickup_address }}</p>
+                </div>
+                <div class="flex gap-2">
+                  <span class="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-orange-500"></span>
+                  <p>{{ ride.dropoff_address }}</p>
+                </div>
+              </div>
+              <div class="mt-3 flex items-center justify-between gap-3">
+                <p class="text-xs text-slate-500">{{ ride.distance_km }} km</p>
+                <form method="post" action="{% url 'rides:accept' ride.pk %}">
+                  {% csrf_token %}
+                  <button type="submit" class="rounded-xl bg-emerald-600 px-5 py-2.5 text-sm font-bold text-white hover:bg-emerald-700">Accept ride</button>
+                </form>
+              </div>
+            </div>
+          {% endfor %}
+        </div>
+      {% else %}
+        <div class="mt-3 rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-12 text-center">
+          <p class="font-semibold">No requests right now.</p>
+          <p class="mt-1 text-sm text-slate-500">Requests appear here automatically. Keep this page open.</p>
+        </div>
+      {% endif %}
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

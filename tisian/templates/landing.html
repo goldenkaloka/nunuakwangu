@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+{% load static tisian_tags %}
+
+{% block content %}
+<section class="border-b border-slate-200 bg-white">
+  <div class="mx-auto grid max-w-6xl items-center gap-10 px-4 py-12 sm:py-16 lg:grid-cols-2">
+    <div>
+      <p class="text-xs font-bold uppercase tracking-[0.2em] text-orange-600">{{ platform_name }}</p>
+      <h1 class="mt-3 text-4xl font-black leading-tight tracking-tight sm:text-6xl">
+        Food at your door.<br>Rides anywhere.
+      </h1>
+      <p class="mt-4 max-w-xl text-base text-slate-600 sm:text-lg">
+        Order from restaurants you love, or book a bodaboda, bajaji or car —
+        the price is shown before you confirm.
+      </p>
+      <div class="mt-7 flex flex-wrap gap-3">
+        <a href="{% url 'food:list' %}" class="rounded-xl bg-orange-500 px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-orange-600">Order food</a>
+        <a href="{% url 'rides:request' %}" class="rounded-xl bg-emerald-600 px-6 py-3.5 text-sm font-bold text-white shadow-sm hover:bg-emerald-700">Book a ride</a>
+      </div>
+      <p class="mt-6 text-sm text-slate-500">
+        <span class="font-bold text-slate-900">{{ restaurant_count }}</span> restaurants open
+        <span class="mx-2 text-slate-300">|</span>
+        <span class="font-bold text-slate-900">{{ online_drivers_count }}</span> drivers online
+      </p>
+    </div>
+    <div class="relative">
+      <div class="absolute -inset-3 rounded-[2rem] bg-gradient-to-br from-orange-100 via-amber-50 to-emerald-100 blur-2xl"></div>
+      <img src="{% static 'img/food-hero.jpg' %}" alt="Tanzanian dishes ready for delivery"
+           class="relative h-72 w-full rounded-3xl object-cover shadow-xl sm:h-96">
+      <div class="absolute bottom-4 left-4 rounded-2xl bg-white/95 px-4 py-3 shadow-lg backdrop-blur">
+        <p class="text-[10px] font-bold uppercase tracking-widest text-slate-400">Fares from</p>
+        <p class="text-lg font-black text-slate-900">TZS 1,500 <span class="text-xs font-medium text-slate-500">· bodaboda</span></p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 py-10">
+  <div class="grid gap-5 md:grid-cols-2">
+    <div class="relative overflow-hidden rounded-3xl shadow-lg shadow-orange-500/20">
+      <img src="{% static 'img/demo/margherita.jpg' %}" alt="" class="absolute inset-0 h-full w-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-br from-orange-600/95 via-orange-600/85 to-amber-500/70"></div>
+      <div class="relative p-7 text-white sm:p-9">
+        <svg class="h-10 w-10 opacity-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M4 11h16M6 11a6 6 0 0 1 12 0m-9 0v2a3 3 0 0 0 6 0v-2M5 19h14"/>
+        </svg>
+        <h2 class="mt-5 text-3xl font-black">Order food</h2>
+        <p class="mt-2 max-w-sm text-sm text-orange-50">
+          Rice, chips, pilau, pizza and more from kitchens near you. Pay by mobile money on delivery.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="{% url 'food:list' %}" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-orange-600 shadow-sm hover:bg-orange-50">Order now</a>
+          <a href="{% url 'accounts:register_restaurant' %}" class="rounded-xl border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Open a restaurant</a>
+        </div>
+      </div>
+    </div>
+
+    <div class="relative overflow-hidden rounded-3xl shadow-lg shadow-emerald-600/20">
+      <img src="{% static 'img/ride-hero.jpg' %}" alt="" class="absolute inset-0 h-full w-full object-cover">
+      <div class="absolute inset-0 bg-gradient-to-br from-emerald-700/95 via-emerald-700/85 to-teal-600/70"></div>
+      <div class="relative p-7 text-white sm:p-9">
+        <svg class="h-10 w-10 opacity-90" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.8">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 16l1.5-5A3 3 0 0 1 7.4 9h9.2a3 3 0 0 1 2.9 2L21 16M5 16h14M6 19h.01M18 19h.01M7 9V7a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v2"/>
+        </svg>
+        <h2 class="mt-5 text-3xl font-black">Book a ride</h2>
+        <p class="mt-2 max-w-sm text-sm text-emerald-50">
+          Set your pickup and drop-off. The fare appears instantly and a driver comes to you.
+        </p>
+        <div class="mt-7 flex flex-wrap gap-3">
+          <a href="{% url 'rides:request' %}" class="rounded-xl bg-white px-5 py-3 text-sm font-bold text-emerald-700 shadow-sm hover:bg-emerald-50">Book now</a>
+          <a href="{% url 'accounts:register_driver' %}" class="rounded-xl border border-white/40 px-5 py-3 text-sm font-semibold text-white hover:bg-white/10">Become a driver</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="mx-auto max-w-6xl px-4 pb-6">
+  <div class="grid gap-4 rounded-3xl border border-slate-200 bg-white p-6 sm:grid-cols-3 sm:p-8">
+    <div>
+      <div class="text-sm font-bold text-orange-600">01</div>
+      <h3 class="mt-1 font-bold">Choose</h3>
+      <p class="mt-1 text-sm text-slate-600">Pick a restaurant or a vehicle and see the price up front.</p>
+    </div>
+    <div>
+      <div class="text-sm font-bold text-orange-600">02</div>
+      <h3 class="mt-1 font-bold">Send the request</h3>
+      <p class="mt-1 text-sm text-slate-600">Add your number and location. We give you a tracking link.</p>
+    </div>
+    <div>
+      <div class="text-sm font-bold text-orange-600">03</div>
+      <h3 class="mt-1 font-bold">Track it live</h3>
+      <p class="mt-1 text-sm text-slate-600">Follow the order or trip status as it happens.</p>
+    </div>
+  </div>
+</section>
+
+{% if restaurants %}
+<section class="mx-auto max-w-6xl px-4 py-8">
+  <div class="flex items-end justify-between">
+    <h2 class="text-xl font-extrabold sm:text-2xl">Open restaurants</h2>
+    <a href="{% url 'food:list' %}" class="text-sm font-semibold text-orange-600 hover:text-orange-700">See all</a>
+  </div>
+  <div class="mt-4 grid gap-4 sm:grid-cols-3">
+    {% for restaurant in restaurants %}
+      <a href="{% url 'food:restaurant' restaurant.slug %}" class="group overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+        <div class="relative h-32 bg-gradient-to-br from-orange-400 to-amber-300">
+          {% if restaurant.image %}
+            <img src="{{ restaurant.image.url }}" alt="" class="h-full w-full object-cover transition duration-300 group-hover:scale-105">
+          {% else %}
+            <span class="absolute inset-0 grid place-items-center text-3xl font-black text-white/80">{{ restaurant.name|initials }}</span>
+          {% endif %}
+        </div>
+        <div class="p-4">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="font-bold group-hover:text-orange-600">{{ restaurant.name }}</h3>
+            <span class="rounded-full bg-emerald-100 px-2 py-0.5 text-xs font-semibold text-emerald-700">Open</span>
+          </div>
+          <p class="mt-1 truncate text-sm text-slate-500">{{ restaurant.address }}, {{ restaurant.region }}</p>
+          <p class="mt-2 text-xs font-medium text-slate-500">
+            Delivery {{ restaurant.delivery_fee|tzs }} · {{ restaurant.prep_time }} min
+          </p>
+        </div>
+      </a>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}
