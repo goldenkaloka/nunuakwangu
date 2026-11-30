@@ -13,6 +13,9 @@ void main() {
   }
 
   testWidgets('tabs switch to every screen with real content', (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.reset);
     await tester.pumpWidget(
       MaterialApp(
         theme: NK.theme(),
@@ -22,7 +25,10 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     expect(find.text('Habari, Juma'), findsOneWidget);
-    expect(find.text('Oda 2 mpya zinasubiri. Tuzifanye leo?'), findsOneWidget);
+    expect(find.text('MUHTASARI WA LEO'), findsOneWidget);
+    expect(find.text('Mauzo leo'), findsOneWidget);
+    expect(find.text('TZS 84,000'), findsOneWidget);
+    expect(find.text('Oda 2 mpya'), findsOneWidget);
 
     await switchTab(tester, 'nav-orders');
     expect(find.text('Mpya 2'), findsOneWidget);
@@ -68,8 +74,11 @@ void main() {
     await tester.tap(find.text('Kitenge Dress'));
     await tester.pumpAndSettle();
     expect(find.text('Hariri bidhaa'), findsOneWidget);
+    expect(find.text('Shiriki bidhaa'), findsOneWidget);
+    await tester.tap(find.text('Hariri bidhaa'));
+    await tester.pumpAndSettle();
     expect(find.text('Futa bidhaa'), findsOneWidget);
-    Navigator.of(tester.element(find.text('Hariri bidhaa'))).pop();
+    Navigator.of(tester.element(find.text('Futa bidhaa'))).pop();
     await tester.pumpAndSettle();
   });
 
@@ -83,13 +92,16 @@ void main() {
     await tester.pump(const Duration(milliseconds: 400));
 
     await switchTab(tester, 'nav-products');
-    await tester.tap(find.byKey(const Key('share-product-1')));
+    await tester.tap(find.text('Kitenge Dress'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Shiriki bidhaa'));
     await tester.pumpAndSettle();
 
     expect(find.text('Shiriki bidhaa'), findsOneWidget);
     expect(find.text('LINK YA BIDHAA'), findsOneWidget);
     expect(find.text('https://nunuakwangu.com/l/NK1/'), findsOneWidget);
     expect(find.byKey(const Key('share-wa')), findsOneWidget);
+    expect(find.byKey(const Key('share-status')), findsOneWidget);
     expect(find.byKey(const Key('share-instagram')), findsOneWidget);
     expect(find.byKey(const Key('share-tiktok')), findsOneWidget);
     expect(find.text('Copy caption ya bidhaa'), findsOneWidget);
