@@ -9,6 +9,11 @@ from django.conf import settings
 
 settings.CELERY_TASK_ALWAYS_EAGER = True
 settings.MALIPOPAY_WEBHOOK_SECRET = 'test-webhook-secret'
+settings.PAYMENT_GATEWAY_PROVIDER = 'mock'
+
+import apps.storefront.views as storefront_views
+
+storefront_views.payment_gateway_is_live = lambda: True
 
 from django.test import Client
 
@@ -18,6 +23,16 @@ from apps.stores.models import Store
 
 
 def run_tests():
+    # Clean up any leftover test records from previous runs
+    from django.db.models import Q
+    from apps.orders.models import Order
+    User.objects.filter(
+        Q(username__in=['0788112233', '255788112233'])
+        | Q(phone_number__in=['0788112233', '255788112233'])
+    ).delete()
+    Store.objects.filter(slug='sarah-cosmetics').delete()
+    Order.objects.filter(customer_phone__in=['0754998877', '255754998877']).delete()
+
     c = Client()
 
     # 1. Landing Page
@@ -72,7 +87,7 @@ def run_tests():
     })
     assert r_pay.status_code == 302, f"Expected redirect, got {r_pay.status_code}"
     from apps.orders.models import Order
-    order_created = Order.objects.filter(customer_phone='0754998877').first()
+    order_created = Order.objects.filter(customer_phone__in=['0754998877', '255754998877']).order_by('-created_at').first()
     assert order_created is not None, "Order was not created!"
     assert order_created.payment_status == 'pending_verification'
     print(f"✓ [POST Checkout] Order #{order_created.order_number} initiated with STK Push Ref: {order_created.payment_reference}")
@@ -85,6 +100,8 @@ def run_tests():
     order_created.refresh_from_db()
     assert order_created.payment_status == 'paid'
     assert order_created.status == 'confirmed'
+    assert order_created.is_protected is True
+    assert len(order_created.delivery_otp) == 6 and order_created.delivery_otp.isdigit()
     
     # Verify 1.5% Platform Fee & Seller 98.5% Net
     from decimal import Decimal
@@ -99,8 +116,17 @@ def run_tests():
     assert store_wallet.pending_balance >= expected_seller_amount
     print(f"✓ [GET Verify Payment] 1.5% Platform Fee Calculated: TZS {expected_fee:,.2f} | Seller Net (98.5%): TZS {expected_seller_amount:,.2f} -> Credited to Wallet Pending Balance!")
 
-    # 5d. Test Daily Evening Bulk Settlement Service & Payout Generation
-    from apps.orders.services import settle_store_payout
+    # 5d. Verify Delivery OTP before Settlement (Escrow Hold -> Release)
+    from apps.orders.services import settle_store_payout, verify_order_delivery_otp
+    assert order_created.protection_is_holding is True
+    order_created, otp_ok, otp_err = verify_order_delivery_otp(order_created.pk, order_created.delivery_otp)
+    assert otp_ok is True and otp_err is None, f"OTP verification failed: {otp_err}"
+    assert order_created.protection_is_holding is False
+    print(f"✓ [OTP Escrow Release] Delivery OTP {order_created.delivery_otp} verified & funds unlocked!")
+
+    # 5e. Test Daily Evening Bulk Settlement Service & Payout Generation
+    store_wallet.refresh_from_db()
+    pending_before_payout = store_wallet.pending_balance
     payout, err = settle_store_payout(order_created.store)
     assert err is None, f"Payout error: {err}"
     assert payout is not None
@@ -111,7 +137,7 @@ def run_tests():
     order_created.refresh_from_db()
     assert order_created.is_settled is True
     store_wallet.refresh_from_db()
-    assert store_wallet.pending_balance == Decimal('0.00')
+    assert store_wallet.pending_balance == max(Decimal('0.00'), pending_before_payout - payout.net_amount)
     assert store_wallet.total_withdrawn >= expected_seller_amount
     print(f"✓ [Bulk Settlement Engine] Disbursed Ref: {payout.payout_reference} | Net TZS {payout.net_amount:,.2f} to {payout.channel} ({payout.account_number}) | Orders Settled: True")
 

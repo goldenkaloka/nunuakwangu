@@ -6,6 +6,7 @@ from decimal import Decimal, InvalidOperation
 from django.contrib.auth import authenticate
 from django.core.files.base import ContentFile
 from django.db.models import Sum
+from django.db.models.functions import TruncDate
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.text import slugify
@@ -18,6 +19,7 @@ from apps.orders.services import (
     payout_eligible_orders,
     protected_held_orders,
     settle_store_payout,
+    verify_order_delivery_otp,
 )
 from apps.products.models import Category, Product, ProductImage
 from apps.storefront.experiences import is_valid_experience
@@ -33,8 +35,7 @@ MAX_GALLERY_IMAGES = 6
 MAX_UPLOAD_BYTES = 8 * 1024 * 1024
 
 PAYMENT_LABELS = {
-    'mobile_money': 'Malipo mtandaoni',
-    'lipa_namba': 'Lipa Namba',
+    'mobile_money': 'Malipo mtandaoni (Admin)',
     'cash_on_delivery': 'Lipia ukipokea',
     'whatsapp': 'Oda ya WhatsApp',
 }
@@ -212,6 +213,12 @@ def _order(order):
         'notes': order.notes,
         'is_protected': order.is_protected,
         'protection_holding': order.protection_is_holding,
+        'otp_required': bool(
+            order.is_protected
+            and order.payment_status == 'paid'
+            and order.buyer_confirmed_at is None
+        ),
+        'otp_verified': order.buyer_confirmed_at is not None,
         'delivered_at': order.delivered_at.isoformat() if order.delivered_at else None,
         'buyer_confirmed_at': (
             order.buyer_confirmed_at.isoformat()
@@ -412,6 +419,21 @@ def overview_view(request):
         (order.seller_amount for order in protected_held_orders(store)),
         Decimal('0.00'),
     )
+    week_start = today - timedelta(days=6)
+    daily = (
+        paid_orders.filter(created_at__date__gte=week_start)
+        .annotate(day=TruncDate('created_at', tzinfo=timezone.get_current_timezone()))
+        .values('day')
+        .annotate(total=Sum('total_amount'))
+    )
+    by_day = {row['day']: int(row['total'] or 0) for row in daily}
+    sales_trend = [
+        {
+            'day': (week_start + timedelta(days=offset)).isoformat(),
+            'total': by_day.get(week_start + timedelta(days=offset), 0),
+        }
+        for offset in range(7)
+    ]
     wallet, _ = Wallet.objects.get_or_create(store=store)
     return ok({
         'seller': _seller_payload(request.user),
@@ -429,6 +451,7 @@ def overview_view(request):
             'products_count': store.products.count(),
             'active_products': store.products.filter(is_active=True).count(),
             'views_count': store.views_count,
+            'sales_trend': sales_trend,
         },
     })
 
@@ -703,17 +726,33 @@ def deliver_view(request, pk):
 
 @csrf_exempt
 @seller_required
-def mark_paid_view(request, pk):
+def verify_otp_view(request, pk):
     if request.method != 'POST':
         return fail('Method not allowed.', 405)
     order = _seller_order(request, pk)
     if order is None:
         return fail('Oda haipatikani.', 404)
-    if order.status == 'cancelled':
-        return fail('Oda hii imeghairiwa.', 409)
-    if order.payment_status != 'paid':
-        order, _ = confirm_order_payment(order.pk)
+    data = body(request)
+    if data is None:
+        return fail('Ombi si sahihi.')
+    otp = str(data.get('otp') or '').strip()
+    if not otp:
+        return fail('Weka namba ya OTP uliyopewa na mteja.')
+    order, verified, error = verify_order_delivery_otp(order.pk, otp)
+    if not verified:
+        return fail(error or 'OTP si sahihi.')
     return ok({'order': _order(order)})
+
+
+@csrf_exempt
+@seller_required
+def mark_paid_view(request, pk):
+    if request.method != 'POST':
+        return fail('Method not allowed.', 405)
+    return fail(
+        'Malipo yote yanapitia mfumo wa Admin/Gateway na kuthibitishwa moja kwa moja.',
+        403,
+    )
 
 
 @csrf_exempt

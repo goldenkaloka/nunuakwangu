@@ -62,37 +62,29 @@ class CheckoutPaymentTests(TestCase):
         return request
 
     @override_settings(PAYMENT_GATEWAY_PROVIDER='malipopay', MALIPOPAY_API_TOKEN='')
-    def test_push_option_hidden_without_gateway(self):
+    def test_checkout_shows_gateway_payment_and_otp_notice(self):
         response = checkout_view(self.make_request(), slug=self.store.slug)
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Lipa Moja kwa Moja', html)
-        self.assertNotIn('Ombi la Malipo Simuni', html)
-
-    @override_settings(PAYMENT_GATEWAY_PROVIDER='malipopay', MALIPOPAY_API_TOKEN='live-token')
-    def test_push_option_shown_with_gateway(self):
-        response = checkout_view(self.make_request(), slug=self.store.slug)
-        html = response.content.decode('utf-8')
-
-        self.assertEqual(response.status_code, 200)
-        self.assertIn('Ombi la Malipo Simuni', html)
+        self.assertIn('Malipo Salama (Payment Gateway)', html)
+        self.assertIn('OTP', html)
+        self.assertNotIn('Lipa Moja kwa Moja', html)
 
     @override_settings(PAYMENT_GATEWAY_PROVIDER='malipopay', MALIPOPAY_API_TOKEN='')
-    def test_mobile_money_request_falls_back_to_lipa_namba(self):
+    def test_checkout_always_uses_mobile_money_gateway(self):
         request = self.make_request({
             'customer_name': 'Mteja wa Jaribio',
             'customer_phone': '0712345678',
-            'delivery_region': 'Dar es Salaam',
-            'delivery_address': 'Kariakoo, Dar es Salaam',
-            'payment_method': 'mobile_money',
+            'delivery_address': 'Sinza Mori, Dar es Salaam',
+            'mobile_network': 'mpesa',
         })
 
         response = checkout_view(request, slug=self.store.slug)
 
         self.assertEqual(response.status_code, 302)
         order = Order.objects.latest('id')
-        self.assertEqual(order.payment_method, 'lipa_namba')
+        self.assertEqual(order.payment_method, 'mobile_money')
         self.assertEqual(order.payment_status, 'unpaid')
 
 
@@ -268,7 +260,6 @@ class PaymentVerificationAccessTests(TestCase):
         self.client.post(f'/store/{self.store.slug}/checkout/', {
             'customer_name': 'Mteja wa Uthibitisho',
             'customer_phone': '0712345678',
-            'delivery_region': 'Dar es Salaam',
             'delivery_address': 'Kariakoo',
             'payment_method': 'lipa_namba',
         })
@@ -490,11 +481,10 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Bidhaa Zote', html)
+        self.assertIn('Nunua Salama', html)
+        self.assertIn('Bidhaa teule', html)
         self.assertIn('Kiatu Teule', html)
-        self.assertIn('@duka-la-muonekano', html)
-        self.assertNotIn('Mkusanyiko Maalum', html)
-        self.assertNotIn('Hadithi ya Duka', html)
+        self.assertNotIn('@duka-la-muonekano', html)
 
     def test_brand_renders_editorial_sections(self):
         self.store.experience = 'brand'
@@ -504,8 +494,8 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Karibu', html)
-        self.assertIn('Mkusanyiko Maalum', html)
+        self.assertIn('Nunua Salama', html)
+        self.assertIn('Bidhaa teule', html)
         self.assertIn('Unahitaji msaada?', html)
         self.assertIn('Kiatu Teule', html)
         self.assertNotIn('Hadithi ya Duka', html)
@@ -520,8 +510,8 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('@duka-la-muonekano', html)
-        self.assertNotIn('Mkusanyiko Maalum', html)
+        self.assertIn('Nunua Salama', html)
+        self.assertIn('Bidhaa teule', html)
 
     def test_brand_without_featured_products_still_renders(self):
         self.store.experience = 'brand'
@@ -533,7 +523,7 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertNotIn('Mkusanyiko Maalum', html)
+        self.assertNotIn('Bidhaa teule', html)
         self.assertIn('Unahitaji msaada?', html)
         self.assertIn('Kiatu Teule', html)
 
@@ -545,8 +535,8 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Matokeo ya Utafutaji', html)
-        self.assertNotIn('Mkusanyiko Maalum', html)
+        self.assertIn('&ldquo;Kiatu&rdquo;', html)
+        self.assertNotIn('Bidhaa teule', html)
         self.assertNotIn('Hadithi ya Duka', html)
         self.assertNotIn('Unahitaji msaada?', html)
         self.assertIn('Kiatu Teule', html)
@@ -570,6 +560,5 @@ class StoreExperienceRenderingTests(TestCase):
         html = response.content.decode('utf-8')
 
         self.assertEqual(response.status_code, 200)
-        self.assertIn('Fungua Duka Lako', html)
-        self.assertIn('Weka Kwenye Kapu', html)
-        self.assertNotIn('font-family: -apple-system', html)
+        self.assertIn('Nunua sasa', html)
+        self.assertIn('Uliza kuhusu bidhaa hii', html)

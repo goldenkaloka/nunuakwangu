@@ -1,5 +1,5 @@
+import secrets
 import uuid
-from datetime import timedelta
 from decimal import Decimal
 
 from django.db import models
@@ -11,7 +11,7 @@ from apps.products.models import Product
 from apps.stores.models import Store
 
 PLATFORM_FEE_RATE = Decimal('0.015')  # Tozo ya Nunua Kwangu ni asilimia 1.5%
-PROTECTION_WINDOW_HOURS = 48  # Saa za mteja kuthibitisha kabla malipo kutumwa kiotomatiki
+MAX_OTP_ATTEMPTS = 5  # Kikomo cha majaribio ya OTP kabla ya kuhitaji msaada wa admin
 
 class Order(models.Model):
     STATUS_CHOICES = [
@@ -24,7 +24,6 @@ class Order(models.Model):
 
     PAYMENT_METHOD_CHOICES = [
         ('mobile_money', 'Mobile Money (AzamPay / Selcom Push)'),
-        ('lipa_namba', 'Lipa Namba ya Muuzaji (Direct Till)'),
         ('cash_on_delivery', 'Lipia Ukipokea (Cash on Delivery)'),
         ('whatsapp', 'Agizo la WhatsApp (Direct Order)'),
     ]
@@ -52,8 +51,11 @@ class Order(models.Model):
     is_settled = models.BooleanField(default=False, verbose_name="Kimeshalipwa kwa Muuzaji")
 
     # Nunua Salama: malipo yaliyokusanywa na Nunua Kwangu hushikiliwa hadi
-    # mteja athibitishe kuwa amepokea mzigo (au dirisha la saa 48 liishe).
+    # mteja ampe muuzaji OTP kuthibitisha amepokea mzigo.
     is_protected = models.BooleanField(default=False, db_index=True, verbose_name="Malipo Yalindwa (Nunua Salama)")
+    delivery_otp = models.CharField(max_length=12, blank=True, verbose_name="OTP ya Uthibitisho wa Mzigo")
+    delivery_otp_sent_at = models.DateTimeField(null=True, blank=True, verbose_name="Muda OTP Ilipotumwa")
+    delivery_otp_attempts = models.PositiveSmallIntegerField(default=0, verbose_name="Majaribio ya OTP")
     delivered_at = models.DateTimeField(null=True, blank=True, verbose_name="Muda wa Kuwasilisha")
     buyer_confirmed_at = models.DateTimeField(null=True, blank=True, verbose_name="Mteja Alithibitisha Kupokea")
     auto_confirmed = models.BooleanField(default=False, verbose_name="Ilithibitishwa Kiotomatiki")
@@ -88,21 +90,19 @@ class Order(models.Model):
             self.delivered_at = timezone.now()
         super().save(*args, **kwargs)
 
-    @property
-    def protection_hold_ends_at(self):
-        if self.is_protected and self.delivered_at:
-            return self.delivered_at + timedelta(hours=PROTECTION_WINDOW_HOURS)
-        return None
+    def generate_delivery_otp(self):
+        """Huunda OTP ya tarakimu 6 kwa ajili ya mteja kuthibitisha kupokea mzigo."""
+        self.delivery_otp = f"{secrets.randbelow(1000000):06d}"
+        self.delivery_otp_sent_at = timezone.now()
+        self.delivery_otp_attempts = 0
+        return self.delivery_otp
 
     @property
     def protection_is_holding(self):
-        """Malipo yamezuiwa kwa sasa bila uthibitisho wa mteja."""
+        """Malipo yamezuiwa hadi OTP iingizwe na muuzaji (au admin override)."""
         if not self.is_protected or self.payment_status != 'paid' or self.is_settled:
             return False
-        if self.buyer_confirmed_at:
-            return False
-        hold_end = self.protection_hold_ends_at
-        return bool(hold_end and timezone.now() < hold_end) or not bool(self.delivered_at)
+        return self.buyer_confirmed_at is None
 
     def __str__(self):
         return f"{self.order_number} - {self.customer_name} (TZS {self.total_amount:,.0f})"

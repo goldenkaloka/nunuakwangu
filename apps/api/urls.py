@@ -26,6 +26,7 @@ urlpatterns = [
     path('v1/categories/<int:pk>/delete/', views.category_delete_view, name='category_delete'),
     path('v1/orders/', views.orders_view, name='orders'),
     path('v1/orders/<int:pk>/deliver/', views.deliver_view, name='order_deliver'),
+    path('v1/orders/<int:pk>/verify-otp/', views.verify_otp_view, name='order_verify_otp'),
     path('v1/orders/<int:pk>/paid/', views.mark_paid_view, name='order_paid'),
     path('v1/orders/<int:pk>/cancel/', views.cancel_order_view, name='order_cancel'),
     path('v1/money/', views.money_view, name='money'),

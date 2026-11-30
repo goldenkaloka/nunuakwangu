@@ -1,7 +1,7 @@
 import csv
 import io
 import logging
-from datetime import timedelta
+import secrets
 from decimal import Decimal
 
 from django.db import transaction
@@ -10,7 +10,7 @@ from django.utils import timezone
 
 from apps.products.models import Product
 
-from .models import PROTECTION_WINDOW_HOURS, Order, Payout, Wallet
+from .models import MAX_OTP_ATTEMPTS, Order, Payout, Wallet
 
 logger = logging.getLogger(__name__)
 
@@ -59,7 +59,15 @@ def _queue_payment_confirmed(order_id):
         from apps.events.tasks import task_send_payment_confirmed_notification
         task_send_payment_confirmed_notification.delay(order_id)
     except Exception:
-        logger.exception("Could not queue payment confirmation SMS for order %s", order_id)
+        logger.warning(
+            "Celery unavailable; sending payment confirmation SMS synchronously for order %s",
+            order_id,
+        )
+        try:
+            from apps.events.tasks import task_send_payment_confirmed_notification
+            task_send_payment_confirmed_notification(order_id)
+        except Exception:
+            logger.exception("Could not send payment confirmation SMS for order %s", order_id)
 
 
 def confirm_order_payment(order_id):
@@ -78,10 +86,14 @@ def confirm_order_payment(order_id):
 
         order.payment_status = 'paid'
         order.status = 'confirmed'
-        order.is_protected = order.payment_method == 'mobile_money'
-        order.save(update_fields=[
-            'payment_status', 'status', 'is_protected', 'updated_at',
-        ])
+        order.is_protected = True
+        update_fields = ['payment_status', 'status', 'is_protected', 'updated_at']
+        if not order.delivery_otp:
+            order.generate_delivery_otp()
+            update_fields.extend([
+                'delivery_otp', 'delivery_otp_sent_at', 'delivery_otp_attempts',
+            ])
+        order.save(update_fields=update_fields)
 
         credit_order_to_wallet(order)
         deduct_order_stock(order)
@@ -90,42 +102,72 @@ def confirm_order_payment(order_id):
     transaction.on_commit(lambda: _queue_payment_confirmed(confirmed_id))
     return order, True
 
-def _release_expired_holds(store, now=None):
-    """
-    Oda zilizolindwa zilizowasilishwa na kupita dirisha la saa 48
-    huthibitishwa kiotomatiki ili muuzaji alipwe.
-    """
-    now = now or timezone.now()
-    cutoff = now - timedelta(hours=PROTECTION_WINDOW_HOURS)
-    return store.orders.filter(
-        payment_status='paid',
-        is_settled=False,
-        is_protected=True,
-        buyer_confirmed_at__isnull=True,
-        delivered_at__isnull=False,
-        delivered_at__lte=cutoff,
-    ).update(buyer_confirmed_at=now, auto_confirmed=True, updated_at=now)
-
-
 def payout_eligible_orders(store, now=None):
     """Oda zilizolipwa ambazo zinaweza kupelekwa kwenye malipo ya muuzaji."""
-    now = now or timezone.now()
-    cutoff = now - timedelta(hours=PROTECTION_WINDOW_HOURS)
     return store.orders.filter(payment_status='paid', is_settled=False).filter(
-        Q(is_protected=False)
-        | Q(buyer_confirmed_at__isnull=False)
-        | Q(delivered_at__isnull=False, delivered_at__lte=cutoff)
+        Q(is_protected=False) | Q(buyer_confirmed_at__isnull=False)
     )
 
 
 def protected_held_orders(store):
-    """Malipo yanayoshikiliwa chini ya Nunua Salama."""
+    """Malipo yanayoshikiliwa chini ya Nunua Salama hadi OTP iingizwe."""
     return store.orders.filter(
         payment_status='paid',
         is_settled=False,
         is_protected=True,
         buyer_confirmed_at__isnull=True,
-    ).filter(Q(delivered_at__isnull=True) | Q(delivered_at__gt=timezone.now() - timedelta(hours=PROTECTION_WINDOW_HOURS)))
+    )
+
+
+def verify_order_delivery_otp(order_id, otp_code):
+    """
+    Muuzaji anaingiza OTP aliyopewa na mteja ili kuthibitisha mzigo umepokelewa
+    na kufungua malipo yake.
+
+    Returns (order, verified, error_message).
+    """
+    code = ''.join(ch for ch in str(otp_code or '') if ch.isdigit())
+    with transaction.atomic():
+        order = Order.objects.select_for_update().get(pk=order_id)
+        if order.status == 'cancelled':
+            return order, False, 'Oda hii imeghairiwa.'
+        if order.payment_status != 'paid':
+            return order, False, 'Oda hii haijalipwa bado.'
+        if order.buyer_confirmed_at is not None:
+            return order, True, None
+        if not order.delivery_otp:
+            return order, False, 'Oda hii haina OTP ya uthibitisho.'
+        if order.delivery_otp_attempts >= MAX_OTP_ATTEMPTS:
+            return (
+                order,
+                False,
+                'Majaribio ya OTP yamezidi kikomo. Wasiliana na Nunua Kwangu.',
+            )
+        if not code or not secrets.compare_digest(code, order.delivery_otp):
+            order.delivery_otp_attempts += 1
+            order.save(update_fields=['delivery_otp_attempts', 'updated_at'])
+            remaining = MAX_OTP_ATTEMPTS - order.delivery_otp_attempts
+            if remaining <= 0:
+                return (
+                    order,
+                    False,
+                    'OTP si sahihi. Majaribio yameisha; wasiliana na Nunua Kwangu.',
+                )
+            return (
+                order,
+                False,
+                f'OTP si sahihi. Majaribio yaliyobaki: {remaining}.',
+            )
+
+        now = timezone.now()
+        order.buyer_confirmed_at = now
+        update_fields = ['buyer_confirmed_at', 'updated_at']
+        if order.status != 'delivered':
+            order.status = 'delivered'
+            order.delivered_at = order.delivered_at or now
+            update_fields.extend(['status', 'delivered_at'])
+        order.save(update_fields=update_fields)
+        return order, True, None
 
 
 def confirm_order_receipt(order_id, automatic=False):
@@ -182,18 +224,17 @@ def settle_store_payout(store):
     Hufanya uhamishaji wa fedha za mauzo ya siku (daily settlement)
     kwa duka husika kwenda kwenye Lipa Namba au namba ya simu ya muuzaji.
 
-    Oda za Nunua Salama zinazoshikiliwa hazilipwi hadi mteja athibitishe
-    kupokea au dirisha la saa 48 liishe.
+    Oda za Nunua Salama zinazoshikiliwa hazilipwi hadi muuzaji aingize
+    OTP aliyopewa na mteja (au admin athibitishe).
     """
-    _release_expired_holds(store)
     wallet, _ = Wallet.objects.get_or_create(store=store)
     unsettled_orders = payout_eligible_orders(store)
 
     if not unsettled_orders.exists():
         if protected_held_orders(store).exists():
             return None, (
-                "Malipo ya oda zilizolindwa yanasubiri mteja kuthibitisha kupokea. "
-                "Yatatumwa baada ya uthibitisho au saa 48 baada ya kuwasilishwa."
+                "Malipo ya oda zilizolindwa yanasubiri OTP ya uthibitisho kutoka kwa mteja. "
+                "Ingiza OTP kwenye oda husika ili kufungua pesa zako."
             )
         return None, "Hakuna mauzo yanayosubiri kulipwa kwa sasa."
 
@@ -222,12 +263,16 @@ def settle_store_payout(store):
         payout.orders.set(unsettled_orders)
         unsettled_orders.update(is_settled=True)
 
-    # Ikiwa gateway ni MalipoPay, anzisha disbursement kwenda namba ya muuzaji
+    # Ikiwa gateway imeunganishwa, anzisha disbursement kwenda namba ya muuzaji
     try:
         from apps.gateways.payments import get_payment_gateway
         gw = get_payment_gateway()
         if hasattr(gw, 'disburse_payout'):
-            gw.disburse_payout(payout)
+            res = gw.disburse_payout(payout) or {}
+            new_status = res.get('status')
+            if new_status in ('processing', 'pending', 'failed') and payout.status != new_status:
+                payout.status = new_status
+                payout.save(update_fields=['status'])
     except Exception:
         pass
 

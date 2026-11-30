@@ -184,6 +184,7 @@ class NunuaSalamaProtectionTests(TestCase):
         from datetime import timedelta
 
         from django.utils import timezone
+        from apps.orders.services import verify_order_delivery_otp
 
         order = self.pay(self.make_order())
         order.status = 'delivered'
@@ -191,12 +192,22 @@ class NunuaSalamaProtectionTests(TestCase):
         order.delivered_at = timezone.now() - timedelta(hours=49)
         order.save(update_fields=['delivered_at'])
 
+        # Bila OTP, malipo yaendelee kushikiliwa hata baada ya saa 48
         payout, err = self.settle()
+        order.refresh_from_db()
+        self.assertIsNone(payout)
+        self.assertIsNotNone(err)
+        self.assertFalse(order.is_settled)
 
+        # Baada ya muuzaji kuingiza OTP sahihi, malipo yafunguliwe
+        order, ok, otp_err = verify_order_delivery_otp(order.pk, order.delivery_otp)
+        self.assertTrue(ok)
+        self.assertIsNone(otp_err)
+
+        payout, err = self.settle()
         order.refresh_from_db()
         self.assertIsNone(err)
         self.assertIsNotNone(payout)
-        self.assertTrue(order.auto_confirmed)
         self.assertTrue(order.is_settled)
 
     def test_refund_reverses_seller_balance(self):
@@ -216,13 +227,14 @@ class NunuaSalamaProtectionTests(TestCase):
         self.assertEqual(wallet.pending_balance, 0)
         self.assertIn('[REFUND]', order.notes)
 
-    def test_direct_lipa_namba_is_not_protected(self):
-        order = self.pay(self.make_order(payment_method='lipa_namba'))
-        self.assertFalse(order.is_protected)
+    def test_all_paid_orders_are_protected_with_otp(self):
+        order = self.pay(self.make_order(payment_method='mobile_money'))
+        self.assertTrue(order.is_protected)
+        self.assertTrue(order.delivery_otp)
 
         payout, err = self.settle()
-        self.assertIsNone(err)
-        self.assertIsNotNone(payout)
+        self.assertIsNone(payout)
+        self.assertIsNotNone(err)
 
     def test_buyer_can_confirm_receipt_from_tracking_session(self):
         from django.urls import reverse

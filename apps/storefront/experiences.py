@@ -5,7 +5,7 @@ chrome (header/footer) and page classes. Presets live in code so adding a new
 one is a single entry here and a set of section partials — no database tables.
 """
 
-DEFAULT_EXPERIENCE = 'classic'
+DEFAULT_EXPERIENCE = 'brand'
 
 EXPERIENCES = {
     'classic': {
@@ -46,8 +46,8 @@ EXPERIENCES = {
         'footer': 'storefront/partials/brand_footer.html',
         'product_template': 'storefront/product_detail_brand.html',
         'page_class': (
-            'min-h-screen bg-white text-slate-900 selection:bg-slate-200 '
-            'selection:text-black flex flex-col justify-between overflow-x-hidden max-w-full'
+            'min-h-screen bg-white text-[#102f2b] selection:bg-[#073b35] '
+            'selection:text-white flex flex-col justify-between overflow-x-hidden max-w-full'
         ),
         'main_class': 'flex-1 w-full',
         'sections': [
@@ -60,9 +60,9 @@ EXPERIENCES = {
 }
 
 
-def get_experience(key):
-    """Return the preset for ``key``, falling back to Classic."""
-    return EXPERIENCES.get(key, EXPERIENCES[DEFAULT_EXPERIENCE])
+def get_experience(key=None):
+    """Return the unified MVP Brand storefront preset."""
+    return EXPERIENCES[DEFAULT_EXPERIENCE]
 
 
 def is_valid_experience(key):

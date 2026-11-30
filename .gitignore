@@ -13,8 +13,8 @@ dist/
 downloads/
 eggs/
 .eggs/
-lib/
-lib64/
+/lib/
+/lib64/
 parts/
 sdist/
 var/
@@ -26,14 +26,14 @@ wheels/
 .coverage
 .coverage.*
 htmlcov/
-
+seller_app
 # Django
 *.log
 local_settings.py
 *.sqlite3
 *.sqlite3-journal
 db.sqlite3
-db.sqlite3.*
+db.sqlite3.*``
 media/
 staticfiles/
 
@@ -62,6 +62,11 @@ id_ed25519*
 
 # Docker
 .docker/
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
 
 # IDEs
 .vscode/

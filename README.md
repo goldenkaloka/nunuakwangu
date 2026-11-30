@@ -68,14 +68,26 @@ certificate, then swap in the TLS config:
 
 ```bash
 cd /opt/nunua_kwangu
-# while nginx.conf is docker/nginx.bootstrap.conf:
+# 1. start with the HTTP/ACME-only config
+cp docker/nginx.bootstrap.conf docker/nginx.conf
+sudo docker compose -f docker-compose.prod.yml exec -T nginx nginx -t
+sudo docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload
+
+# 2. issue the certificate through the ACME webroot
 sudo docker compose -f docker-compose.prod.yml run --rm --entrypoint certbot certbot \
   certonly --webroot -w /var/www/certbot -d nunuakwangu.mwanachuoshop.com \
-  --agree-tos --no-eff-email --register-unsafely-without-email --non-interactive
-# restore the checked-in TLS config over the bootstrap copy
-cp /path/to/repo/docker/nginx.conf docker/nginx.conf
-sudo docker compose -f docker-compose.prod.yml exec nginx nginx -s reload
+  --email admin@mwanachuoshop.com --agree-tos --no-eff-email --non-interactive
+
+# 3. restore the TLS config (docker/nginx.conf in the repo) and reload
+#    e.g. git checkout -- docker/nginx.conf, or copy it from your workstation
+sudo docker compose -f docker-compose.prod.yml exec -T nginx nginx -t
+sudo docker compose -f docker-compose.prod.yml exec -T nginx nginx -s reload
 ```
+
+On the live server `docker/nginx.conf` is already the TLS config, and
+`docker/nginx.conf.pre-ssl.bak` is a rollback copy of the config that was active
+before TLS. The block above only needs re-running if the certificate or the
+nginx config is lost.
 
 The `certbot` service renews every 12h (`--webroot`), and nginx reloads its
 config every 6h, so renewals are picked up without intervention. Verify with
@@ -110,6 +122,32 @@ sudo docker compose -f docker-compose.prod.yml restart nginx
 - The bucket name is hardcoded in `docker/nginx.conf`; keep
   `RUSTFS_BUCKET=nunua-media` unless you also edit nginx.
 
+### Payments: WisoPay
+
+WisoPay is the default gateway (`PAYMENT_GATEWAY_PROVIDER=wisopay`); MalipoPay
+stays available by switching that variable. Set in `.env`:
+
+```bash
+PAYMENT_GATEWAY_PROVIDER=wisopay
+WISOPAY_API_KEY=dpay_test_...        # dpay_live_... in production
+WISOPAY_BASE_URL=https://api.wisopay.io
+WISOPAY_WEBHOOK_SECRET=whsec_...
+```
+
+- Checkout sends a mobile-money prompt (`POST /v1/payments`) using the order
+  number as `merchant_reference` and `Idempotency-Key`, so retries never charge
+  twice. The payment id (`TXN-...`) is stored in `Order.payment_reference`.
+- The buyer can poll `POST /.../verify-payment/`, which calls
+  `GET /v1/payments/{id}` and only marks the order paid on `COMPLETED`.
+- Webhook: `POST /api/gateways/wisopay/webhook/` with
+  `X-Wisopay-Signature = hex(HMAC_SHA256(raw_body, WISOPAY_WEBHOOK_SECRET))`.
+  The handler re-checks the payment with the API before confirming, and ignores
+  amount mismatches. Register that URL in the WisoPay portal.
+- Payouts use `POST /v1/payouts` with `Idempotency-Key: payout-<reference>`.
+  Accounts that are not phone numbers (Lipa/Till) are left for manual payout.
+- Without `WISOPAY_API_KEY` the gateway reports `not_configured`: nothing is
+  marked paid automatically.
+
 ### Operations
 
 ```bash
@@ -132,10 +170,11 @@ gunzip -c backup-2026-11-21.sql.gz | \
   in Django (avoiding duplicate headers).
 - **SMS uses the console gateway** (`SMS_GATEWAY_PROVIDER=console`). Configure
   Beem, NextSMS, or Africa's Talking credentials in `.env` to send real SMS.
-- **Payment gateway credentials** are still empty; checkout works but payment
-  verification stays in sandbox mode until they are set.
-- `manage.py check --deploy` reports the expected HTTPS-related warnings for an
-  IP-only HTTP deployment.
+- **Payment gateway credentials** are empty until you paste the WisoPay
+  `WISOPAY_API_KEY` and `WISOPAY_WEBHOOK_SECRET` into `.env`; until then
+  checkout records the order but nothing is charged automatically.
+- `manage.py check --deploy` may still flag HTTPS-only settings that are handled at
+  nginx (redirect, HSTS); the Django-side warnings are expected.
 
 ### Local development
 

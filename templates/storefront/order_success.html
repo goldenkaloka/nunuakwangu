@@ -12,6 +12,7 @@
      x-data="{
         paymentStatus: '{{ order.payment_status }}',
         orderStatus: '{{ order.status }}',
+        deliveryOtp: '{{ order.delivery_otp|default:"" }}',
         isVerifying: false,
         countdown: 45,
         copied: false,
@@ -30,6 +31,9 @@
                 if (data.status === 'paid') {
                     this.paymentStatus = 'paid';
                     this.orderStatus = 'confirmed';
+                    if (data.delivery_otp) {
+                        this.deliveryOtp = data.delivery_otp;
+                    }
                 }
             })
             .catch(() => { this.isVerifying = false; });
@@ -121,66 +125,19 @@
                         <p class="text-xs text-slate-500 font-mono font-bold mt-1">Namba ya Oda: #{{ order.order_number }}</p>
                     </div>
 
-                    <!-- DIRECT LIPA NAMBA PAYMENT INSTRUCTIONS (When method is Lipa Namba) -->
-                    {% if order.payment_method == 'lipa_namba' and order.payment_status != 'paid' %}
-                    <div class="bg-amber-50/80 border-2 border-amber-300 rounded-3xl p-5 text-left space-y-4 shadow-xs">
-                        <div class="flex items-center space-x-3">
-                            <span class="w-10 h-10 rounded-2xl bg-[#073b35] text-white font-black flex items-center justify-center text-lg shrink-0 border border-black/10">
-                                💸
-                            </span>
-                            <div>
-                                <h2 class="text-sm sm:text-base font-black text-slate-900">Lipa Moja kwa Moja kwa Muuzaji</h2>
-                                <p class="text-[11px] text-slate-600 font-medium">Tuma kiasi cha oda kwenda kwenye namba ifuatayo ya muuzaji:</p>
-                            </div>
+                    <template x-if="paymentStatus === 'paid' && deliveryOtp">
+                        <div class="bg-emerald-50 border-2 border-emerald-500 rounded-3xl p-5 text-center space-y-2 shadow-xs">
+                            <p class="text-[10px] font-black uppercase tracking-widest text-emerald-800">Namba Yako ya Siri (OTP) ya Kupokea Mzigo</p>
+                            <p class="text-3xl font-black font-mono tracking-[0.25em] text-[#073b35]" x-text="deliveryOtp"></p>
+                            <p class="text-[11px] text-emerald-900 font-medium leading-relaxed">
+                                {% if order.buyer_confirmed_at %}
+                                    ✓ OTP imethibitishwa — malipo yamefunguliwa kwa muuzaji.
+                                {% else %}
+                                    Tunza OTP hii. Mpe muuzaji <strong>{{ store.name }}</strong> tu baada ya kupokea mzigo wako ili apate malipo yake.
+                                {% endif %}
+                            </p>
                         </div>
-
-                        <!-- Highlighted Till Box -->
-                        <div class="bg-white border-2 border-slate-900 rounded-2xl p-4 space-y-3">
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <span class="text-xs text-slate-500 font-bold">Kiasi cha Kutuma:</span>
-                                <span class="text-xl font-black text-slate-900">TZS {{ order.total_amount|floatformat:0 }}</span>
-                            </div>
-                            <div class="flex items-center justify-between border-b border-slate-100 pb-2">
-                                <div>
-                                    <span class="text-[10px] text-slate-400 font-bold uppercase block">{{ store.lipa_namba_type|default:"Lipa Namba ya Till / Simu" }}</span>
-                                    <span class="text-lg font-black text-slate-900 font-mono tracking-wider">{{ store.lipa_namba_number|default:store.whatsapp_number }}</span>
-                                </div>
-                                <button type="button" 
-                                        @click="navigator.clipboard.writeText('{{ store.lipa_namba_number|default:store.whatsapp_number }}'); copied = true; setTimeout(() => copied = false, 2000)"
-                                        class="px-3.5 py-1.5 {% if store.experience == 'brand' %}bg-slate-950 text-white hover:bg-slate-800{% else %}bg-[#073b35] hover:bg-[#052e29] text-white border border-black/10{% endif %} text-xs font-black rounded-full transition active:scale-95">
-                                    <span x-show="!copied">Nakili Namba</span>
-                                    <span x-show="copied" x-cloak>Imenakiliwa! ✓</span>
-                                </button>
-                            </div>
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-slate-500 font-bold">Jina Lililosajiliwa:</span>
-                                <span class="font-extrabold text-slate-900">{{ store.lipa_namba_name|default:store.name }}</span>
-                            </div>
-                            <div class="flex items-center justify-between text-xs">
-                                <span class="text-slate-500 font-bold">Kumbukumbu ya Malipo:</span>
-                                <span class="font-mono font-black text-slate-900">#{{ order.order_number }}</span>
-                            </div>
-                        </div>
-
-                        <!-- 3 Quick Steps -->
-                        <div class="text-[11px] text-slate-600 space-y-1 font-medium bg-white/80 p-3 rounded-xl border border-amber-200/60">
-                            <p class="font-bold text-slate-800">Hatua Rahisi za Kulipa:</p>
-                            <p>1. Piga menyu ya mtandao wako (k.m. *150*00# Vodacom, *150*01# Tigo, au *150*60# Airtel).</p>
-                            <p>2. Chagua <strong>Lipa kwa Simu / Tuma Pesa</strong> kisha weka namba hapo juu.</p>
-                            <p>3. Thibitisha jina <strong>{{ store.lipa_namba_name|default:store.name }}</strong> na weka PIN yako.</p>
-                        </div>
-
-                        <!-- WhatsApp Confirmation Button -->
-                        {% if whatsapp_link %}
-                        <a href="{{ whatsapp_link }}" target="_blank" rel="noopener"
-                           class="w-full h-12 bg-emerald-600 hover:bg-emerald-700 text-white font-black rounded-full transition text-xs sm:text-sm flex items-center justify-center space-x-2 shadow-sm active:scale-95">
-                            <svg class="w-4 h-4 fill-current" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
-                            <span>Tuma Ujumbe kwa Muuzaji</span>
-                        </a>
-                        <p class="text-center text-[10px] text-emerald-900/60 font-medium -mt-1">Ujumbe unajaa bidhaa, kiasi na namba yako ya malipo.</p>
-                        {% endif %}
-                    </div>
-                    {% endif %}
+                    </template>
 
                     <!-- 4-Step Order Progress Tracker -->
                     <div class="bg-[#f7f7ef] p-4 sm:p-5 rounded-2xl border border-slate-200 text-left space-y-3">

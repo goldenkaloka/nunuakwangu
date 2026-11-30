@@ -103,6 +103,9 @@ class SellerApiTest(TestCase):
         self.assertEqual(stats['goal_done'], 1)
         self.assertEqual(stats['products_count'], 1)
         self.assertEqual(stats['protected_total'], int(self.held_order.seller_amount))
+        trend = stats['sales_trend']
+        self.assertEqual(len(trend), 7)
+        self.assertEqual(trend[-1]['total'], 45000)
 
     def test_create_product_generates_placeholder_image(self):
         response = self.post('/api/seller/v1/products/', {
@@ -245,26 +248,30 @@ class SellerApiTest(TestCase):
         self.assertEqual(held['region'], 'Dar es Salaam')
         self.assertEqual(held['address'], 'Kariakoo')
         self.assertEqual(held['payment_method'], 'mobile_money')
-        self.assertEqual(held['payment_method_label'], 'Malipo mtandaoni')
+        self.assertEqual(held['payment_method_label'], 'Malipo mtandaoni (Admin)')
         self.assertEqual(held['payment_status_label'], 'Imelipwa')
         self.assertEqual(len(held['items']), 1)
         self.assertEqual(held['items'][0]['name'], 'Kitenge Dress')
         self.assertGreater(held['seller_amount'], 0)
 
-    def test_mark_paid_credits_wallet_only_once(self):
+    def test_seller_cannot_manually_mark_paid_and_confirm_payment_is_idempotent(self):
         response = self.post(f'/api/seller/v1/orders/{self.pending_order.pk}/paid/')
-        self.assertEqual(response.status_code, 200)
-        order = response.json()['order']
-        self.assertEqual(order['payment_status'], 'paid')
-        self.assertEqual(order['status'], 'confirmed')
-        self.assertTrue(order['is_protected'])
+        self.assertEqual(response.status_code, 403)
+
+        from apps.orders.services import confirm_order_payment
+        order, changed = confirm_order_payment(self.pending_order.pk)
+        self.assertTrue(changed)
+        self.assertEqual(order.payment_status, 'paid')
+        self.assertEqual(order.status, 'confirmed')
+        self.assertTrue(order.is_protected)
+        self.assertTrue(order.delivery_otp)
 
         wallet = Wallet.objects.get(store=self.store)
         self.pending_order.refresh_from_db()
         self.assertEqual(wallet.pending_balance, self.pending_order.seller_amount)
 
-        again = self.post(f'/api/seller/v1/orders/{self.pending_order.pk}/paid/')
-        self.assertEqual(again.status_code, 200)
+        _, again_changed = confirm_order_payment(self.pending_order.pk)
+        self.assertFalse(again_changed)
         wallet.refresh_from_db()
         self.assertEqual(wallet.pending_balance, self.pending_order.seller_amount)
 
@@ -445,3 +452,27 @@ class SellerApiTest(TestCase):
         )
         self.assertEqual(logo.status_code, 200)
         self.assertIsNotNone(logo.json()['store']['logo'])
+
+    def test_verify_delivery_otp_releases_protected_order(self):
+        otp = self.held_order.generate_delivery_otp()
+        self.held_order.save()
+
+        bad = self.post(
+            f'/api/seller/v1/orders/{self.held_order.pk}/verify-otp/',
+            {'otp': '000000' if otp != '000000' else '111111'},
+        )
+        self.assertEqual(bad.status_code, 400)
+        self.held_order.refresh_from_db()
+        self.assertEqual(self.held_order.delivery_otp_attempts, 1)
+        self.assertIsNone(self.held_order.buyer_confirmed_at)
+
+        good = self.post(
+            f'/api/seller/v1/orders/{self.held_order.pk}/verify-otp/',
+            {'otp': otp},
+        )
+        self.assertEqual(good.status_code, 200)
+        payload = good.json()['order']
+        self.assertTrue(payload['otp_verified'])
+        self.assertFalse(payload['otp_required'])
+        self.assertFalse(payload['protection_holding'])
+        self.assertEqual(payload['status'], 'delivered')

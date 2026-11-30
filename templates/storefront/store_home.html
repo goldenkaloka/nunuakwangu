@@ -9,7 +9,7 @@
 
 {% block content %}
 <div class="{{ experience.page_class }}"
-     {% if experience.key == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}
+     {% if experience.key == 'brand' %}style="font-family: 'Barlow', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;"{% endif %}
      x-data="{ 
         csrf: '{{ csrf_token }}',
         cartCount: {{ cart|length }}, 
@@ -96,19 +96,19 @@
          x-transition:leave="transition ease-in duration-200"
          x-transition:leave-start="opacity-100"
          x-transition:leave-end="opacity-0"
-         class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 max-w-md bg-slate-950 text-white rounded-2xl p-4 shadow-xl border border-slate-800 flex items-center justify-between space-x-4" 
+         class="fixed bottom-20 sm:bottom-6 right-4 sm:right-6 z-50 max-w-md bg-[#073b35] text-white rounded-2xl p-4 shadow-xl border border-white/10 flex items-center justify-between space-x-4" 
          x-cloak>
         <div class="flex items-center space-x-3">
-            <div class="w-8 h-8 rounded-full bg-emerald-500 text-black flex items-center justify-center shrink-0">
+            <div class="w-8 h-8 rounded-full bg-white text-[#073b35] flex items-center justify-center shrink-0">
                 <svg class="w-4 h-4 font-black" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
             </div>
             <div>
                 <p class="text-xs font-extrabold text-white" x-text="toastMessage"></p>
-                <p class="text-[11px] text-slate-400">Ukimaliza, huendelea kwenye malipo salama.</p>
+                <p class="text-[11px] text-white/75">Ukimaliza, huendelea kwenye malipo salama.</p>
             </div>
         </div>
         <a href="{% url 'storefront:checkout' store.slug %}" 
-           class="px-3.5 py-1.5 {% if experience.key == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white{% endif %} font-black text-xs rounded-full whitespace-nowrap transition">
+           class="px-3.5 py-1.5 bg-white hover:bg-[#f7f7f5] text-[#073b35] font-bold text-xs rounded-full whitespace-nowrap transition">
             Lipa &rarr;
         </a>
     </div>

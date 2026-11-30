@@ -194,12 +194,21 @@ def order_detail_view(request, pk):
     order = get_object_or_404(Order, pk=pk, store=store)
     
     if request.method == 'POST':
+        if request.POST.get('action') == 'verify_otp':
+            from apps.orders.services import verify_order_delivery_otp
+            otp_code = request.POST.get('otp', '')
+            order, verified, err = verify_order_delivery_otp(order.pk, otp_code)
+            if verified:
+                messages.success(request, f"OTP imethibitishwa! Malipo ya oda #{order.order_number} yamefunguliwa.")
+            else:
+                messages.error(request, err or "OTP si sahihi.")
+            return redirect('dashboard:order_detail', pk=order.pk)
+
         new_status = request.POST.get('status')
         new_payment_status = request.POST.get('payment_status')
         if new_payment_status == 'paid' and order.payment_status != 'paid':
-            # Locking + wallet credit + stock deduction happen once, inside the service.
-            from apps.orders.services import confirm_order_payment
-            order, _ = confirm_order_payment(order.pk)
+            messages.warning(request, "Malipo yote yanapitia mfumo wa Admin/Gateway na kuthibitishwa moja kwa moja.")
+            return redirect('dashboard:order_detail', pk=order.pk)
         elif new_payment_status == 'refunded':
             messages.warning(request, "Marejesho ya fedha hufanywa na timu ya Nunua Kwangu. Wasiliana nasi badala ya kubadili hadhi hii.")
         elif new_payment_status:

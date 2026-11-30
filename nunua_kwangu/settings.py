@@ -274,6 +274,13 @@ MALIPOPAY_ENVIRONMENT = os.getenv('MALIPOPAY_ENVIRONMENT', 'sandbox')
 MALIPOPAY_BASE_URL = os.getenv('MALIPOPAY_BASE_URL', 'https://core-prod.malipopay.co.tz')
 MALIPOPAY_WEBHOOK_SECRET = os.getenv('MALIPOPAY_WEBHOOK_SECRET', '')
 
+# WisoPay Gateway Configuration — https://wisopay.io/docs
+# Kitufe cha sandbox huanza na dpay_test_, cha live na dpay_live_.
+WISOPAY_API_KEY = os.getenv('WISOPAY_API_KEY', '')
+WISOPAY_BASE_URL = os.getenv('WISOPAY_BASE_URL', 'https://api.wisopay.io')
+WISOPAY_WEBHOOK_SECRET = os.getenv('WISOPAY_WEBHOOK_SECRET', '')
+WISOPAY_TIMEOUT = float(os.getenv('WISOPAY_TIMEOUT', '20'))
+
 BASE_URL = os.getenv('BASE_URL', 'http://localhost:8000')
 PLATFORM_NAME = os.getenv('PLATFORM_NAME', 'Nunua Kwangu')
 

@@ -390,12 +390,8 @@ def checkout_view(request, slug):
         delivery_region = request.POST.get('delivery_region', 'Dar es Salaam').strip()
         delivery_district = request.POST.get('delivery_district', '').strip()
         delivery_address = request.POST.get('delivery_address', '').strip()
-        payment_method = request.POST.get('payment_method', 'lipa_namba')
+        payment_method = 'mobile_money'
         notes = request.POST.get('notes', '').strip()
-
-        # Bilă gateway halisi, malipo yanafanyika kwa mkono (Lipa Namba / simu)
-        if payment_method == 'mobile_money' and not gateway_live:
-            payment_method = 'lipa_namba'
 
         if not customer_name or not customer_phone or not delivery_address:
             messages.error(request, "Tafadhali jaza taarifa zote muhimu (Jina, Simu, Mahali pa kuletewa).")
@@ -481,8 +477,18 @@ def checkout_view(request, slug):
             pay_res = gateway.initiate_payment(order, customer_phone, network=mobile_network)
             if pay_res.get('reference'):
                 order.payment_reference = pay_res.get('reference')
+            if pay_res.get('status') == 'paid':
+                order.save(update_fields=['payment_reference'])
+                order, _ = confirm_order_payment(order.pk)
+                messages.success(
+                    request,
+                    pay_res.get('message') or f"Malipo ya oda #{order.order_number} yamefanikiwa!",
+                )
+            elif pay_res.get('reference'):
                 order.payment_status = 'pending_verification'
                 order.save(update_fields=['payment_reference', 'payment_status'])
+            elif pay_res.get('message'):
+                messages.warning(request, pay_res['message'])
 
         # Clear cart
         cart.clear()
@@ -495,6 +501,9 @@ def checkout_view(request, slug):
 
         # Redirect to Order Confirmation
         request.session['latest_pay_res'] = pay_res
+        if pay_res.get('checkout_url'):
+            # Kadi: mteja anapelekwa kwenye ukurasa salama wa WisoPay.
+            return redirect(pay_res['checkout_url'])
         return redirect('storefront:order_success', slug=store.slug, order_number=order.order_number)
 
     return render(request, 'storefront/checkout.html', {
@@ -520,13 +529,18 @@ def verify_payment_view(request, slug, order_number):
     order = get_object_or_404(Order, store=store, order_number=order_number)
 
     if order.payment_status == 'paid':
-        return JsonResponse({'status': 'paid', 'order_number': order.order_number, 'message': 'Malipo yamethibitishwa!'})
+        return JsonResponse({
+            'status': 'paid',
+            'order_number': order.order_number,
+            'delivery_otp': order.delivery_otp,
+            'message': 'Malipo yamethibitishwa!',
+        })
 
     if not payment_gateway_is_live():
         return JsonResponse({
             'status': 'pending',
             'order_number': order.order_number,
-            'message': 'Malipo yatathibitishwa na muuzaji baada ya kuyapokea.',
+            'message': 'Malipo yanasubiri uthibitisho wa mfumo (Admin).',
         })
 
     gateway = get_payment_gateway()
@@ -534,7 +548,12 @@ def verify_payment_view(request, slug, order_number):
 
     if res.get('status') == 'paid':
         order, _ = confirm_order_payment(order.pk)
-        return JsonResponse({'status': 'paid', 'order_number': order.order_number, 'message': 'Malipo yamethibitishwa kikamilifu!'})
+        return JsonResponse({
+            'status': 'paid',
+            'order_number': order.order_number,
+            'delivery_otp': order.delivery_otp,
+            'message': 'Malipo yamethibitishwa kikamilifu!',
+        })
 
     return JsonResponse({'status': 'pending', 'order_number': order.order_number, 'message': 'Malipo yanasubiri uthibitisho.'})
 

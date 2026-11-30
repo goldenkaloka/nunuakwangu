@@ -286,11 +286,11 @@ class OrderDetailPageTests(TestCase):
         self.assertIn('Mteja & Uwasilishaji', html)
         self.assertIn('Badili Hadhi', html)
 
-    def test_unpaid_lipa_namba_order_shows_confirm_action(self):
+    def test_unpaid_order_hides_seller_direct_confirm_action(self):
         html = self.render_detail().content.decode('utf-8')
 
-        self.assertIn('Nimeipokea', html)
-        self.assertIn('987654', html)
+        self.assertNotIn('Nimeipokea', html)
+        self.assertNotIn('987654', html)
 
     def test_paid_order_hides_confirm_action(self):
         self.order.payment_status = 'paid'
@@ -599,7 +599,7 @@ class StoreAppearanceTests(TestCase):
 
         self.assertEqual(response.status_code, 200)
         self.assertIn('Onyesho la Brand', html)
-        self.assertIn('Mkusanyiko Maalum', html)
+        self.assertIn('Bidhaa teule', html)
         self.store.refresh_from_db()
         self.assertEqual(self.store.experience, 'classic')
 

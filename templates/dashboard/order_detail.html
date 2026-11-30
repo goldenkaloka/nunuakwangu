@@ -69,58 +69,39 @@
                 </div>
 
                 {% if order.is_protected %}
-                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3 space-y-1">
-                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">Nunua Salama</p>
+                <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5 space-y-2.5">
+                    <p class="text-[10px] font-black uppercase tracking-wider text-slate-500">Nunua Salama · Uthibitisho wa OTP</p>
                     {% if order.payment_status == 'refunded' %}
                     <p class="text-[11px] font-bold text-rose-700">Malipo yamerudishwa kwa mteja tarehe {{ order.refunded_at|date:"d M Y, H:i" }}.</p>
                     {% elif order.buyer_confirmed_at %}
                     <p class="text-[11px] font-bold text-emerald-700">
-                        Mteja amethibitisha kupokea{% if order.auto_confirmed %} (kiotomatiki baada ya saa 48){% endif %}. Malipo yanaweza kutumwa.
+                        ✓ OTP imethibitishwa — malipo ya muuzaji yamefunguliwa.
                     </p>
-                    {% elif order.delivered_at %}
+                    {% elif order.payment_status == 'paid' %}
                     <p class="text-[11px] font-bold text-slate-700">
-                        Malipo yanatunzwa kwa muda hadi mteja athibitishe, au {{ order.protection_hold_ends_at|date:"d M, H:i" }}.
+                        Malipo yanatunzwa kwa usalama. Tuma mzigo kwa mteja, kisha omba <strong>OTP ya tarakimu 6</strong> kutoka kwa mteja na uiingize hapa chini ili kufungua pesa zako.
                     </p>
+                    <form method="post" class="flex flex-col sm:flex-row gap-2 pt-1">
+                        {% csrf_token %}
+                        <input type="hidden" name="action" value="verify_otp">
+                        <input type="text"
+                               name="otp"
+                               inputmode="numeric"
+                               maxlength="6"
+                               required
+                               placeholder="Ingiza OTP ya mteja (mfano 482910)"
+                               class="flex-1 h-10 px-3.5 rounded-xl border border-slate-300 bg-white text-sm font-mono font-black tracking-widest text-slate-900 focus:outline-none focus:border-[#073b35]">
+                        <button type="submit"
+                                class="h-10 px-4 rounded-xl bg-[#073b35] hover:bg-[#052e29] text-white text-xs font-black transition cursor-pointer shrink-0">
+                            Thibitisha OTP &amp; Fungua Pesa
+                        </button>
+                    </form>
                     {% else %}
                     <p class="text-[11px] font-bold text-slate-700">
-                        Malipo yanatunzwa kwa muda. Weka oda kama “Imekamilika” baada ya kuwasilisha ili mteja athibitishe.
+                        Inasubiri mteja akamilishe malipo kupitia Payment Gateway.
                     </p>
                     {% endif %}
                 </div>
-                {% endif %}
-
-                {% if order.payment_method == 'lipa_namba' and order.payment_status != 'paid' %}
-                <div class="rounded-2xl bg-amber-50 border border-amber-200 p-3 space-y-2.5">
-                    <p class="text-[11px] text-amber-800 font-bold leading-relaxed">
-                        Mteja alipe kwenye namba yako, kisha uthibitishe hapa chini.
-                    </p>
-                    <div class="grid grid-cols-1 gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-black uppercase text-amber-700/70">Aina</span>
-                            <span class="text-xs font-extrabold text-slate-900 text-right">{{ store.lipa_namba_type|default:"Lipa Namba" }}</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-black uppercase text-amber-700/70">Namba</span>
-                            <span class="text-sm font-black text-slate-900 font-mono text-right break-all">{{ store.lipa_namba_number|default:store.whatsapp_number }}</span>
-                        </div>
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="text-[10px] font-black uppercase text-amber-700/70">Jina</span>
-                            <span class="text-xs font-extrabold text-slate-900 text-right break-words">{{ store.lipa_namba_name|default:store.name }}</span>
-                        </div>
-                    </div>
-                </div>
-
-                <form method="POST">
-                    {% csrf_token %}
-                    <input type="hidden" name="payment_status" value="paid">
-                    <input type="hidden" name="status" value="{{ order.status }}">
-                    <button type="submit"
-                            onclick="return confirm('Je, umethibitisha kupokea TZS {{ order.total_amount|floatformat:0 }} kutoka kwa {{ order.customer_name }}?')"
-                            class="w-full h-11 bg-emerald-500 hover:bg-emerald-600 text-white font-black rounded-full text-xs transition shadow-sm active:scale-95 flex items-center justify-center space-x-1.5">
-                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7"/></svg>
-                        <span>Nimeipokea — Thibitisha</span>
-                    </button>
-                </form>
                 {% endif %}
             </div>
 

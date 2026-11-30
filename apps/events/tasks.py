@@ -79,10 +79,15 @@ def task_send_payment_confirmed_notification(self, order_id):
             logger.info("Operational SMS disabled; skipping payment SMS for order #%s.", order.order_number)
             return {"status": "disabled", "order_id": order_id}
         sms_gateway = get_sms_gateway()
+        otp_part = (
+            f" Namba yako ya siri (OTP) ya kuthibitisha kupokea mzigo ni: {order.delivery_otp}. "
+            f"Mpe muuzaji OTP hii tu ukishapokea mzigo wako."
+            if order.delivery_otp else ""
+        )
         msg = (
             f"Habari {order.customer_name}, malipo ya TZS {order.total_amount:,.0f} "
             f"kwa oda #{order.order_number} yamepokelewa kikamilifu. "
-            f"Duka la '{order.store.name}' linatayarisha mzigo wako!"
+            f"Duka la '{order.store.name}' linatayarisha mzigo wako!{otp_part}"
         )
         sms_gateway.send_sms(order.customer_phone, msg)
         return {"status": "payment_sms_sent", "order_id": order_id}

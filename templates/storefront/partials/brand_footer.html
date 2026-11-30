@@ -1,4 +1,4 @@
-<footer class="bg-[#f5f5f7] text-slate-500">
+<footer class="bg-[#f7f7f5] text-slate-500 border-t border-[#ecece7]">
     <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-10 sm:pt-12 pb-8 text-xs">
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-8">
             <div class="col-span-2 sm:col-span-1">
@@ -6,52 +6,49 @@
                     {% if store.logo %}
                     <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="w-6 h-6 rounded-full object-cover">
                     {% else %}
-                    <span class="w-6 h-6 rounded-full bg-slate-950 text-white text-[11px] font-semibold flex items-center justify-center">{{ store.name|slice:":1"|upper }}</span>
+                    <span class="w-6 h-6 rounded-full bg-[#073b35] text-white text-[11px] font-semibold flex items-center justify-center">{{ store.name|slice:":1"|upper }}</span>
                     {% endif %}
-                    <p class="text-[13px] font-semibold text-slate-950">{{ store.name }}</p>
+                    <p class="text-[13px] font-semibold text-slate-900">{{ store.name }}</p>
                 </div>
                 <p class="mt-2 leading-relaxed">Duka rasmi la mtandaoni{% if store.location %} &middot; {{ store.location }}{% endif %}.</p>
             </div>
 
             <div>
-                <p class="font-semibold text-slate-950">Duka</p>
+                <p class="font-semibold text-slate-900">Duka</p>
                 <ul class="mt-2.5 space-y-2">
-                    <li><a href="{% url 'storefront:store_home' store.slug %}" class="hover:text-slate-950">Bidhaa zote</a></li>
-                    <li><a href="{% url 'storefront:track_order' store.slug %}" class="hover:text-slate-950">Fuatilia oda</a></li>
+                    <li><a href="{% url 'storefront:store_home' store.slug %}" class="hover:text-slate-900">Bidhaa zote</a></li>
+                    <li><a href="{% url 'storefront:track_order' store.slug %}" class="hover:text-slate-900">Fuatilia oda</a></li>
                 </ul>
             </div>
 
             <div>
-                <p class="font-semibold text-slate-950">Msaada</p>
+                <p class="font-semibold text-slate-900">Msaada</p>
                 <ul class="mt-2.5 space-y-2">
-                    <li><a href="{% url 'privacy' %}" class="hover:text-slate-950">Faragha</a></li>
-                    <li><a href="{% url 'terms' %}" class="hover:text-slate-950">Masharti</a></li>
-                    <li><a href="{% url 'returns' %}" class="hover:text-slate-950">Kurudisha</a></li>
+                    <li><a href="{% url 'privacy' %}" class="hover:text-slate-900">Faragha</a></li>
+                    <li><a href="{% url 'terms' %}" class="hover:text-slate-900">Masharti</a></li>
+                    <li><a href="{% url 'returns' %}" class="hover:text-slate-900">Kurudisha</a></li>
                 </ul>
             </div>
 
             <div>
-                <p class="font-semibold text-slate-950">Mawasiliano</p>
+                <p class="font-semibold text-slate-900">Mawasiliano</p>
                 <ul class="mt-2.5 space-y-2">
                     {% if store.whatsapp_number %}
-                    <li><a href="https://wa.me/{{ store.whatsapp_number }}" target="_blank" rel="noopener" class="hover:text-slate-950">WhatsApp</a></li>
-                    {% endif %}
-                    {% if store.lipa_namba_type and store.lipa_namba_number %}
-                    <li>Lipa Namba: {{ store.lipa_namba_type }} {{ store.lipa_namba_number }}</li>
+                    <li><a href="https://wa.me/{{ store.whatsapp_number }}" target="_blank" rel="noopener" class="hover:text-slate-900">WhatsApp</a></li>
                     {% endif %}
                     {% if store.instagram_handle %}
-                    <li><a href="https://instagram.com/{{ store.instagram_handle|cut:'@' }}" target="_blank" rel="noopener" class="hover:text-slate-950">Instagram {{ store.instagram_handle }}</a></li>
+                    <li><a href="https://instagram.com/{{ store.instagram_handle|cut:'@' }}" target="_blank" rel="noopener" class="hover:text-slate-900">Instagram {{ store.instagram_handle }}</a></li>
                     {% endif %}
                     {% if store.tiktok_handle %}
-                    <li><a href="https://tiktok.com/@{{ store.tiktok_handle|cut:'@' }}" target="_blank" rel="noopener" class="hover:text-slate-950">TikTok {{ store.tiktok_handle }}</a></li>
+                    <li><a href="https://tiktok.com/@{{ store.tiktok_handle|cut:'@' }}" target="_blank" rel="noopener" class="hover:text-slate-900">TikTok {{ store.tiktok_handle }}</a></li>
                     {% endif %}
                 </ul>
             </div>
         </div>
 
-        <div class="mt-8 pt-5 border-t border-black/[0.06] flex flex-col sm:flex-row items-center justify-between gap-2">
+        <div class="mt-8 pt-5 border-t border-[#ecece7] flex flex-col sm:flex-row items-center justify-between gap-2">
             <p>&copy; 2026 {{ store.name }}. Haki zote zimehifadhiwa.</p>
-            <p>Imewezeshwa na <a href="/" class="font-medium text-slate-950 hover:underline">Nunua Kwangu</a></p>
+            <p>Imewezeshwa na <a href="/" class="font-medium text-[#073b35] hover:underline">Nunua Kwangu</a></p>
         </div>
     </div>
 </footer>

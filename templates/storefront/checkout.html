@@ -10,43 +10,11 @@
 <div class="min-h-screen {% if store.experience == 'brand' %}bg-white selection:bg-slate-200 selection:text-white{% else %}bg-[#f7f7ef] selection:bg-[#073b35] selection:text-white{% endif %} py-6 px-4 sm:px-6 flex justify-center"
      {% if store.experience == 'brand' %}style="font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;"{% endif %}
      x-data="{ 
-        paymentMethod: 'lipa_namba',
-        selectedNetwork: 'mpesa',
-        regions: [],
-        selectedRegion: 'Dar es Salaam',
-        districts: [],
-        selectedDistrict: '',
-        loadingRegions: true,
-
-        async init() {
-            try {
-                const res = await fetch('/api/tanzania/regions/');
-                if (res.ok) {
-                    const data = await res.json();
-                    this.regions = data.regions || [];
-                    this.updateDistricts();
-                }
-            } catch (err) {
-                console.error('Hitilafu ya kupakia mikoa:', err);
-            } finally {
-                this.loadingRegions = false;
-            }
-        },
-        updateDistricts() {
-            const found = this.regions.find(r => r.name === this.selectedRegion);
-            if (found && found.districts && found.districts.length > 0) {
-                this.districts = found.districts;
-                if (!this.districts.includes(this.selectedDistrict)) {
-                    this.selectedDistrict = this.districts[0];
-                }
-            } else {
-                this.districts = [];
-                this.selectedDistrict = '';
-            }
-        }
+        paymentMethod: 'mobile_money',
+        selectedNetwork: 'mpesa'
      }">
 
-    <div data-reveal class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-5 sm:p-7 space-y-6">
+    <div data-reveal class="w-full max-w-xl bg-white rounded-3xl {% if store.experience == 'brand' %}border border-black/[0.06]{% else %}border border-slate-200 shadow-xs{% endif %} p-5 sm:p-7 pb-6 sm:pb-7 space-y-6">
 
         <!-- Top Navigation -->
         <div class="flex items-center justify-between border-b border-slate-100 pb-4">
@@ -122,17 +90,17 @@
 
             <!-- Customer Name -->
             <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1">Jina Kamili *</label>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Jina Lako *</label>
                 <input type="text" 
                        name="customer_name" 
                        required 
-                       placeholder="Jina lako kamili" 
+                       placeholder="Mfano: Juma Hassan" 
                        class="form-input text-xs sm:text-sm">
             </div>
 
             <!-- Customer Phone -->
             <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1">Namba ya Simu *</label>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Namba ya Simu ya Malipo *</label>
                 <input type="tel" 
                        name="customer_phone" 
                        required 
@@ -140,124 +108,36 @@
                        class="form-input text-xs sm:text-sm font-bold font-mono">
             </div>
 
-            <!-- Region & District Row (Fetched from Tanzania API) -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <!-- Region (Mkoa) Dropdown -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-800 mb-1">Mkoa *</label>
-                    <select name="delivery_region" 
-                            x-model="selectedRegion" 
-                            @change="updateDistricts()" 
-                            class="form-select text-xs font-bold">
-                        <template x-for="reg in regions" :key="reg.name">
-                            <option :value="reg.name" x-text="reg.name" :selected="reg.name === selectedRegion"></option>
-                        </template>
-                        <!-- Fallback options if offline or before fetch resolves -->
-                        <option value="Dar es Salaam" x-show="regions.length === 0">Dar es Salaam</option>
-                        <option value="Arusha" x-show="regions.length === 0">Arusha</option>
-                        <option value="Mwanza" x-show="regions.length === 0">Mwanza</option>
-                        <option value="Dodoma" x-show="regions.length === 0">Dodoma</option>
-                        <option value="Kilimanjaro" x-show="regions.length === 0">Kilimanjaro</option>
-                        <option value="Mbeya" x-show="regions.length === 0">Mbeya</option>
-                        <option value="Morogoro" x-show="regions.length === 0">Morogoro</option>
-                        <option value="Tanga" x-show="regions.length === 0">Tanga</option>
-                        <option value="Zanzibar" x-show="regions.length === 0">Zanzibar</option>
-                    </select>
-                </div>
-
-                <!-- District (Wilaya) Dropdown / Input -->
-                <div>
-                    <label class="block text-xs font-bold text-slate-800 mb-1">Wilaya / Eneo *</label>
-                    <template x-if="districts.length > 0">
-                        <select name="delivery_district" x-model="selectedDistrict" class="form-select text-xs font-bold">
-                            <template x-for="dist in districts" :key="dist">
-                                <option :value="dist" x-text="dist"></option>
-                            </template>
-                        </select>
-                    </template>
-                    <template x-if="districts.length === 0">
-                        <input type="text" 
-                               name="delivery_district" 
-                               placeholder="Wilaya au eneo" 
-                               class="form-input text-xs">
-                    </template>
-                </div>
-            </div>
-
-            <!-- Street Address -->
+            <!-- Single Straightforward Delivery Location -->
             <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1">Mtaa / Anwani ya Kuletewa *</label>
+                <label class="block text-xs font-bold text-slate-800 mb-1">Mahali pa Kuletewa *</label>
                 <input type="text" 
                        name="delivery_address" 
                        required 
-                       placeholder="Mfano: Mwananyamala, Mtaa wa Kisiwani au Jengo..." 
+                       placeholder="Mfano: Sinza Mori, Dar es Salaam" 
                        class="form-input text-xs sm:text-sm">
             </div>
 
-            <!-- Payment Method (Clean, Minimal & Modern) -->
+            <!-- Payment Method (Gateway Only + Nunua Salama OTP Escrow) -->
             <div class="pt-2 space-y-2.5">
-                <label class="block text-xs font-bold text-slate-800">Chagua Njia ya Malipo</label>
-                
-                <!-- Option 1: Direct Lipa Namba / Phone Number (Primary & Zero Fee) -->
-                <div class="border-2 rounded-2xl p-3.5 transition"
-                     :class="paymentMethod === 'lipa_namba' ? 'border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#f7f7ef]{% endif %}' : 'border-slate-200 bg-white'">
-                    
-                    <label class="flex items-start justify-between cursor-pointer">
-                        <div class="flex items-start space-x-2.5">
-                            <input type="radio" 
-                                   name="payment_method" 
-                                   value="lipa_namba" 
-                                   x-model="paymentMethod" 
-                                   class="text-black focus:ring-[#073b35] mt-0.5">
-                            <div>
-                                <div class="flex items-center space-x-1.5">
-                                    <span class="text-xs font-black text-slate-900 whitespace-nowrap">
-                                        {% if store.experience == 'brand' %}Lipa Namba{% else %}Lipa Moja kwa Moja (Lipa Namba ya Till / Simu){% endif %}
-                                    </span>
-                                    <span class="whitespace-nowrap {% if store.experience == 'brand' %}px-1.5{% else %}px-2{% endif %} py-0.5 text-[9px] font-black uppercase rounded-full {% if store.experience == 'brand' %}bg-slate-950 text-white{% else %}bg-[#073b35] text-white border border-black/10{% endif %}">Inapendekezwa</span>
-                                </div>
-                                <p class="text-[11px] text-slate-500 font-medium mt-0.5">
-                                    {% if store.experience == 'brand' %}
-                                    <strong class="text-slate-900 font-mono">{{ store.lipa_namba_number|default:store.whatsapp_number }}</strong>
-                                    <span class="block text-slate-500">{{ store.lipa_namba_name|default:store.name }}</span>
-                                    {% else %}
-                                    Lipa moja kwa moja kwenda: 
-                                    <strong class="text-slate-900 font-mono">{{ store.lipa_namba_number|default:store.whatsapp_number }}</strong> 
-                                    ({{ store.lipa_namba_name|default:store.name }})
-                                    {% endif %}
-                                </p>
-                            </div>
-                        </div>
-                        <svg class="w-5 h-5 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="2"/><line x1="2" y1="10" x2="22" y2="10"/></svg>
-                    </label>
+                <label class="block text-xs font-bold text-slate-800">Malipo Salama (Payment Gateway)</label>
+                <input type="hidden" name="payment_method" value="mobile_money">
 
-                    {% if store.experience != 'brand' %}
-                    <div x-show="paymentMethod === 'lipa_namba'" class="mt-2.5 pt-2.5 border-t border-slate-200/80 text-[11px] text-slate-600 font-medium">
-                        ✓ Utapata maelezo kamili ya Lipa Namba na muuzaji atapokea oda yako papo hapo.
-                    </div>
-                    {% endif %}
-                </div>
-
-                {% if gateway_live %}
-                <!-- Option 2: Automated Mobile Money (Push Prompt) -->
-                <div class="border-2 rounded-2xl p-3.5 transition"
-                     :class="paymentMethod === 'mobile_money' ? 'border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#f7f7ef]{% endif %}' : 'border-slate-200 bg-white'">
-                    
-                    <label class="flex items-center justify-between cursor-pointer">
+                <div class="border-2 rounded-2xl p-3.5 transition border-slate-900 {% if store.experience == 'brand' %}bg-white{% else %}bg-[#f7f7ef]{% endif %}">
+                    <div class="flex items-center justify-between">
                         <div class="flex items-center space-x-2.5">
-                            <input type="radio" 
-                                   name="payment_method" 
-                                   value="mobile_money" 
-                                   x-model="paymentMethod" 
-                                   class="text-black focus:ring-[#073b35]">
-                            <span class="text-xs font-black text-slate-900">Ombi la Malipo Simuni (Push Prompt)</span>
+                            <span class="w-2.5 h-2.5 rounded-full bg-emerald-600"></span>
+                            <span class="text-xs font-black text-slate-900">Lipa kwa Simu (M-Pesa / Tigo / Airtel / HaloPesa)</span>
                         </div>
-                    </label>
+                        <span class="px-2 py-0.5 text-[9px] font-black uppercase rounded-full bg-[#073b35] text-white">Nunua Salama</span>
+                    </div>
 
-                    <p class="text-[10px] text-emerald-700 font-bold mt-1.5 ml-6">Nunua Salama: malipo yanatunzwa kwa muda hadi uthibitishe umepokea mzigo.</p>
+                    <p class="text-[11px] text-emerald-800 font-semibold mt-2 leading-relaxed">
+                        Malipo yanapokelewa na kutunzwa na Nunua Kwangu. Ukishalipia utapokea <strong>OTP ya siri</strong> — mpe muuzaji OTP hiyo baada ya kupokea mzigo wako.
+                    </p>
 
                     <!-- Network Pills -->
-                    <div x-show="paymentMethod === 'mobile_money'" class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/80">
+                    <div class="grid grid-cols-4 gap-2 mt-3 pt-3 border-t border-slate-200/80">
                         <button type="button" 
                                 @click="selectedNetwork = 'mpesa'" 
                                 class="py-2 px-1 rounded-xl text-center border text-xs font-black transition flex flex-col items-center justify-center space-y-1"
@@ -291,33 +171,31 @@
                         </button>
                     </div>
                 </div>
-                {% endif %}
             </div>
 
-            <!-- Notes (Optional) -->
-            <div>
-                <label class="block text-xs font-bold text-slate-800 mb-1">Maelezo ya Ziada (Hiari)</label>
-                <input type="text" 
-                       name="notes" 
-                       placeholder="Mfano: Piga simu kabla ya kuleta..." 
-                       class="form-input text-xs">
-            </div>
-
-            <!-- Submit Button -->
-            <div class="pt-2">
-                <button type="submit" 
-                        class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white border border-black/10{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] flex items-center justify-center space-x-2">
-                    <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-                    <span>{% if store.experience == 'brand' %}Kamilisha Oda{% else %}Kamilisha Oda — TZS {{ cart.get_total_price|floatformat:0 }}{% endif %}</span>
-                </button>
-                {% if store.experience != 'brand' %}
-                <p class="text-center text-[11px] text-slate-400 font-semibold mt-2.5">
-                    Unalipa moja kwa moja kwa muuzaji — malipo hayapiti kwenye Nunua Kwangu.
-                </p>
-                {% endif %}
-            </div>
+            <!-- Spacer so content is not hidden behind sticky button on mobile -->
+            <div class="h-24 sm:h-0" aria-hidden="true"></div>
         </form>
 
     </div>
+</div>
+
+<!-- Sticky "Lipa Sasa" bar — always visible on mobile, inlined on sm+ -->
+<div class="fixed bottom-0 inset-x-0 z-50 sm:hidden
+            {% if store.experience == 'brand' %}bg-white border-t border-black/[0.07]{% else %}bg-[#f7f7ef] border-t border-slate-200{% endif %}
+            safe-area-inset-bottom"
+     x-data>
+    <form id="checkout-submit-form-mobile"
+          action="{{ request.path }}" method="post"
+          class="px-4 py-3"
+          onsubmit="document.getElementById('main-checkout-form').requestSubmit(); return false;">
+        {% csrf_token %}
+        <button type="submit"
+                onclick="document.getElementById('main-checkout-form').requestSubmit(); return false;"
+                class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] flex items-center justify-center space-x-2">
+            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span>Lipa Sasa — TZS {{ cart.get_total_price|floatformat:0 }}</span>
+        </button>
+    </form>
 </div>
 {% endblock %}

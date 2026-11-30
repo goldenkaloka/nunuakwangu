@@ -1,87 +1,20 @@
 {% if not search_query and not selected_cat and featured_products %}
-<section id="bidhaa-teule" aria-label="Bidhaa Teule" class="bg-[#f5f5f7]">
-    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+<section id="bidhaa-teule" aria-label="Bidhaa Teule" class="bg-white">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 pt-4 pb-8 sm:pb-12">
         <div data-reveal class="flex items-end justify-between gap-4">
-            <div>
-                <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-500">Mkusanyiko Maalum</p>
-                <h2 class="mt-2 text-3xl sm:text-5xl font-semibold tracking-[-0.035em] text-slate-950">Bidhaa teule.</h2>
-            </div>
+            <h2 class="text-xl sm:text-2xl font-semibold tracking-[-0.02em] text-slate-900">Bidhaa teule</h2>
             {% if remaining_products %}
-            <a href="#products-grid" class="text-sm font-medium text-[#0066cc] hover:underline whitespace-nowrap pb-1">
+            <a href="#products-grid" class="text-xs sm:text-sm font-semibold text-[#073b35] hover:underline whitespace-nowrap">
                 Zote <span aria-hidden="true">&rsaquo;</span>
             </a>
             {% endif %}
         </div>
 
-        {% with lead=featured_products.0 %}
-        <a data-reveal href="{% url 'storefront:product_detail' store.slug lead.slug %}" class="group block mt-8 sm:mt-12">
-            <div class="rounded-[28px] overflow-hidden bg-white aspect-[4/3] sm:aspect-[16/9]">
-                {% if lead.main_image %}
-                <img src="{{ lead.main_image.url }}" alt="{{ lead.name }}" loading="lazy"
-                     class="w-full h-full object-cover group-hover:scale-[1.015] transition-transform duration-[900ms] ease-out">
-                {% else %}
-                <div class="w-full h-full flex items-center justify-center text-slate-300">
-                    <svg class="w-14 h-14" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                </div>
-                {% endif %}
-            </div>
-            <div class="mt-5 sm:mt-7 text-center">
-                <h3 class="text-2xl sm:text-4xl font-semibold tracking-[-0.02em] text-slate-950 leading-tight">{{ lead.name }}</h3>
-                <p class="mt-2 text-base sm:text-lg text-slate-600">
-                    TZS {{ lead.final_price|floatformat:0 }}
-                    {% if lead.has_discount %}<span class="ml-2 text-sm text-slate-400 line-through">TZS {{ lead.price|floatformat:0 }}</span>{% endif %}
-                </p>
-                <span class="mt-3 inline-flex items-center gap-1 text-sm font-medium text-[#0066cc] group-hover:underline">
-                    Angalia bidhaa <span aria-hidden="true">&rsaquo;</span>
-                </span>
-            </div>
-        </a>
-        {% endwith %}
-
-        {% with rest=featured_products|slice:"1:5" %}
-        {% if rest %}
-        <div class="mt-12 sm:mt-16 grid grid-cols-1 {% if rest|length > 1 %}sm:grid-cols-2{% endif %} gap-x-6 gap-y-10 sm:gap-x-8">
-            {% for product in rest %}
-            <div data-reveal class="group" style="--reveal-delay: {% widthratio forloop.counter0 1 80 %}ms">
-                <a href="{% url 'storefront:product_detail' store.slug product.slug %}"
-                   class="block relative rounded-3xl overflow-hidden bg-white {% if rest|length == 1 %}aspect-[4/3] sm:aspect-[16/9]{% else %}aspect-[4/3]{% endif %}">
-                    {% if product.main_image %}
-                    <img src="{{ product.main_image.url }}" alt="{{ product.name }}" loading="lazy"
-                         class="w-full h-full object-cover group-hover:scale-[1.02] transition-transform duration-700">
-                    {% else %}
-                    <div class="w-full h-full flex items-center justify-center text-slate-300">
-                        <svg class="w-10 h-10" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
-                    </div>
-                    {% endif %}
-                    {% if not product.in_stock %}
-                    <div class="absolute inset-0 bg-white/60 flex items-center justify-center text-slate-950 text-[10px] font-medium uppercase tracking-[0.15em]">Imeisha stoo</div>
-                    {% endif %}
-                </a>
-                <div class="mt-4 {% if rest|length == 1 %}text-center{% else %}flex items-start justify-between gap-3{% endif %}">
-                    <div class="min-w-0">
-                        <h3 class="{% if rest|length == 1 %}text-xl sm:text-2xl{% else %}text-sm sm:text-base truncate{% endif %} font-semibold text-slate-950 leading-snug">
-                            <a href="{% url 'storefront:product_detail' store.slug product.slug %}" class="hover:underline underline-offset-4">{{ product.name }}</a>
-                        </h3>
-                        <p class="mt-1 text-xs sm:text-sm text-slate-500">TZS {{ product.final_price|floatformat:0 }}</p>
-                        {% if rest|length == 1 %}
-                        <a href="{% url 'storefront:product_detail' store.slug product.slug %}"
-                           class="mt-2 inline-flex items-center gap-1 text-sm font-medium text-[#0066cc] hover:underline">
-                            Angalia bidhaa <span aria-hidden="true">&rsaquo;</span>
-                        </a>
-                        {% endif %}
-                    </div>
-                    {% if rest|length > 1 and product.in_stock %}
-                    <button type="button"
-                            @click="addToCart({{ product.id }}, '{{ product.name|escapejs }}')"
-                            aria-label="Weka {{ product.name }} kwenye kapu"
-                            class="shrink-0 text-xs sm:text-sm font-medium text-[#0066cc] hover:underline pb-1">Ongeza</button>
-                    {% endif %}
-                </div>
-            </div>
+        <div class="mt-5 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-x-4 gap-y-8 sm:gap-x-6 sm:gap-y-10">
+            {% for product in featured_products|slice:":4" %}
+                {% include 'storefront/partials/brand_card.html' %}
             {% endfor %}
         </div>
-        {% endif %}
-        {% endwith %}
     </div>
 </section>
 {% endif %}

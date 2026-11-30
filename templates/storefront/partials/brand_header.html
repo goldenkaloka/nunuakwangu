@@ -1,18 +1,18 @@
 <header data-brand-header
         x-data="{ searchOpen: {% if search_query %}true{% else %}false{% endif %} }"
-        class="sticky top-0 z-40 w-full bg-white/85 backdrop-blur-xl border-b border-black/[0.06]">
+        class="sticky top-0 z-40 w-full bg-white/95 backdrop-blur-md border-b border-[#ecece7]">
     <div class="max-w-6xl mx-auto px-4 sm:px-6">
-        <div class="h-12 sm:h-14 flex items-center justify-between gap-3">
-            <a href="{% url 'storefront:store_home' store.slug %}" class="flex items-center gap-2 min-w-0">
+        <div class="h-14 flex items-center justify-between gap-3">
+            <a href="{% url 'storefront:store_home' store.slug %}" class="flex items-center gap-2.5 min-w-0">
                 {% if store.logo %}
-                <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="w-6 h-6 rounded-full object-cover shrink-0">
+                <img src="{{ store.logo.url }}" alt="{{ store.name }}" class="w-7 h-7 rounded-full object-cover shrink-0 border border-[#ecece7]">
                 {% else %}
-                <span class="w-6 h-6 rounded-full bg-slate-950 text-white text-[11px] font-semibold flex items-center justify-center shrink-0">{{ store.name|slice:":1"|upper }}</span>
+                <span class="w-7 h-7 rounded-full bg-[#073b35] text-white text-xs font-semibold flex items-center justify-center shrink-0">{{ store.name|slice:":1"|upper }}</span>
                 {% endif %}
-                <span class="text-[15px] sm:text-base font-semibold tracking-tight text-slate-950 truncate max-w-[50vw] sm:max-w-none">{{ store.name }}</span>
+                <span class="text-[15px] sm:text-base font-semibold tracking-tight text-slate-900 truncate max-w-[50vw] sm:max-w-none">{{ store.name }}</span>
                 {% if store.is_verified %}
-                <span class="inline-flex items-center gap-1 shrink-0" title="Duka limethibitishwa na Nunua Kwangu">
-                    <svg class="w-3.5 h-3.5 text-emerald-600 fill-current" viewBox="0 0 20 20" aria-hidden="true">
+                <span class="inline-flex items-center shrink-0" title="Duka limethibitishwa na Nunua Kwangu">
+                    <svg class="w-4 h-4 text-[#073b35] fill-current" viewBox="0 0 20 20" aria-hidden="true">
                         <path fill-rule="evenodd" d="M10 18a8 8 0 100-16 8 8 0 000 16zm3.707-9.293a1 1 0 00-1.414-1.414L9 10.586 7.707 9.293a1 1 0 00-1.414 1.414l2 2a1 1 0 001.414 0l4-4z" clip-rule="evenodd"/>
                     </svg>
                     <span class="sr-only">Duka limethibitishwa na Nunua Kwangu</span>
@@ -20,19 +20,19 @@
                 {% endif %}
             </a>
 
-            <div class="flex items-center gap-1 -mr-2 shrink-0">
+            <div class="flex items-center gap-1 -mr-1.5 shrink-0">
                 <button type="button" @click="searchOpen = !searchOpen"
                         :aria-expanded="searchOpen.toString()"
                         aria-controls="brand-search"
                         aria-label="Tafuta bidhaa"
-                        class="w-9 h-9 flex items-center justify-center rounded-full text-slate-700 hover:text-slate-950 hover:bg-black/[0.04] transition">
+                        class="w-9 h-9 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-[#f7f7f5] transition">
                     <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
                 </button>
                 <a href="{% url 'storefront:checkout' store.slug %}" aria-label="Kapu la bidhaa"
-                   class="relative w-9 h-9 flex items-center justify-center rounded-full text-slate-700 hover:text-slate-950 hover:bg-black/[0.04] transition">
+                   class="relative w-9 h-9 flex items-center justify-center rounded-full text-slate-600 hover:text-slate-900 hover:bg-[#f7f7f5] transition">
                     <svg class="w-[18px] h-[18px]" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
                     <span x-show="cartCount > 0" x-cloak x-text="cartCount"
-                          class="absolute -top-0.5 -right-0.5 min-w-[15px] h-[15px] px-1 rounded-full bg-slate-950 text-white text-[9px] font-semibold flex items-center justify-center"></span>
+                          class="absolute -top-0.5 -right-0.5 min-w-[16px] h-[16px] px-1 rounded-full bg-[#073b35] text-white text-[9px] font-bold flex items-center justify-center"></span>
                 </a>
             </div>
         </div>
@@ -40,11 +40,11 @@
         <form id="brand-search" x-show="searchOpen" x-cloak method="GET"
               action="{% url 'storefront:store_home' store.slug %}" class="pb-3">
             {% if selected_cat %}<input type="hidden" name="cat" value="{{ selected_cat }}">{% endif %}
-            <div class="flex items-center gap-2 rounded-full bg-[#f5f5f7] px-4">
+            <div class="flex items-center gap-2 rounded-full bg-[#f7f7f5] border border-[#ecece7] px-4">
                 <svg class="w-4 h-4 text-slate-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
-                <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Tafuta bidhaa"
+                <input type="text" name="q" value="{{ search_query|default:'' }}" placeholder="Tafuta bidhaa..."
                        aria-label="Tafuta bidhaa"
-                       class="flex-1 min-w-0 bg-transparent py-2.5 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none">
+                       class="flex-1 min-w-0 bg-transparent py-2 text-sm text-slate-900 placeholder:text-slate-400 focus:outline-none">
                 {% if search_query %}
                 <a href="{% url 'storefront:store_home' store.slug %}{% if selected_cat %}?cat={{ selected_cat }}{% endif %}"
                    class="p-1 text-slate-400 hover:text-slate-700" aria-label="Futa utafutaji">
@@ -56,12 +56,12 @@
     </div>
 
     {% if categories %}
-    <nav aria-label="Kategoria za Bidhaa" class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-6 h-10 overflow-x-auto no-scrollbar text-xs font-normal">
+    <nav aria-label="Kategoria za Bidhaa" class="max-w-6xl mx-auto px-4 sm:px-6 flex items-center gap-2 h-11 overflow-x-auto no-scrollbar text-xs">
         <a href="{% url 'storefront:store_home' store.slug %}{% if search_query %}?q={{ search_query }}{% endif %}"
-           class="whitespace-nowrap transition {% if not selected_cat %}text-slate-950 font-medium{% else %}text-slate-500 hover:text-slate-950{% endif %}">Zote</a>
+           class="whitespace-nowrap px-3.5 py-1.5 rounded-full transition {% if not selected_cat %}bg-[#073b35] text-white font-semibold{% else %}bg-[#f7f7f5] text-slate-600 hover:text-slate-900{% endif %}">Zote</a>
         {% for category in categories %}
         <a href="{% url 'storefront:store_home' store.slug %}?cat={{ category.slug }}{% if search_query %}&q={{ search_query }}{% endif %}"
-           class="whitespace-nowrap transition {% if selected_cat == category.slug %}text-slate-950 font-medium{% else %}text-slate-500 hover:text-slate-950{% endif %}">{{ category.name }}</a>
+           class="whitespace-nowrap px-3.5 py-1.5 rounded-full transition {% if selected_cat == category.slug %}bg-[#073b35] text-white font-semibold{% else %}bg-[#f7f7f5] text-slate-600 hover:text-slate-900{% endif %}">{{ category.name }}</a>
         {% endfor %}
     </nav>
     {% endif %}
