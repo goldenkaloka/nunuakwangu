@@ -218,7 +218,7 @@ class _AnalyticsBanner extends StatelessWidget {
                 label: 'ODA MPYA',
                 value: '${state.newOrderCount}',
               ),
-              _BannerMetric(label: 'ZIARO', value: numFmt(state.viewsCount)),
+              _BannerMetric(label: 'ZIARA', value: numFmt(state.viewsCount)),
               _BannerMetric(label: 'ODA ZOTE', value: '${state.totalOrders}'),
             ],
           ),

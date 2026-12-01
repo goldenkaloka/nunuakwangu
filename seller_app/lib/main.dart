@@ -86,7 +86,7 @@ class _AppRootState extends State<AppRoot> {
     final state = _state;
     if (state == null) return;
     try {
-      await state.load();
+      await state.load(); 
     } on ApiException catch (exception) {
       if (mounted && exception.isUnauthorized) {
         await clearSessionToken();
@@ -152,8 +152,8 @@ class _BootScreen extends StatelessWidget {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Nunu(width: 130),
-                const SizedBox(height: 14),
+                const NkBouncingDots(size: 12),
+                const SizedBox(height: 20),
                 Text(
                   message,
                   textAlign: TextAlign.center,

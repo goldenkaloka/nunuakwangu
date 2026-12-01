@@ -4,11 +4,47 @@ import 'package:font_awesome_flutter/font_awesome_flutter.dart';
 import 'package:http/http.dart' as http;
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import 'package:share_plus/share_plus.dart';
 
 import '../data/seller_state.dart';
 import '../theme.dart';
 import 'common.dart';
+
+// ── Android share channel ────────────────────────────────────────────────────
+const _kShareChannel = MethodChannel('nunua/share');
+
+/// Share [bytes] via the given [targetPackage] on Android.
+/// Returns true on success, false if the app is not installed or sharing failed.
+/// Falls back to the generic OS chooser when [targetPackage] is null.
+Future<bool> _shareFileTo({
+  required Uint8List bytes,
+  required String fileName,
+  required String mimeType,
+  required String text,
+  String? targetPackage,
+}) async {
+  try {
+    await _kShareChannel.invokeMethod<String>('shareFile', {
+      'bytes': bytes,
+      'fileName': fileName,
+      'mimeType': mimeType,
+      'text': text,
+      'targetPackage': ?targetPackage,
+    });
+    return true;
+  } on PlatformException catch (e) {
+    if (e.code == 'NOT_INSTALLED') return false;
+    rethrow;
+  }
+}
+
+// Package IDs for per-app targeting
+const _kPkgWhatsApp   = 'com.whatsapp';
+const _kPkgInstagram  = 'com.instagram.android';
+const _kPkgTikTok     = 'com.zhiliaoapp.musically';
+const _kPkgFacebook   = 'com.facebook.katana';
+const _kPkgX          = 'com.twitter.android';
+const _kPkgTelegram   = 'org.telegram.messenger';
+const _kPkgPinterest  = 'com.pinterest';
 
 String productPublicLink(SellerState state, Product product) {
   if (product.url.isNotEmpty) return product.url;
@@ -716,7 +752,7 @@ Future<void> _showShareSheet(
     if (context.mounted) showNote(context, note);
   }
 
-  var busy = false;
+  String? busyTileId;
 
   await showModalBottomSheet<void>(
     context: context,
@@ -724,34 +760,49 @@ Future<void> _showShareSheet(
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setSheetState) {
-          Future<void> sharePoster() async {
-            if (busy) return;
-            setSheetState(() => busy = true);
+          Future<void> sharePosterFor(String tileId) async {
+            if (busyTileId != null) return;
+            setSheetState(() => busyTileId = tileId);
+
+            // Map tile ID → Android package (null = generic chooser).
+            const pkgMap = {
+              'share-wa':        _kPkgWhatsApp,
+              'share-status':    _kPkgWhatsApp,
+              'share-instagram': _kPkgInstagram,
+              'share-tiktok':    _kPkgTikTok,
+              'share-facebook':  _kPkgFacebook,
+              'share-x':         _kPkgX,
+              'share-telegram':  _kPkgTelegram,
+              'share-pinterest': _kPkgPinterest,
+            };
+            final targetPkg = pkgMap[tileId];
+
             try {
               final png = await posterBuilder();
-              await SharePlus.instance.share(
-                ShareParams(
-                  files: [
-                    XFile.fromData(
-                      png,
-                      mimeType: 'image/png',
-                      name: posterFileName,
-                    ),
-                  ],
-                  fileNameOverrides: [posterFileName],
-                  text: caption,
-                  title: sheetTitle,
-                ),
+              final ok = await _shareFileTo(
+                bytes: png,
+                fileName: posterFileName,
+                mimeType: 'image/png',
+                text: caption,
+                targetPackage: targetPkg,
               );
+              if (!ok) {
+                // App not installed — fall back to generic chooser.
+                await _shareFileTo(
+                  bytes: png,
+                  fileName: posterFileName,
+                  mimeType: 'image/png',
+                  text: caption,
+                );
+              }
               if (ctx.mounted) Navigator.pop(ctx);
             } catch (_) {
               if (!ctx.mounted) return;
-              setSheetState(() => busy = false);
+              setSheetState(() => busyTileId = null);
               await copyThenClose(
                 ctx,
                 caption,
-                'Imeshindikana kuandaa poster. Caption imecopy; ipaste '
-                'kwenye WhatsApp.',
+                'Imeshindikana kushiriki. Caption imecopy; ipaste kwenye app unayotaka.',
               );
             }
           }
@@ -901,16 +952,16 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFF25D366),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-wa',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-wa') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-status'),
                         label: 'Status',
                         iconWidget: const _StatusGlyph(),
                         color: const Color(0xFF128C7E),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-status',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-status') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-instagram'),
@@ -921,8 +972,8 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFFE1306C),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-instagram',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-instagram') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-tiktok'),
@@ -933,8 +984,8 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFF111111),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-tiktok',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-tiktok') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-facebook'),
@@ -945,8 +996,8 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFF1877F2),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-facebook',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-facebook') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-x'),
@@ -957,8 +1008,8 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFF111111),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-x',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-x') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-telegram'),
@@ -969,8 +1020,8 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFF229ED9),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-telegram',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-telegram') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-pinterest'),
@@ -981,8 +1032,8 @@ Future<void> _showShareSheet(
                           color: Colors.white,
                         ),
                         color: const Color(0xFFE60023),
-                        busy: busy,
-                        onTap: sharePoster,
+                        busy: busyTileId == 'share-pinterest',
+                        onTap: busyTileId == null ? () => sharePosterFor('share-pinterest') : () {},
                       ),
                       _ShareTile(
                         tileKey: const Key('share-copy-link'),
