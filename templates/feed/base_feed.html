@@ -2,28 +2,20 @@
 {% load static %}
 
 {% block html_lang %}sw{% endblock %}
+{% block html_class %}bg-white{% endblock %}
+{% block body_class %}bg-white{% endblock %}
 
 {% block extra_head %}
 <style>
-    .nk-feed-shell { max-width: 640px; }
-    @media (min-width: 1024px) { .nk-feed-shell { max-width: 680px; } }
-    .nk-caption {
-        display: -webkit-box;
-        -webkit-box-orient: vertical;
-        -webkit-line-clamp: 2;
-        overflow: hidden;
-    }
-    .nk-caption.is-open {
-        display: block;
-        -webkit-line-clamp: unset;
-        overflow: visible;
-    }
+    .nk-feed-shell { max-width: 470px; }
+    summary { list-style: none; }
+    summary::-webkit-details-marker { display: none; }
 </style>
 {% endblock %}
 
 {% block content %}
-<div class="min-h-full flex flex-col">
-    <header class="sticky top-0 z-40 border-b border-brand-line bg-[#f7f7ef]/95 backdrop-blur">
+<div class="flex min-h-full flex-col bg-white">
+    <header class="sticky top-0 z-40 border-b border-slate-200 bg-white/95 backdrop-blur">
         <div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-3 sm:px-5">
             <a href="{% url 'feed:home' %}" class="flex shrink-0 items-center gap-2">
                 <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#073b35]">
@@ -70,7 +62,7 @@
         {% block feed_content %}{% endblock %}
     </main>
 
-    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-brand-line bg-white/95 backdrop-blur md:hidden">
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-slate-200 bg-white/95 backdrop-blur md:hidden">
         <div class="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
             <a href="{% url 'feed:home' %}" class="flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-[10px] font-bold {% if feed_title == 'Nyumbani' %}text-[#073b35]{% else %}text-slate-500{% endif %}">
                 <svg class="h-6 w-6" fill="{% if feed_title == 'Nyumbani' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
@@ -99,15 +91,68 @@
     </nav>
 </div>
 
+<div id="nk-toast" class="pointer-events-none fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-full bg-slate-900/90 px-4 py-2 text-xs font-semibold text-white opacity-0 transition-opacity duration-200"></div>
+
 <script>
 (function () {
-    document.querySelectorAll('[data-nk-more]').forEach(function (btn) {
-        var target = document.getElementById(btn.getAttribute('data-nk-more'));
-        if (!target) return;
-        btn.addEventListener('click', function () {
-            var open = target.classList.toggle('is-open');
-            btn.textContent = open ? 'Punguza' : 'Zaidi';
-            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    // Instagram-style inline caption: trim, then expand with "Zaidi".
+    document.querySelectorAll('[data-nk-caption]').forEach(function (line) {
+        var text = line.querySelector('[data-nk-caption-text]');
+        if (!text) return;
+        var full = text.textContent.trim();
+        var limit = 125;
+        if (full.length <= limit) return;
+
+        var truncated = full.slice(0, limit).replace(/\s+\S*$/, '');
+        var button = document.createElement('button');
+        button.type = 'button';
+        button.className = 'font-medium text-slate-400 hover:text-slate-600';
+        button.textContent = 'Zaidi';
+
+        var expanded = false;
+        button.addEventListener('click', function () {
+            expanded = !expanded;
+            text.textContent = expanded ? full : truncated + '\u2026 ';
+            button.textContent = expanded ? 'Punguza' : 'Zaidi';
+        });
+
+        text.textContent = truncated + '\u2026 ';
+        line.appendChild(button);
+    });
+
+    // Share through the OS sheet; fall back to copying the link.
+    var toast = document.getElementById('nk-toast');
+    var toastTimer;
+    function showToast(message) {
+        if (!toast) return;
+        toast.textContent = message;
+        toast.classList.remove('opacity-0');
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () {
+            toast.classList.add('opacity-0');
+        }, 1800);
+    }
+
+    document.querySelectorAll('[data-nk-share]').forEach(function (button) {
+        button.addEventListener('click', function () {
+            var url = button.getAttribute('data-nk-share');
+            var title = button.getAttribute('data-nk-share-title') || document.title;
+            if (navigator.share) {
+                navigator.share({ title: title, url: url }).catch(function () {});
+                return;
+            }
+            if (navigator.clipboard) {
+                navigator.clipboard.writeText(url).then(function () {
+                    showToast('Link imenakiliwa');
+                }).catch(function () {});
+            }
+        });
+    });
+
+    // Close open "more" menus when tapping elsewhere.
+    document.addEventListener('click', function (event) {
+        document.querySelectorAll('details[data-nk-menu][open]').forEach(function (menu) {
+            if (!menu.contains(event.target)) menu.removeAttribute('open');
         });
     });
 })();

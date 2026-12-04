@@ -1,9 +1,10 @@
 {% load feed_extras %}
 {% with media=post.primary_media product=post.primary_product %}
-<article class="overflow-hidden border-b border-brand-line bg-white sm:mb-6 sm:rounded-3xl sm:border sm:shadow-sm">
-    <header class="flex items-center gap-3 px-4 py-3">
+<article class="border-b border-slate-100 bg-white pb-3 sm:mb-5 sm:border-0 sm:pb-0">
+
+    <header class="flex items-center gap-3 px-3 py-2.5">
         <a href="{% url 'storefront:store_home' post.store.slug %}" class="shrink-0">
-            <span class="flex h-10 w-10 items-center justify-center overflow-hidden rounded-full border border-brand-line bg-[#eaf1e2] text-sm font-extrabold text-[#073b35]">
+            <span class="flex h-9 w-9 items-center justify-center overflow-hidden rounded-full bg-[#eaf1e2] text-xs font-extrabold text-[#073b35] ring-1 ring-slate-200">
                 {% if post.store.logo %}
                 <img src="{{ post.store.logo.url }}" alt="{{ post.store.name }}" class="h-full w-full object-cover" loading="lazy">
                 {% else %}
@@ -11,73 +12,105 @@
                 {% endif %}
             </span>
         </a>
+
         <div class="min-w-0 flex-1">
-            <div class="flex items-center gap-1.5">
-                <a href="{% url 'storefront:store_home' post.store.slug %}" class="truncate text-sm font-extrabold text-slate-900 hover:underline">{{ post.store.name }}</a>
+            <div class="flex items-center gap-1">
+                <a href="{% url 'storefront:store_home' post.store.slug %}" class="truncate text-[13px] font-semibold text-slate-900 hover:underline">{{ post.store.name }}</a>
                 {% if post.store.is_verified %}
-                <svg class="h-4 w-4 shrink-0 text-[#073b35]" viewBox="0 0 24 24" fill="currentColor" aria-label="Imethibitishwa"><path d="M12 1.8 15 4l3.8-.2.9 3.7 3 2.3-1.5 3.5 1.5 3.5-3 2.3-.9 3.7L15 20l-3 2.2L9 20l-3.8.2-.9-3.7-3-2.3L2.8 10.7 1.3 7.2l3-2.3L5.2 1.2 9 1.4z"/><path d="m8.2 12 2.6 2.6 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+                <svg class="h-3.5 w-3.5 shrink-0 text-[#073b35]" viewBox="0 0 24 24" fill="currentColor" aria-label="Imethibitishwa"><path d="M12 1.8 15 4l3.8-.2.9 3.7 3 2.3-1.5 3.5 1.5 3.5-3 2.3-.9 3.7L15 20l-3 2.2L9 20l-3.8.2-.9-3.7-3-2.3L2.8 10.7 1.3 7.2l3-2.3L5.2 1.2 9 1.4z"/><path d="m8.2 12 2.6 2.6 5-5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
                 {% endif %}
             </div>
-            <p class="truncate text-[11px] font-medium text-slate-500">
-                {% if post.store.location %}{{ post.store.location }} · {% endif %}{{ post.created_at|nk_timeago }}
-            </p>
+            {% if post.store.location %}
+            <p class="truncate text-[11px] leading-tight text-slate-500">{{ post.store.location }}</p>
+            {% endif %}
         </div>
-        <a href="{% url 'feed:post_detail' post.pk %}" class="rounded-full p-1.5 text-slate-400 hover:bg-slate-100 hover:text-slate-700" aria-label="Fungua bidhaa">
-            <svg class="h-5 w-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="m9 5 7 7-7 7"/></svg>
-        </a>
+
+        <details class="relative shrink-0" data-nk-menu>
+            <summary class="flex h-8 w-8 cursor-pointer list-none items-center justify-center rounded-full text-slate-900 hover:bg-slate-100" aria-label="Chaguo zaidi">
+                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="6" cy="12" r="1.7"/><circle cx="12" cy="12" r="1.7"/><circle cx="18" cy="12" r="1.7"/></svg>
+            </summary>
+            <div class="absolute right-0 top-full z-30 mt-1 w-48 overflow-hidden rounded-xl border border-slate-200 bg-white py-1 shadow-xl">
+                {% if product %}
+                <a href="{{ product.get_absolute_url }}?src=feed" class="block px-4 py-2.5 text-[13px] font-semibold text-slate-800 hover:bg-slate-50">Nunua sasa</a>
+                {% endif %}
+                <a href="{% url 'storefront:store_home' post.store.slug %}" class="block px-4 py-2.5 text-[13px] font-semibold text-slate-800 hover:bg-slate-50">Tembelea duka</a>
+                {% if post.store.whatsapp_number %}
+                <a href="https://wa.me/{{ post.store.whatsapp_number }}?text=Habari%20{{ post.store.name|urlencode }}%2C%20ninavutiwa%20na%20{{ product.name|default:'bidhaa'|urlencode }}"
+                   target="_blank" rel="noopener" class="block px-4 py-2.5 text-[13px] font-semibold text-slate-800 hover:bg-slate-50">Uliza kwa WhatsApp</a>
+                {% endif %}
+            </div>
+        </details>
     </header>
 
-    <a href="{% url 'feed:post_detail' post.pk %}" class="relative block bg-slate-100">
+    <a href="{% url 'feed:post_detail' post.pk %}" class="block bg-slate-100">
         {% if media and media.image %}
         <img src="{{ media.image.url }}" alt="{{ product.name|default:post.store.name }}" class="aspect-[4/5] w-full object-cover" loading="lazy">
         {% elif product and product.main_image %}
         <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="aspect-[4/5] w-full object-cover" loading="lazy">
         {% else %}
-        <div class="flex aspect-[4/5] w-full items-center justify-center bg-[#eaf1e2] text-4xl font-black text-[#073b35]/30">
+        <div class="flex aspect-[4/5] w-full items-center justify-center bg-[#eaf1e2] text-5xl font-black text-[#073b35]/25">
             {{ post.store.name|first|upper }}
         </div>
         {% endif %}
-        {% if product %}
-        <span class="absolute bottom-3 left-3 rounded-full bg-white/95 px-3 py-1.5 font-display text-sm font-extrabold text-[#073b35] shadow-sm backdrop-blur">
-            TZS {{ product.final_price|nk_price }}
-        </span>
-        {% endif %}
     </a>
 
-    <div class="px-4 pb-4 pt-3">
-        {% if product %}
-        <div class="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
-            <p class="font-display text-xl font-extrabold text-[#073b35]">TZS {{ product.final_price|nk_price }}</p>
-            {% if product.has_discount %}
-            <p class="text-xs font-semibold text-slate-400 line-through">TZS {{ product.price|nk_price }}</p>
-            <span class="rounded-full bg-[#b4f078] px-2 py-0.5 text-[10px] font-extrabold text-[#073b35]">-{{ product.discount_percent }}%</span>
-            {% endif %}
-        </div>
-        <a href="{% url 'feed:post_detail' post.pk %}" class="mt-1 block text-sm font-bold text-slate-900 hover:underline">{{ product.name }}</a>
-        {% endif %}
-
-        {% if post.caption %}
-        <div class="mt-1.5">
-            <p id="caption-{{ post.pk }}" class="nk-caption text-sm leading-relaxed text-slate-700">{{ post.caption }}</p>
-            {% if post.caption|length > 120 %}
-            <button type="button" class="mt-1 text-xs font-extrabold text-[#073b35] hover:underline"
-                    data-nk-more="caption-{{ post.pk }}" aria-expanded="false">Zaidi</button>
-            {% endif %}
-        </div>
-        {% endif %}
-
-        <div class="mt-3 flex items-center gap-2">
+    <div class="px-3 pt-1.5">
+        <div class="flex items-center">
             {% if product %}
             <a href="{{ product.get_absolute_url }}?src=feed"
-               class="flex-1 rounded-full bg-[#073b35] px-4 py-2.5 text-center text-sm font-extrabold text-white transition hover:bg-[#052e29]">
-                Nunua
+               class="-ml-1.5 flex h-9 w-9 items-center justify-center rounded-full text-slate-900 transition hover:text-[#073b35]"
+               aria-label="Nunua {{ product.name }}" title="Nunua">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M6.4 8h11.2l.9 12H5.5l.9-12Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.4 8V6.5a2.6 2.6 0 0 1 5.2 0V8"/>
+                </svg>
             </a>
             {% endif %}
+
             <a href="{% url 'storefront:store_home' post.store.slug %}"
-               class="rounded-full border border-brand-line bg-white px-4 py-2.5 text-center text-sm font-bold text-[#073b35] transition hover:bg-[#eaf1e2]">
-                Duka
+               class="flex h-9 w-9 items-center justify-center rounded-full text-slate-900 transition hover:text-[#073b35]"
+               aria-label="Tembelea duka la {{ post.store.name }}" title="Tembelea duka">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M3.2 9.5 5 4h14l1.8 5.5"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M4.5 9.5V20h15V9.5"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9.5 20v-5.2h5V20"/>
+                    <path stroke-linecap="round" d="M3.2 9.5h17.6"/>
+                </svg>
             </a>
+
+            <button type="button"
+                    class="flex h-9 w-9 items-center justify-center rounded-full text-slate-900 transition hover:text-[#073b35]"
+                    aria-label="Shiriki bidhaa" title="Shiriki"
+                    data-nk-share="{% if product %}{{ request.scheme }}://{{ request.get_host }}/l/{{ product.share_code }}/{% else %}{{ request.scheme }}://{{ request.get_host }}{% url 'feed:post_detail' post.pk %}{% endif %}"
+                    data-nk-share-title="{% if product %}{{ product.name }}{% else %}{{ post.store.name }}{% endif %}">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24" aria-hidden="true">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="m21 3-7.4 18-3.5-7.1L3 10.4 21 3Z"/>
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M10.1 13.9 21 3"/>
+                </svg>
+            </button>
+
+            {% if product %}
+            <div class="ml-auto pl-2 text-right">
+                <p class="text-[13px] font-semibold leading-tight text-slate-900">TZS {{ product.final_price|nk_price }}</p>
+                {% if product.has_discount %}
+                <p class="text-[10px] leading-tight text-slate-400">
+                    <span class="line-through">TZS {{ product.price|nk_price }}</span>
+                    <span class="font-semibold text-[#073b35]">-{{ product.discount_percent }}%</span>
+                </p>
+                {% endif %}
+            </div>
+            {% endif %}
         </div>
+
+        <p class="mt-0.5 text-[13px] leading-[1.45] text-slate-900" data-nk-caption>
+            <a href="{% url 'storefront:store_home' post.store.slug %}" class="font-semibold hover:underline">{{ post.store.name }}</a>
+            {% if product and not post.caption or product and product.name not in post.caption %}
+            <a href="{{ product.get_absolute_url }}?src=feed" class="font-semibold hover:underline">{{ product.name }}</a>
+            {% endif %}
+            {% if post.caption %}<span data-nk-caption-text>{{ post.caption }}</span>{% endif %}
+        </p>
+
+        <p class="mt-1 text-[10px] font-medium text-slate-400">{{ post.created_at|nk_timeago }}</p>
     </div>
 </article>
 {% endwith %}

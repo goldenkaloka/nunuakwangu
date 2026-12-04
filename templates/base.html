@@ -1,6 +1,6 @@
 {% load static %}
 <!DOCTYPE html>
-<html lang="{% block html_lang %}sw{% endblock %}" class="h-full bg-[#f7f7ef]">
+<html lang="{% block html_lang %}sw{% endblock %}" class="h-full {% block html_class %}bg-[#f7f7ef]{% endblock %}">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -124,7 +124,7 @@
     <script defer data-domain="{{ analytics_domain }}" src="{{ analytics_script_url }}"></script>
     {% endif %}
 </head>
-<body class="h-full flex flex-col text-slate-900 bg-[#f7f7ef] antialiased selection:bg-[#073b35] selection:text-white overflow-x-hidden w-full max-w-full">
+<body class="h-full flex flex-col text-slate-900 {% block body_class %}bg-[#f7f7ef]{% endblock %} antialiased selection:bg-[#073b35] selection:text-white overflow-x-hidden w-full max-w-full">
 
     <!-- Toast Notification (BMC Style) -->
     {% if messages %}

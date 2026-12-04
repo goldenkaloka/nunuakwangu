@@ -5,13 +5,7 @@
 {% block feed_content %}
 <div class="lg:grid lg:grid-cols-[minmax(0,1fr)_300px] lg:gap-8 lg:pt-6">
     <div class="nk-feed-shell mx-auto w-full">
-        <div class="flex items-end justify-between gap-3 px-4 pb-3 pt-4 sm:px-0">
-            <div>
-                <h1 class="font-display text-2xl font-extrabold text-[#073b35]">Bidhaa mpya</h1>
-                <p class="mt-0.5 text-xs text-slate-500">Kila post ni bidhaa halisi yenye bei na link ya kununua.</p>
-            </div>
-            <a href="{% url 'feed:explore' %}" class="shrink-0 pb-0.5 text-xs font-extrabold text-[#073b35] hover:underline">Gundua &rarr;</a>
-        </div>
+        <h1 class="sr-only">Bidhaa mpya kutoka maduka ya Tanzania</h1>
 
         {% if page.object_list %}
             {% for post in page.object_list %}

@@ -208,23 +208,23 @@ Post JSON:
 ### 10.1 Feed card
 
 ```
-[avatar] Duka la Juma · Kariakoo · 2h        [›]
+[avatar] Duka la Juma                    ···
 ┌──────────────────────────────────────────┐
-│                 media                    │
-│  TZS 25,000                              │
+│              media 4:5                   │
 └──────────────────────────────────────────┘
-TZS 25,000  (bold)
-Shati la kitenge
-caption mistari 1–2 ... [Zaidi]
-[Nunua]                         [Duka]
+[bag] [store] [share]              TZS 25,000
+**Duka la Juma** Shati la kitenge ... Zaidi
+saa 2
 ```
 
+- Instagram-style card: edge-to-edge, no rounded card, no border/shadow on desktop.
 - Aspect ratio 4:5; images lazy-loaded; WebP.
-- Price always visible above the fold.
-- No like, comment, save, share or follow buttons on the buyer card.
-- Caption is clamped to two lines; "Zaidi" expands it inline.
-- "Nunua" goes straight to the product page; "Duka" goes to `/store/<slug>/`.
-- Sharing stays a seller action in Studio; buyers use the browser/OS share sheet if they want.
+- Action row uses line icons where likes/comments/share used to sit: bag = Nunua, store = Tembelea duka, paper plane = OS share.
+- Price sits on the right of the action row, always visible above the fold.
+- No like, comment, save or follow buttons on the buyer card.
+- Caption is trimmed to ~125 characters; "Zaidi" expands it inline, Instagram style.
+- "Nunua" (bag) goes straight to the product page; "Duka" (store) goes to `/store/<slug>/`.
+- Share opens the OS share sheet with the short product link; no account needed.
 
 ### 10.2 Store page
 
