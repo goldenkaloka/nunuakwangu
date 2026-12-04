@@ -1,3 +1,5 @@
+import re
+
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -133,6 +135,64 @@ class ExploreAndSearchTests(FeedTestBase):
             status_code=301,
             fetch_redirect_response=False,
         )
+
+
+class FeedRefreshTests(FeedTestBase):
+    def test_home_exposes_infinite_scroll_hooks(self):
+        response = self.client.get(reverse('feed:home'))
+        self.assertContains(response, 'id="feed-list"')
+        self.assertContains(response, 'id="feed-new-pill"')
+        self.assertContains(response, 'data-more-url')
+
+    def test_load_more_returns_rendered_cards(self):
+        response = self.client.get(reverse('feed:load_more'), {'page': 1})
+        self.assertEqual(response.status_code, 200)
+        data = response.json()
+        self.assertIn('Shati la Kitenge', data['html'])
+        self.assertFalse(data['has_next'])
+
+    def test_latest_post_returns_a_timestamp(self):
+        response = self.client.get(reverse('feed:latest_post'))
+        self.assertEqual(response.status_code, 200)
+        self.assertGreater(response.json()['latest_ts'], 0)
+
+    def test_home_exposes_shuffle_snapshot(self):
+        response = self.client.get(reverse('feed:home'), {'seed': 42})
+        self.assertContains(response, 'data-seed="42"')
+        self.assertContains(response, 'data-before=')
+        self.assertEqual(response.context['seed'], 42)
+
+    def test_seed_shuffles_without_losing_posts(self):
+        from .views import _shuffled_post_ids
+
+        for index in range(6):
+            Post.objects.create(store=self.store, caption=f'Bidhaa {index}')
+
+        all_ids = list(Post.objects.filter(is_published=True).values_list('pk', flat=True))
+        first = _shuffled_post_ids(1, max(all_ids))
+        again = _shuffled_post_ids(1, max(all_ids))
+        other = _shuffled_post_ids(2, max(all_ids))
+
+        self.assertEqual(first, again)
+        self.assertEqual(sorted(first), sorted(all_ids))
+        self.assertNotEqual(first, other)
+
+    def test_infinite_scroll_pages_do_not_repeat(self):
+        for index in range(14):
+            Post.objects.create(store=self.store, caption=f'Bidhaa {index}')
+
+        params = {'seed': 7, 'before': Post.objects.order_by('-pk').first().pk}
+        page_one = self.client.get(reverse('feed:load_more'), {**params, 'page': 1}).json()['html']
+        page_two = self.client.get(reverse('feed:load_more'), {**params, 'page': 2}).json()['html']
+
+        def ids(html):
+            return set(re.findall(r'/post/(\d+)/', html))
+
+        first_ids = ids(page_one)
+        second_ids = ids(page_two)
+        self.assertTrue(first_ids)
+        self.assertTrue(second_ids)
+        self.assertFalse(first_ids & second_ids)
 
 
 class LikeSaveFollowTests(FeedTestBase):

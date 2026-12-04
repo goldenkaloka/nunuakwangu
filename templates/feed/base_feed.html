@@ -92,31 +92,35 @@
 <script>
 (function () {
     // Instagram-style inline caption: trim, then expand with "Zaidi".
-    document.querySelectorAll('[data-nk-caption]').forEach(function (line) {
-        var text = line.querySelector('[data-nk-caption-text]');
-        if (!text) return;
-        var full = text.textContent.trim();
-        var limit = 125;
-        if (full.length <= limit) return;
+    function enhanceCaptions(root) {
+        root.querySelectorAll('[data-nk-caption]').forEach(function (line) {
+            if (line.dataset.nkEnhanced) return;
+            line.dataset.nkEnhanced = '1';
 
-        var truncated = full.slice(0, limit).replace(/\s+\S*$/, '');
-        var button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'font-medium text-slate-400 hover:text-slate-600';
-        button.textContent = 'Zaidi';
+            var text = line.querySelector('[data-nk-caption-text]');
+            if (!text) return;
+            var full = text.textContent.trim();
+            var limit = 125;
+            if (full.length <= limit) return;
 
-        var expanded = false;
-        button.addEventListener('click', function () {
-            expanded = !expanded;
-            text.textContent = expanded ? full : truncated + '\u2026 ';
-            button.textContent = expanded ? 'Punguza' : 'Zaidi';
+            var truncated = full.slice(0, limit).replace(/\s+\S*$/, '');
+            var button = document.createElement('button');
+            button.type = 'button';
+            button.className = 'font-medium text-slate-400 hover:text-slate-600';
+            button.textContent = 'Zaidi';
+
+            var expanded = false;
+            button.addEventListener('click', function () {
+                expanded = !expanded;
+                text.textContent = expanded ? full : truncated + '\u2026 ';
+                button.textContent = expanded ? 'Punguza' : 'Zaidi';
+            });
+
+            text.textContent = truncated + '\u2026 ';
+            line.appendChild(button);
         });
+    }
 
-        text.textContent = truncated + '\u2026 ';
-        line.appendChild(button);
-    });
-
-    // Share through the OS sheet; fall back to copying the link.
     var toast = document.getElementById('nk-toast');
     var toastTimer;
     function showToast(message) {
@@ -129,21 +133,34 @@
         }, 1800);
     }
 
-    document.querySelectorAll('[data-nk-share]').forEach(function (button) {
-        button.addEventListener('click', function () {
-            var url = button.getAttribute('data-nk-share');
-            var title = button.getAttribute('data-nk-share-title') || document.title;
-            if (navigator.share) {
-                navigator.share({ title: title, url: url }).catch(function () {});
-                return;
-            }
-            if (navigator.clipboard) {
-                navigator.clipboard.writeText(url).then(function () {
-                    showToast('Link imenakiliwa');
-                }).catch(function () {});
-            }
+    function enhanceShare(root) {
+        root.querySelectorAll('[data-nk-share]').forEach(function (button) {
+            if (button.dataset.nkEnhanced) return;
+            button.dataset.nkEnhanced = '1';
+            button.addEventListener('click', function () {
+                var url = button.getAttribute('data-nk-share');
+                var title = button.getAttribute('data-nk-share-title') || document.title;
+                if (navigator.share) {
+                    navigator.share({ title: title, url: url }).catch(function () {});
+                    return;
+                }
+                if (navigator.clipboard) {
+                    navigator.clipboard.writeText(url).then(function () {
+                        showToast('Link imenakiliwa');
+                    }).catch(function () {});
+                }
+            });
         });
-    });
+    }
+
+    function enhanceFeed(root) {
+        enhanceCaptions(root);
+        enhanceShare(root);
+    }
+
+    // Cards loaded by infinite scroll reuse this entry point.
+    window.nkEnhanceFeed = enhanceFeed;
+    enhanceFeed(document);
 
     // Close open "more" menus when tapping elsewhere.
     document.addEventListener('click', function (event) {
@@ -151,6 +168,92 @@
             if (!menu.contains(event.target)) menu.removeAttribute('open');
         });
     });
+
+    // Infinite scroll: load the next page when the sentinel gets close.
+    var list = document.getElementById('feed-list');
+    if (!list) return;
+
+    var sentinel = document.getElementById('feed-sentinel');
+    var spinner = document.getElementById('feed-spinner');
+    var endNote = document.getElementById('feed-end');
+    var pagination = document.getElementById('feed-pagination');
+    var loading = false;
+    var nextPage = parseInt(list.dataset.nextPage || '0', 10);
+    var hasNext = list.dataset.hasNext === 'true';
+
+    if (pagination) pagination.classList.add('hidden');
+    if (!hasNext && endNote) endNote.classList.remove('hidden');
+
+    function loadMore() {
+        if (loading || !hasNext || !nextPage) return;
+        loading = true;
+        if (spinner) spinner.classList.remove('hidden');
+
+        var params = new URLSearchParams({
+            page: nextPage,
+            seed: list.dataset.seed || '',
+            before: list.dataset.before || '',
+        });
+        fetch(list.dataset.moreUrl + '?' + params.toString(), {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.html) {
+                    var tpl = document.createElement('template');
+                    tpl.innerHTML = data.html;
+                    window.nkEnhanceFeed(tpl.content);
+                    list.appendChild(tpl.content);
+                }
+                hasNext = !!data.has_next;
+                nextPage = data.next_page || 0;
+                list.dataset.hasNext = hasNext ? 'true' : 'false';
+                if (!hasNext && endNote) endNote.classList.remove('hidden');
+            })
+            .catch(function () {})
+            .finally(function () {
+                loading = false;
+                if (spinner) spinner.classList.add('hidden');
+            });
+    }
+
+    if (sentinel && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            if (entries[0].isIntersecting) loadMore();
+        }, { rootMargin: '600px 0px' }).observe(sentinel);
+    }
+
+    // "Post mpya" pill: poll quietly and let the buyer refresh when ready.
+    var pill = document.getElementById('feed-new-pill');
+    var latestTs = parseInt(list.dataset.latestTs || '0', 10);
+    var checking = false;
+
+    function checkNewPosts() {
+        if (checking || !pill) return;
+        checking = true;
+        fetch(list.dataset.latestUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        })
+            .then(function (response) { return response.json(); })
+            .then(function (data) {
+                if (data.latest_ts && data.latest_ts > latestTs) {
+                    pill.classList.remove('hidden');
+                }
+            })
+            .catch(function () {})
+            .finally(function () { checking = false; });
+    }
+
+    if (pill) {
+        setInterval(checkNewPosts, 45000);
+        document.addEventListener('visibilitychange', function () {
+            if (document.visibilityState === 'visible') checkNewPosts();
+        });
+        pill.addEventListener('click', function () {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+            setTimeout(function () { window.location.reload(); }, 250);
+        });
+    }
 })();
 </script>
 {% endblock %}

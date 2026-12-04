@@ -316,6 +316,7 @@ score = recency (hours) + product views + purchases + locality + store responsiv
 - [x] Mobile bottom nav: Nyumbani, Gundua, Uza/Duka (search lives inside Gundua).
 - [x] Guest checkout remains the only buyer path; no login prompts on feed, store, post or product pages.
 - [x] Comments removed from the buyer UI; WhatsApp is the direct contact path.
+- [x] Home feed shuffles products randomly per visit (seed + pk snapshot), infinite scroll loads the next page without repeats, and a "Bidhaa mpya" pill appears when newer posts exist.
 - [x] Store, product and shared-post pages use the same storefront header/footer/typography.
 
 ### Phase 3 — Engagement (deferred, seller-side only)

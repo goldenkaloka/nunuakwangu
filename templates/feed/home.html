@@ -7,19 +7,36 @@
     <div class="nk-feed-shell mx-auto w-full">
         <h1 class="sr-only">Bidhaa mpya kutoka maduka ya Tanzania</h1>
 
+        <button id="feed-new-pill" type="button"
+                class="fixed left-1/2 top-16 z-40 hidden -translate-x-1/2 rounded-full bg-[#073b35] px-4 py-2 text-xs font-extrabold text-white shadow-lg">
+            Bidhaa mpya &uarr;
+        </button>
+
         {% if page.object_list %}
-            {% for post in page.object_list %}
-                {% include 'feed/partials/post_card.html' with post=post %}
-            {% endfor %}
+            <div id="feed-list"
+                 data-next-page="{{ next_page }}"
+                 data-has-next="{{ has_next|yesno:'true,false' }}"
+                 data-seed="{{ seed }}"
+                 data-before="{{ before }}"
+                 data-more-url="{% url 'feed:load_more' %}"
+                 data-latest-url="{% url 'feed:latest_post' %}"
+                 data-latest-ts="{{ latest_ts }}">
+                {% include 'feed/partials/post_cards.html' with posts=page.object_list %}
+            </div>
+
+            <div id="feed-sentinel" class="flex items-center justify-center py-8">
+                <span id="feed-spinner" class="hidden h-6 w-6 animate-spin rounded-full border-2 border-slate-200 border-t-[#073b35]"></span>
+                <span id="feed-end" class="hidden text-xs font-bold text-slate-400">Umefika mwisho</span>
+            </div>
 
             {% if page.has_other_pages %}
-            <div class="flex items-center justify-center gap-3 px-4 py-6">
+            <div id="feed-pagination" class="flex items-center justify-center gap-3 px-4 py-6">
                 {% if page.has_previous %}
-                <a href="?page={{ page.previous_page_number }}" class="rounded-full border border-brand-line bg-white px-4 py-2 text-xs font-extrabold text-[#073b35]">Mpya zaidi</a>
+                <a href="?page={{ page.previous_page_number }}&seed={{ seed }}&before={{ before }}" class="rounded-full border border-brand-line bg-white px-4 py-2 text-xs font-extrabold text-[#073b35]">Mpya zaidi</a>
                 {% endif %}
                 <span class="text-xs font-bold text-slate-400">Ukurasa {{ page.number }} / {{ page.paginator.num_pages }}</span>
                 {% if page.has_next %}
-                <a href="?page={{ page.next_page_number }}" class="rounded-full border border-brand-line bg-white px-4 py-2 text-xs font-extrabold text-[#073b35]">Zaidi</a>
+                <a href="?page={{ page.next_page_number }}&seed={{ seed }}&before={{ before }}" class="rounded-full border border-brand-line bg-white px-4 py-2 text-xs font-extrabold text-[#073b35]">Zaidi</a>
                 {% endif %}
             </div>
             {% endif %}

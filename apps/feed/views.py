@@ -1,11 +1,13 @@
+import random
 import re
 from datetime import timedelta
 
 from django.contrib import messages
 from django.core.paginator import Paginator
-from django.db.models import Count, F, Prefetch, Q
+from django.db.models import Count, F, Max, Prefetch, Q
 from django.http import HttpResponsePermanentRedirect, JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
+from django.template.loader import render_to_string
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -16,6 +18,8 @@ from apps.products.models import Category, Product
 from apps.stores.models import Store
 
 from .models import Comment, Follow, Like, Post, PostProduct, Save
+
+FEED_PAGE_SIZE = 10
 
 
 def _post_queryset():
@@ -52,11 +56,53 @@ def _active_stores():
     )
 
 
-def home_view(request):
-    posts = _post_queryset()
+def _latest_feed_ts():
+    latest = (
+        Post.objects.filter(is_published=True, store__is_active=True)
+        .aggregate(latest=Max('created_at'))['latest']
+    )
+    return int(latest.timestamp() * 1000) if latest else 0
 
-    paginator = Paginator(posts, 10)
+
+def _feed_seed(request):
+    raw = (request.GET.get('seed') or '').strip()
+    return int(raw) if raw.isdigit() else random.randint(1, 2147483647)
+
+
+def _feed_before(request):
+    """Snapshot the newest pk so new posts never shift an ongoing shuffle."""
+    raw = (request.GET.get('before') or '').strip()
+    if raw.isdigit():
+        return int(raw)
+    return (
+        Post.objects.filter(is_published=True, store__is_active=True)
+        .aggregate(latest=Max('pk'))['latest'] or 0
+    )
+
+
+def _shuffled_post_ids(seed, before):
+    queryset = _post_queryset().filter(pk__lte=before)
+    ids = list(queryset.values_list('pk', flat=True))
+    random.Random(seed).shuffle(ids)
+    return ids
+
+
+def _posts_in_order(ids):
+    if not ids:
+        return []
+    posts = _post_queryset().filter(pk__in=ids)
+    by_id = {post.pk: post for post in posts}
+    return [by_id[pk] for pk in ids if pk in by_id]
+
+
+def home_view(request):
+    seed = _feed_seed(request)
+    before = _feed_before(request)
+    ids = _shuffled_post_ids(seed, before)
+
+    paginator = Paginator(ids, FEED_PAGE_SIZE)
     page = paginator.get_page(request.GET.get('page'))
+    page.object_list = _posts_in_order(page.object_list)
 
     request.seo = {
         'title': 'Nunua Kwangu — Bidhaa mpya kutoka maduka ya Tanzania',
@@ -69,10 +115,40 @@ def home_view(request):
 
     return render(request, 'feed/home.html', {
         'page': page,
+        'seed': seed,
+        'before': before,
+        'next_page': page.next_page_number() if page.has_next() else 0,
+        'has_next': page.has_next(),
+        'latest_ts': _latest_feed_ts(),
         'categories': _categories(),
         'active_stores': _active_stores(),
         'feed_title': 'Nyumbani',
     })
+
+
+def load_more_view(request):
+    """Return the next random page of feed cards as JSON for infinite scroll."""
+    seed = _feed_seed(request)
+    before = _feed_before(request)
+    ids = _shuffled_post_ids(seed, before)
+
+    paginator = Paginator(ids, FEED_PAGE_SIZE)
+    page = paginator.get_page(request.GET.get('page'))
+    html = render_to_string(
+        'feed/partials/post_cards.html',
+        {'posts': _posts_in_order(page.object_list)},
+        request=request,
+    )
+    return JsonResponse({
+        'html': html,
+        'has_next': page.has_next(),
+        'next_page': page.next_page_number() if page.has_next() else 0,
+    })
+
+
+def latest_post_view(request):
+    """Lightweight poll used to show the 'Bidhaa mpya' pill."""
+    return JsonResponse({'latest_ts': _latest_feed_ts()})
 
 
 def explore_view(request):

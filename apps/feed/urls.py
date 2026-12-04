@@ -6,6 +6,8 @@ app_name = 'feed'
 
 urlpatterns = [
     path('', views.home_view, name='home'),
+    path('feed/more/', views.load_more_view, name='load_more'),
+    path('feed/latest/', views.latest_post_view, name='latest_post'),
     path('gundua/', views.explore_view, name='explore'),
     path('tafuta/', views.search_view, name='search'),
     path('post/<int:pk>/', views.post_detail_view, name='post_detail'),
