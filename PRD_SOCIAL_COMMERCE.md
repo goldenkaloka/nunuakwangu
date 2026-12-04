@@ -55,10 +55,10 @@ Instagram-like ecommerce. Mobile-first, low-data, Swahili.
 | Route | Page | Description |
 |---|---|---|
 | `/` | Home feed | Product posts from active stores, commerce-first |
-| `/gundua/` | Explore | Grid of product posts, filter by category/region |
+| `/gundua/` | Explore + search | One discovery page: grid by category/region, plus results for products, stores and posts |
 | `/duka/<slug>/` | Store redirect | 301 to the canonical storefront at `/store/<slug>/` |
 | `/post/<id>/` | Product landing | Shared-post link: media, caption, price, buy, store link |
-| `/tafuta/` | Search | Products, stores |
+| `/tafuta/` | Search redirect | 301 to `/gundua/?q=...`; search and explore are one page |
 | `/kwa-wauzaji/` | Seller landing | The old marketing landing page |
 
 Existing storefronts are the single canonical store page at `/store/<slug>/` (products, product pages and checkout). Feed, post and store links all resolve to that design.
@@ -113,8 +113,8 @@ App Studio → POST /api/seller/v1/posts/ → Post published on web feed
 
 ```
 /                         feed (commerce-first)
-/gundua/                  grid + filters
-/tafuta/?q=               search
+/gundua/                  discovery + search (grid, filters, results)
+/tafuta/?q=               301 → /gundua/?q=
 /duka/<slug>/             301 → /store/<slug>/
 /post/<id>/               shared product landing
 /store/<slug>/            canonical storefront (one design)
@@ -291,7 +291,7 @@ score = recency (hours) + product views + purchases + locality + store responsiv
 - [x] `/` feed (published posts, active stores, paginated).
 - [x] `/duka/<slug>/` 301 → `/store/<slug>/` (one canonical store page).
 - [x] `/post/<id>/` shared product landing using storefront chrome.
-- [x] `/gundua/` explore grid with category filter.
+- [x] `/gundua/` discovery grid with category filter, plus search results for products, stores and posts.
 - [x] `/kwa-wauzaji/` old landing.
 - [x] Like / save / follow endpoints retained for future, but removed from the buyer UI.
 - [x] Admin registration.
@@ -313,7 +313,7 @@ score = recency (hours) + product views + purchases + locality + store responsiv
 - [x] Feed card shows only product/store/buy actions; no like/comment/save/share/follow.
 - [x] Caption clamped to two lines with inline "Zaidi" expand.
 - [x] One header (no "Kwako / Unafuata / Gundua" floating tab bar).
-- [x] Mobile bottom nav: Nyumbani, Gundua, Tafuta, Uza/Duka.
+- [x] Mobile bottom nav: Nyumbani, Gundua, Uza/Duka (search lives inside Gundua).
 - [x] Guest checkout remains the only buyer path; no login prompts on feed, store, post or product pages.
 - [x] Comments removed from the buyer UI; WhatsApp is the direct contact path.
 - [x] Store, product and shared-post pages use the same storefront header/footer/typography.

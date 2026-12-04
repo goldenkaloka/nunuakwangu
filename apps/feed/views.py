@@ -76,17 +76,32 @@ def home_view(request):
 
 
 def explore_view(request):
+    """One discovery page: browse by category/region or search everything."""
     posts = _post_queryset()
     query = (request.GET.get('q') or '').strip()
     category = (request.GET.get('category') or '').strip()
     region = (request.GET.get('region') or '').strip()
+    stores = Store.objects.none()
+    products = Product.objects.none()
 
     if query:
+        stores = (
+            Store.objects.filter(is_active=True)
+            .filter(Q(name__icontains=query) | Q(location__icontains=query) | Q(bio__icontains=query))
+            .order_by('-is_verified', 'name')[:12]
+        )
+        products = (
+            Product.objects.filter(is_active=True, store__is_active=True)
+            .filter(Q(name__icontains=query) | Q(description__icontains=query))
+            .select_related('store')
+            .order_by('-created_at')[:24]
+        )
         posts = posts.filter(
             Q(caption__icontains=query)
             | Q(store__name__icontains=query)
             | Q(post_products__product__name__icontains=query)
         )
+
     if category:
         posts = posts.filter(post_products__product__category__name__iexact=category)
     if region:
@@ -97,13 +112,21 @@ def explore_view(request):
     page = paginator.get_page(request.GET.get('page'))
 
     request.seo = {
-        'title': 'Gundua bidhaa — Nunua Kwangu',
-        'description': 'Chunguza bidhaa kutoka maduka ya Tanzania kwa kategoria na mkoa.',
+        'title': f'Tafuta {query} - Nunua Kwangu' if query else 'Gundua bidhaa - Nunua Kwangu',
+        'description': (
+            f'Matokeo ya {query} kwenye Nunua Kwangu.'
+            if query
+            else 'Chunguza bidhaa kutoka maduka ya Tanzania kwa kategoria na mkoa.'
+        ),
         'og_type': 'website',
+        'robots': 'noindex, follow' if query else 'index, follow',
     }
 
     return render(request, 'feed/explore.html', {
         'page': page,
+        'posts': page.object_list,
+        'stores': stores,
+        'products': products,
         'categories': _categories(),
         'query': query,
         'category': category,
@@ -169,45 +192,12 @@ def store_profile_view(request, slug):
 
 
 def search_view(request):
-    query = (request.GET.get('q') or '').strip()
-    stores = Store.objects.none()
-    products = Product.objects.none()
-    posts = Post.objects.none()
-
+    """Search and explore are one page now; keep old links working."""
+    target = reverse('feed:explore')
+    query = request.GET.urlencode()
     if query:
-        stores = (
-            Store.objects.filter(is_active=True)
-            .filter(Q(name__icontains=query) | Q(location__icontains=query) | Q(bio__icontains=query))
-            .order_by('-is_verified', 'name')[:12]
-        )
-        products = (
-            Product.objects.filter(is_active=True, store__is_active=True)
-            .filter(Q(name__icontains=query) | Q(description__icontains=query))
-            .select_related('store')
-            .order_by('-created_at')[:24]
-        )
-        posts = (
-            _post_queryset().filter(
-                Q(caption__icontains=query)
-                | Q(store__name__icontains=query)
-                | Q(post_products__product__name__icontains=query)
-            ).distinct()[:24]
-        )
-
-    request.seo = {
-        'title': f'Tafuta {query} — Nunua Kwangu' if query else 'Tafuta — Nunua Kwangu',
-        'description': 'Tafuta bidhaa, maduka na posts kwenye Nunua Kwangu.',
-        'og_type': 'website',
-        'robots': 'noindex, follow' if query else 'index, follow',
-    }
-
-    return render(request, 'feed/search.html', {
-        'query': query,
-        'stores': stores,
-        'products': products,
-        'posts': posts,
-        'feed_title': 'Tafuta',
-    })
+        target = f'{target}?{query}'
+    return HttpResponsePermanentRedirect(target)
 
 
 def _json_login_required(request):

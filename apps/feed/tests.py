@@ -110,8 +110,18 @@ class ExploreAndSearchTests(FeedTestBase):
         response = self.client.get(reverse('feed:explore'), {'category': 'Viatu'})
         self.assertNotContains(response, 'Shati la Kitenge')
 
-    def test_search_finds_product_and_store(self):
+    def test_search_redirects_to_explore(self):
         response = self.client.get(reverse('feed:search'), {'q': 'kitenge'})
+        self.assertRedirects(
+            response,
+            f"{reverse('feed:explore')}?q=kitenge",
+            status_code=301,
+            fetch_redirect_response=False,
+        )
+
+    def test_explore_searches_products_stores_and_posts(self):
+        response = self.client.get(reverse('feed:explore'), {'q': 'kitenge'})
+        self.assertEqual(response.status_code, 200)
         self.assertContains(response, 'Shati la Kitenge')
         self.assertContains(response, 'Juma Fashions')
 
