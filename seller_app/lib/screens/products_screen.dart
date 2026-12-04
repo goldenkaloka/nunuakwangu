@@ -5,6 +5,7 @@ import '../data/seller_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/nk_button.dart';
+import '../widgets/responsive.dart';
 import '../widgets/sheets.dart';
 
 class ProductsScreen extends StatefulWidget {
@@ -39,116 +40,126 @@ class _ProductsScreenState extends State<ProductsScreen> {
         return RefreshIndicator(
           color: NK.green,
           onRefresh: widget.state.load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-            children: [
-            ScreenHeader(
-              eyebrow: 'Bidhaa',
-              title: 'Bidhaa zako',
-              trailing: Row(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  NkRoundButton(
-                    icon: Icons.campaign_outlined,
-                    onPressed: () => showBannersSheet(context, widget.state),
-                  ),
-                  const SizedBox(width: 8),
-                  NkRoundButton(
-                    icon: Icons.add_rounded,
-                    onPressed: () => showProductSheet(context, widget.state),
-                  ),
-                ],
-              ),
-            ),
-            TextField(
-              controller: _search,
-              onChanged: (_) => setState(() {}),
-              style: const TextStyle(fontSize: 12.5),
-              decoration: InputDecoration(
-                hintText: 'Tafuta bidhaa...',
-                hintStyle: const TextStyle(fontSize: 12.5, color: NK.muted),
-                prefixIcon: const Icon(Icons.search_rounded, size: 19),
-                prefixIconColor: NK.muted,
-                filled: true,
-                fillColor: Colors.white,
-                contentPadding: const EdgeInsets.symmetric(vertical: 13),
-                enabledBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(NK.radiusSm),
-                  borderSide: const BorderSide(color: NK.line),
-                ),
-                focusedBorder: OutlineInputBorder(
-                  borderRadius: BorderRadius.circular(NK.radiusSm),
-                  borderSide: const BorderSide(color: NK.green, width: 1.4),
-                ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            Align(
-              alignment: Alignment.centerRight,
-              child: TextButton.icon(
-                onPressed: () => showCategoriesSheet(context, widget.state),
-                icon: const Icon(
-                  Icons.sell_outlined,
-                  size: 16,
-                  color: NK.green2,
-                ),
-                label: Text(
-                  'Kategoria (${widget.state.categories.length})',
-                  style: const TextStyle(
-                    fontSize: 11.5,
-                    fontWeight: FontWeight.w700,
-                    color: NK.green2,
+          child: NkContent(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: NkResponsive.pagePadding(context),
+              children: [
+                ScreenHeader(
+                  eyebrow: 'Bidhaa',
+                  title: 'Bidhaa zako',
+                  trailing: Row(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      NkRoundButton(
+                        icon: Icons.campaign_outlined,
+                        onPressed: () =>
+                            showBannersSheet(context, widget.state),
+                      ),
+                      const SizedBox(width: 8),
+                      NkRoundButton(
+                        icon: Icons.add_rounded,
+                        onPressed: () =>
+                            showProductSheet(context, widget.state),
+                      ),
+                    ],
                   ),
                 ),
-              ),
-            ),
-            const SizedBox(height: 4),
-            if (products.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 40),
-                child: Center(
+                TextField(
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                  style: const TextStyle(fontSize: 12.5),
+                  decoration: InputDecoration(
+                    hintText: 'Tafuta bidhaa...',
+                    hintStyle:
+                        const TextStyle(fontSize: 12.5, color: NK.muted),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                    prefixIconColor: NK.muted,
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 13),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(NK.radiusSm),
+                      borderSide: const BorderSide(color: NK.line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(NK.radiusSm),
+                      borderSide:
+                          const BorderSide(color: NK.green, width: 1.4),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                Align(
+                  alignment: Alignment.centerRight,
+                  child: TextButton.icon(
+                    onPressed: () =>
+                        showCategoriesSheet(context, widget.state),
+                    icon: const Icon(
+                      Icons.sell_outlined,
+                      size: 16,
+                      color: NK.green2,
+                    ),
+                    label: Text(
+                      'Kategoria (${widget.state.categories.length})',
+                      style: const TextStyle(
+                        fontSize: 11.5,
+                        fontWeight: FontWeight.w700,
+                        color: NK.green2,
+                      ),
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 4),
+                if (products.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 40),
+                    child: Center(
+                      child: Text(
+                        'Hakuna bidhaa inayolingana.',
+                        style: TextStyle(fontSize: 12, color: NK.muted),
+                      ),
+                    ),
+                  )
+                else
+                  GridView.builder(
+                    shrinkWrap: true,
+                    physics: const NeverScrollableScrollPhysics(),
+                    itemCount: products.length,
+                    gridDelegate:
+                        const SliverGridDelegateWithMaxCrossAxisExtent(
+                      maxCrossAxisExtent: 210,
+                      mainAxisSpacing: 10,
+                      crossAxisSpacing: 10,
+                      childAspectRatio: 0.84,
+                    ),
+                    itemBuilder: (context, index) => _ProductCard(
+                      product: products[index],
+                      onTap: () => showProductDetailSheet(
+                        context,
+                        widget.state,
+                        products[index],
+                      ),
+                    ),
+                  ),
+                const SizedBox(height: 12),
+                Center(
                   child: Text(
-                    'Hakuna bidhaa inayolingana.',
-                    style: TextStyle(fontSize: 12, color: NK.muted),
+                    '${widget.state.products.length} bidhaa · '
+                    '$hidden zimezimwa',
+                    style:
+                        const TextStyle(fontSize: 10.5, color: NK.muted),
                   ),
                 ),
-              )
-            else
-              GridView.builder(
-                shrinkWrap: true,
-                physics: const NeverScrollableScrollPhysics(),
-                itemCount: products.length,
-                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                  crossAxisCount: 2,
-                  mainAxisSpacing: 10,
-                  crossAxisSpacing: 10,
-                  childAspectRatio: 0.84,
-                ),
-                itemBuilder: (context, index) => _ProductCard(
-                  product: products[index],
-                  onTap: () => showProductDetailSheet(
-                    context,
-                    widget.state,
-                    products[index],
+                const SizedBox(height: 4),
+                const Center(
+                  child: Text(
+                    'Gusa bidhaa kuona maelezo, kuhariri au kushiriki.',
+                    style: TextStyle(fontSize: 10.5, color: NK.muted),
                   ),
                 ),
-              ),
-            const SizedBox(height: 12),
-            Center(
-              child: Text(
-                '${widget.state.products.length} bidhaa · $hidden zimezimwa',
-                style: const TextStyle(fontSize: 10.5, color: NK.muted),
-              ),
+              ],
             ),
-            const SizedBox(height: 4),
-            const Center(
-              child: Text(
-                'Gusa bidhaa kuona maelezo, kuhariri au kushiriki.',
-                style: TextStyle(fontSize: 10.5, color: NK.muted),
-              ),
-            ),
-          ],
           ),
         );
       },

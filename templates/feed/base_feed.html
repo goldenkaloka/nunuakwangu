@@ -1,0 +1,115 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block html_lang %}sw{% endblock %}
+
+{% block extra_head %}
+<style>
+    .nk-feed-shell { max-width: 640px; }
+    @media (min-width: 1024px) { .nk-feed-shell { max-width: 680px; } }
+    .nk-caption {
+        display: -webkit-box;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        overflow: hidden;
+    }
+    .nk-caption.is-open {
+        display: block;
+        -webkit-line-clamp: unset;
+        overflow: visible;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="min-h-full flex flex-col">
+    <header class="sticky top-0 z-40 border-b border-brand-line bg-[#f7f7ef]/95 backdrop-blur">
+        <div class="mx-auto flex h-14 max-w-5xl items-center gap-3 px-3 sm:px-5">
+            <a href="{% url 'feed:home' %}" class="flex shrink-0 items-center gap-2">
+                <span class="flex h-9 w-9 items-center justify-center rounded-2xl bg-[#073b35]">
+                    <img src="{% static 'pwa/icon-192.png' %}" alt="" class="h-6 w-6 rounded-lg object-cover">
+                </span>
+                <span class="hidden font-display text-xl font-extrabold tracking-tight text-[#073b35] sm:block">
+                    Nunua Kwangu
+                </span>
+            </a>
+
+            <form action="{% url 'feed:search' %}" method="get" class="relative min-w-0 flex-1">
+                <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="11" cy="11" r="7"></circle>
+                    <path stroke-linecap="round" d="m20 20-3.5-3.5"></path>
+                </svg>
+                <input type="search" name="q" value="{{ query|default:'' }}" placeholder="Tafuta bidhaa au duka..."
+                       class="w-full rounded-full border border-brand-line bg-white py-2 pl-9 pr-3 text-sm outline-none focus:border-[#073b35] focus:ring-2 focus:ring-[#073b35]/15">
+            </form>
+
+            <nav class="hidden items-center gap-1 md:flex">
+                <a href="{% url 'feed:explore' %}" class="rounded-full px-3 py-2 text-sm font-bold text-slate-700 hover:bg-white hover:text-[#073b35]">Gundua</a>
+                {% if user_store %}
+                <a href="{% url 'dashboard:overview' %}" class="rounded-full px-3 py-2 text-sm font-bold text-slate-700 hover:bg-white hover:text-[#073b35]">Dashibodi</a>
+                {% else %}
+                <a href="{% url 'landing' %}" class="rounded-full px-3 py-2 text-sm font-bold text-slate-700 hover:bg-white hover:text-[#073b35]">Uza</a>
+                {% endif %}
+            </nav>
+
+            {% if user.is_authenticated %}
+            <a href="{% url 'dashboard:overview' %}" class="flex h-9 w-9 shrink-0 items-center justify-center overflow-hidden rounded-full border border-brand-line bg-white text-sm font-extrabold text-[#073b35]" title="Akaunti yako">
+                {% if user_store.logo %}
+                <img src="{{ user_store.logo.url }}" alt="" class="h-full w-full object-cover">
+                {% else %}
+                {{ user.username|first|upper }}
+                {% endif %}
+            </a>
+            {% else %}
+            <a href="{% url 'accounts:login' %}" class="shrink-0 rounded-full border border-brand-line bg-white px-3.5 py-2 text-xs font-extrabold text-[#073b35] hover:bg-[#eaf1e2]">Ingia</a>
+            {% endif %}
+        </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-5xl flex-1 px-0 pb-24 sm:px-5 sm:pb-10">
+        {% block feed_content %}{% endblock %}
+    </main>
+
+    <nav class="fixed inset-x-0 bottom-0 z-40 border-t border-brand-line bg-white/95 backdrop-blur md:hidden">
+        <div class="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
+            <a href="{% url 'feed:home' %}" class="flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-[10px] font-bold {% if feed_title == 'Nyumbani' %}text-[#073b35]{% else %}text-slate-500{% endif %}">
+                <svg class="h-6 w-6" fill="{% if feed_title == 'Nyumbani' %}currentColor{% else %}none{% endif %}" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M3 10.5 12 3l9 7.5V21a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z"/></svg>
+                Nyumbani
+            </a>
+            <a href="{% url 'feed:explore' %}" class="flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-[10px] font-bold {% if feed_title == 'Gundua' %}text-[#073b35]{% else %}text-slate-500{% endif %}">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+                Gundua
+            </a>
+            <a href="{% url 'feed:search' %}" class="flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-[10px] font-bold {% if feed_title == 'Tafuta' %}text-[#073b35]{% else %}text-slate-500{% endif %}">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" d="M4 7h16M4 12h16M4 17h10"/></svg>
+                Tafuta
+            </a>
+            {% if user_store %}
+            <a href="{% url 'dashboard:overview' %}" class="flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-[10px] font-bold text-slate-500">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 21V8l8-5 8 5v13M9 21v-7h6v7"/></svg>
+                Duka
+            </a>
+            {% else %}
+            <a href="{% url 'landing' %}" class="flex flex-col items-center gap-0.5 rounded-xl px-4 py-1.5 text-[10px] font-bold text-slate-500">
+                <svg class="h-6 w-6" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16l-1.5 13h-13z"/><path stroke-linecap="round" d="M8.5 7a3.5 3.5 0 0 1 7 0"/></svg>
+                Uza
+            </a>
+            {% endif %}
+        </div>
+    </nav>
+</div>
+
+<script>
+(function () {
+    document.querySelectorAll('[data-nk-more]').forEach(function (btn) {
+        var target = document.getElementById(btn.getAttribute('data-nk-more'));
+        if (!target) return;
+        btn.addEventListener('click', function () {
+            var open = target.classList.toggle('is-open');
+            btn.textContent = open ? 'Punguza' : 'Zaidi';
+            btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+        });
+    });
+})();
+</script>
+{% endblock %}

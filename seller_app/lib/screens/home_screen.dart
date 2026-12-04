@@ -5,6 +5,7 @@ import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/nk_button.dart';
 import '../widgets/order_card.dart';
+import '../widgets/responsive.dart';
 import '../widgets/share_sheet.dart';
 import '../widgets/sheets.dart';
 
@@ -19,21 +20,10 @@ class HomeScreen extends StatelessWidget {
       listenable: state,
       builder: (context, _) {
         final remaining = state.goalTarget - state.goalDone;
-        return RefreshIndicator(
-          color: NK.green,
-          onRefresh: state.load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-            children: [
-            ScreenHeader(
-              eyebrow: todayEyebrow(DateTime.now()),
-              title: 'Habari, ${state.sellerFirstName}',
-            ),
-            _AnalyticsBanner(state: state),
-            const SizedBox(height: 12),
-            _GoalCard(state: state, remaining: remaining),
-            const SizedBox(height: 12),
+
+        final actions = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             Row(
               children: [
                 Expanded(
@@ -64,6 +54,12 @@ class HomeScreen extends StatelessWidget {
               height: 42,
               onPressed: () => showBannersSheet(context, state),
             ),
+          ],
+        );
+
+        final recentOrders = Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
             const SectionLabel('Oda za karibuni'),
             if (state.orders.where((o) => o.open).isEmpty)
               const Padding(
@@ -86,7 +82,74 @@ class HomeScreen extends StatelessWidget {
                 ),
                 const SizedBox(height: 9),
               ],
-            ],
+          ],
+        );
+
+        return RefreshIndicator(
+          color: NK.green,
+          onRefresh: state.load,
+          child: NkContent(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: NkResponsive.pagePadding(context),
+              children: [
+                ScreenHeader(
+                  eyebrow: todayEyebrow(DateTime.now()),
+                  title: 'Habari, ${state.sellerFirstName}',
+                ),
+                LayoutBuilder(
+                  builder: (context, constraints) {
+                    final analytics = _AnalyticsBanner(state: state);
+                    final goal = _GoalCard(state: state, remaining: remaining);
+
+                    if (constraints.maxWidth <
+                        NkResponsive.twoPaneBreakpoint) {
+                      return Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          analytics,
+                          const SizedBox(height: 12),
+                          goal,
+                          const SizedBox(height: 12),
+                          actions,
+                          const SizedBox(height: 12),
+                          recentOrders,
+                        ],
+                      );
+                    }
+
+                    return Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Expanded(
+                          flex: 3,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              analytics,
+                              const SizedBox(height: 12),
+                              goal,
+                            ],
+                          ),
+                        ),
+                        const SizedBox(width: 20),
+                        Expanded(
+                          flex: 2,
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.stretch,
+                            children: [
+                              actions,
+                              const SizedBox(height: 8),
+                              recentOrders,
+                            ],
+                          ),
+                        ),
+                      ],
+                    );
+                  },
+                ),
+              ],
+            ),
           ),
         );
       },

@@ -1,0 +1,66 @@
+{% extends 'feed/base_feed.html' %}
+
+{% block title %}Gundua bidhaa — Nunua Kwangu{% endblock %}
+
+{% block feed_content %}
+<div class="px-4 pt-5 sm:px-0">
+    <div class="flex flex-wrap items-end justify-between gap-3">
+        <div>
+            <h1 class="font-display text-3xl font-extrabold text-[#073b35]">Gundua</h1>
+            <p class="mt-1 text-sm text-slate-600">Bidhaa mpya kutoka maduka ya Tanzania.</p>
+        </div>
+        <a href="{% url 'feed:home' %}" class="text-xs font-extrabold text-[#073b35] hover:underline">&larr; Nyumbani</a>
+    </div>
+
+    <form method="get" class="mt-4 flex flex-col gap-2 sm:flex-row">
+        <div class="relative flex-1">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="q" value="{{ query }}" placeholder="Tafuta bidhaa, duka au maelezo..."
+                   class="w-full rounded-full border border-brand-line bg-white py-2.5 pl-9 pr-3 text-sm outline-none focus:border-[#073b35] focus:ring-2 focus:ring-[#073b35]/15">
+        </div>
+        <input type="text" name="region" value="{{ region }}" placeholder="Mkoa / eneo"
+               class="rounded-full border border-brand-line bg-white px-4 py-2.5 text-sm outline-none focus:border-[#073b35] sm:w-44">
+        {% if category %}<input type="hidden" name="category" value="{{ category }}">{% endif %}
+        <button type="submit" class="rounded-full bg-[#073b35] px-5 py-2.5 text-sm font-extrabold text-white hover:bg-[#052e29]">Tafuta</button>
+    </form>
+
+    {% if categories %}
+    <div class="no-scrollbar -mx-4 mt-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
+        <a href="{% url 'feed:explore' %}{% if region %}?region={{ region|urlencode }}{% endif %}"
+           class="shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold {% if not category %}border-[#073b35] bg-[#073b35] text-white{% else %}border-brand-line bg-white text-slate-700{% endif %}">Zote</a>
+        {% for item in categories %}
+        <a href="{% url 'feed:explore' %}?category={{ item.name|urlencode }}{% if region %}&region={{ region|urlencode }}{% endif %}"
+           class="shrink-0 rounded-full border px-3.5 py-1.5 text-xs font-bold {% if category == item.name %}border-[#073b35] bg-[#073b35] text-white{% else %}border-brand-line bg-white text-slate-700{% endif %}">{{ item.name }}</a>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    {% if page.object_list %}
+    <div class="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
+        {% for post in page.object_list %}
+            {% include 'feed/partials/post_tile.html' with post=post %}
+        {% endfor %}
+    </div>
+
+    {% if page.has_other_pages %}
+    <div class="flex items-center justify-center gap-3 py-8">
+        {% if page.has_previous %}
+        <a href="?page={{ page.previous_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&category={{ category|urlencode }}{% endif %}{% if region %}&region={{ region|urlencode }}{% endif %}"
+           class="rounded-full border border-brand-line bg-white px-4 py-2 text-xs font-extrabold text-[#073b35]">Nyuma</a>
+        {% endif %}
+        <span class="text-xs font-bold text-slate-400">{{ page.number }} / {{ page.paginator.num_pages }}</span>
+        {% if page.has_next %}
+        <a href="?page={{ page.next_page_number }}{% if query %}&q={{ query|urlencode }}{% endif %}{% if category %}&category={{ category|urlencode }}{% endif %}{% if region %}&region={{ region|urlencode }}{% endif %}"
+           class="rounded-full border border-brand-line bg-white px-4 py-2 text-xs font-extrabold text-[#073b35]">Zaidi</a>
+        {% endif %}
+    </div>
+    {% endif %}
+    {% else %}
+    <div class="mt-8 rounded-3xl border border-dashed border-brand-line bg-white px-6 py-12 text-center">
+        <p class="font-display text-2xl font-extrabold text-[#073b35]">Hakuna bidhaa zilizopatikana</p>
+        <p class="mx-auto mt-2 max-w-sm text-sm text-slate-600">Jaribu neno lingine, au chunguza kategoria zote.</p>
+        <a href="{% url 'feed:explore' %}" class="mt-5 inline-flex rounded-full bg-[#073b35] px-5 py-2.5 text-sm font-extrabold text-white">Onyesha zote</a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

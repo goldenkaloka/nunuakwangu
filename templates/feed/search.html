@@ -1,0 +1,90 @@
+{% extends 'feed/base_feed.html' %}
+{% load feed_extras %}
+
+{% block title %}Tafuta — Nunua Kwangu{% endblock %}
+
+{% block feed_content %}
+<div class="mx-auto w-full max-w-4xl px-4 pt-5 sm:px-0">
+    <h1 class="font-display text-3xl font-extrabold text-[#073b35]">Tafuta</h1>
+    <p class="mt-1 text-sm text-slate-600">Bidhaa, maduka na posts zote mahali pamoja.</p>
+
+    <form method="get" class="mt-4 flex gap-2">
+        <div class="relative min-w-0 flex-1">
+            <svg class="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+            <input type="search" name="q" value="{{ query }}" autofocus placeholder="Mfano: shati, viatu, Kariakoo..."
+                   class="w-full rounded-full border border-brand-line bg-white py-3 pl-9 pr-3 text-sm outline-none focus:border-[#073b35] focus:ring-2 focus:ring-[#073b35]/15">
+        </div>
+        <button type="submit" class="rounded-full bg-[#073b35] px-5 py-3 text-sm font-extrabold text-white hover:bg-[#052e29]">Tafuta</button>
+    </form>
+
+    {% if not query %}
+    <div class="mt-8 rounded-3xl border border-dashed border-brand-line bg-white px-6 py-12 text-center">
+        <div class="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#eaf1e2] text-[#073b35]">
+            <svg class="h-7 w-7" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="m20 20-3.5-3.5"/></svg>
+        </div>
+        <p class="mt-4 font-display text-2xl font-extrabold text-[#073b35]">Unatafuta nini leo?</p>
+        <p class="mx-auto mt-2 max-w-sm text-sm text-slate-600">Andika jina la bidhaa, duka, au eneo — tutakuletea matokeo haraka.</p>
+    </div>
+    {% else %}
+    <p class="mt-4 text-xs font-bold text-slate-500">Matokeo ya &ldquo;{{ query }}&rdquo;</p>
+
+    {% if stores %}
+    <section class="mt-6">
+        <h2 class="font-display text-xl font-extrabold text-[#073b35]">Maduka</h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            {% for store in stores %}
+            <a href="{% url 'storefront:store_home' store.slug %}" class="flex items-center gap-3 rounded-2xl border border-brand-line bg-white p-3 hover:border-[#073b35]">
+                <span class="flex h-12 w-12 shrink-0 items-center justify-center overflow-hidden rounded-full bg-[#eaf1e2] text-sm font-extrabold text-[#073b35]">
+                    {% if store.logo %}<img src="{{ store.logo.url }}" alt="" class="h-full w-full object-cover">{% else %}{{ store.name|first|upper }}{% endif %}
+                </span>
+                <span class="min-w-0">
+                    <span class="block truncate text-sm font-extrabold text-slate-900">{{ store.name }}</span>
+                    <span class="block truncate text-[11px] text-slate-500">{{ store.location|default:'Tanzania' }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if posts %}
+    <section class="mt-6">
+        <h2 class="font-display text-xl font-extrabold text-[#073b35]">Posts</h2>
+        <div class="mt-3 grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {% for post in posts %}
+                {% include 'feed/partials/post_tile.html' with post=post %}
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if products %}
+    <section class="mt-6">
+        <h2 class="font-display text-xl font-extrabold text-[#073b35]">Bidhaa</h2>
+        <div class="mt-3 grid gap-3 sm:grid-cols-2">
+            {% for product in products %}
+            <a href="{{ product.get_absolute_url }}?src=search" class="flex items-center gap-3 rounded-2xl border border-brand-line bg-white p-3 hover:border-[#073b35]">
+                <span class="flex h-16 w-16 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[#eaf1e2] text-lg font-black text-[#073b35]/40">
+                    {% if product.main_image %}<img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="h-full w-full object-cover" loading="lazy">{% else %}{{ product.name|first|upper }}{% endif %}
+                </span>
+                <span class="min-w-0 flex-1">
+                    <span class="block truncate text-sm font-extrabold text-slate-900">{{ product.name }}</span>
+                    <span class="block truncate text-[11px] font-semibold text-slate-500">{{ product.store.name }}</span>
+                    <span class="mt-0.5 block font-display text-base font-extrabold text-[#073b35]">TZS {{ product.final_price|nk_price }}</span>
+                </span>
+            </a>
+            {% endfor %}
+        </div>
+    </section>
+    {% endif %}
+
+    {% if not stores and not posts and not products %}
+    <div class="mt-8 rounded-3xl border border-dashed border-brand-line bg-white px-6 py-12 text-center">
+        <p class="font-display text-2xl font-extrabold text-[#073b35]">Hakuna matokeo</p>
+        <p class="mx-auto mt-2 max-w-sm text-sm text-slate-600">Jaribu neno lingine au chunguza kategoria zote.</p>
+        <a href="{% url 'feed:explore' %}" class="mt-5 inline-flex rounded-full bg-[#073b35] px-5 py-2.5 text-sm font-extrabold text-white">Gundua bidhaa</a>
+    </div>
+    {% endif %}
+    {% endif %}
+</div>
+{% endblock %}

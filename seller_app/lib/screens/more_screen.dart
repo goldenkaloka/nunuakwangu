@@ -7,6 +7,7 @@ import '../data/seller_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/nk_button.dart';
+import '../widgets/responsive.dart';
 import '../widgets/sheets.dart';
 
 class MoreScreen extends StatelessWidget {
@@ -77,10 +78,12 @@ class MoreScreen extends StatelessWidget {
     return ListenableBuilder(
       listenable: state,
       builder: (context, _) {
-        return ListView(
-          padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-          children: [
-            const ScreenHeader(eyebrow: 'Zaidi', title: 'Zaidi'),
+        return NkContent(
+          maxWidth: 760,
+          child: ListView(
+            padding: NkResponsive.pagePadding(context),
+            children: [
+              const ScreenHeader(eyebrow: 'Zaidi', title: 'Zaidi'),
             NkCard(
               padding: const EdgeInsets.all(12),
               child: Row(
@@ -311,6 +314,7 @@ class MoreScreen extends StatelessWidget {
               ),
             ),
           ],
+          ),
         );
       },
     );

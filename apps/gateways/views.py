@@ -144,6 +144,14 @@ def _handle_wisopay_payout_event(data):
     new_status = WisoPayGateway.PAYOUT_STATUS_MAP.get(
         str(data.get('status', '')).upper(), ''
     )
+
+    if new_status == 'failed' and payout.status in ('processing', 'completed'):
+        # Pesa haijafika kwa muuzaji: fungua oda tena ili zilipwe.
+        from apps.orders.services import fail_store_payout
+
+        fail_store_payout(payout, reason=data.get('failure_reason') or 'payout.failed')
+        return payout
+
     if new_status and payout.status != new_status:
         payout.status = new_status
         if new_status in ('completed', 'failed'):

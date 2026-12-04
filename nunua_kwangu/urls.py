@@ -73,7 +73,7 @@ def landing_page(request):
             'Nunua Kwangu puts your whole shop on one permanent link, with payment held until the '
             'buyer confirms receipt.'
         ),
-        'canonical': f'{base}/',
+        'canonical': f'{base}/kwa-wauzaji/',
         'og_type': 'website',
     }
     structured_data = json_ld({
@@ -119,8 +119,9 @@ urlpatterns = [
     # 3. SELLER DASHBOARD (PWA)
     path('dashboard/', include('apps.dashboard.urls', namespace='dashboard')),
 
-    # 4. PLATFORM LANDING PAGE + POLICIES
-    path('', landing_page, name='landing'),
+    # 4. PUBLIC SOCIAL COMMERCE FEED (homepage) + SELLER LANDING + POLICIES
+    path('', include('apps.feed.urls', namespace='feed')),
+    path('kwa-wauzaji/', landing_page, name='landing'),
     path('privacy/', privacy_view, name='privacy'),
     path('terms/', terms_view, name='terms'),
     path('returns/', returns_view, name='returns'),

@@ -1,0 +1,155 @@
+{% extends 'base.html' %}
+{% load feed_extras %}
+
+{% block title %}{% if product %}{{ product.name }}{% else %}{{ store.name }}{% endif %} — {{ store.name }}{% endblock %}
+
+{% block content %}
+<div class="min-h-screen bg-white text-[#102f2b] flex flex-col"
+     x-data="{
+        csrf: '{{ csrf_token }}',
+        cartCount: {{ cart|length }},
+        cartTotal: {{ cart.get_total_price|default:0 }},
+        searchOpen: false,
+        busy: false,
+        buyNow() {
+            if (this.busy) return;
+            this.busy = true;
+            const formData = new FormData();
+            formData.append('quantity', 1);
+            fetch('/store/{{ store.slug }}/cart/add/{{ product.id }}/?ajax=1', {
+                method: 'POST',
+                headers: {
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'X-CSRFToken': this.csrf
+                },
+                body: formData
+            })
+            .then(res => res.json())
+            .then(data => {
+                if (data.status === 'error') {
+                    this.busy = false;
+                    alert(data.message || 'Imeshindikana kuongeza bidhaa kwenye kapu.');
+                    return;
+                }
+                window.location.href = '{% url 'storefront:checkout' store.slug %}';
+            })
+            .catch(() => {
+                this.busy = false;
+                alert('Imeshindikana kuendelea. Tafadhali jaribu tena.');
+            });
+        }
+     }">
+
+    {% include 'storefront/partials/brand_header.html' %}
+
+    <main class="flex-1 w-full">
+        <div class="max-w-6xl mx-auto px-5 sm:px-8 pt-6 sm:pt-8">
+            <nav aria-label="Breadcrumb" class="flex items-center gap-1.5 text-[11px] text-slate-400">
+                <a href="{% url 'storefront:store_home' store.slug %}" class="hover:text-slate-700">{{ store.name }}</a>
+                {% if product.category %}
+                <span aria-hidden="true">/</span>
+                <a href="{% url 'storefront:store_home' store.slug %}?cat={{ product.category.slug }}" class="hover:text-slate-700">{{ product.category.name }}</a>
+                {% endif %}
+                <span aria-hidden="true">/</span>
+                <span class="text-slate-600 truncate max-w-[45vw]">{% if product %}{{ product.name }}{% else %}{{ store.name }}{% endif %}</span>
+            </nav>
+
+            <header class="pt-8 sm:pt-12 pb-8 sm:pb-10 text-center max-w-3xl mx-auto">
+                {% if product.category %}
+                <p class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{{ product.category.name }}</p>
+                {% endif %}
+                <h1 class="mt-3 text-3xl sm:text-5xl lg:text-6xl font-semibold tracking-[-0.035em] leading-[1.05] text-slate-950">
+                    {% if product %}{{ product.name }}{% else %}{{ store.name }}{% endif %}
+                </h1>
+                {% if product %}
+                <p class="mt-4 text-lg sm:text-2xl text-slate-600">
+                    TZS {{ product.final_price|nk_price }}
+                    {% if product.has_discount %}<span class="ml-2 text-sm sm:text-base text-slate-400 line-through">TZS {{ product.price|nk_price }}</span>{% endif %}
+                </p>
+                <p class="mt-2 text-xs sm:text-sm text-slate-500">
+                    {% if product.in_stock %}Ipo stoo &middot; zimebaki {{ product.stock }}{% else %}Imeisha stoo{% endif %}
+                </p>
+                {% endif %}
+            </header>
+        </div>
+
+        {% with media=post.primary_media %}
+        <div class="max-w-6xl mx-auto px-4 sm:px-6">
+            <div class="relative rounded-3xl overflow-hidden bg-[#f5f5f7] aspect-square sm:aspect-[4/3] lg:aspect-[16/10]">
+                {% if media and media.image %}
+                <img src="{{ media.image.url }}" alt="{{ product.name|default:store.name }}" class="w-full h-full object-cover">
+                {% elif product and product.main_image %}
+                <img src="{{ product.main_image.url }}" alt="{{ product.name }}" class="w-full h-full object-cover">
+                {% else %}
+                <div class="w-full h-full flex items-center justify-center text-slate-300">
+                    <svg class="w-16 h-16" fill="none" stroke="currentColor" stroke-width="1.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg>
+                </div>
+                {% endif %}
+                {% if product and not product.in_stock %}
+                <div class="absolute inset-0 bg-white/60 flex items-center justify-center text-slate-950 text-[11px] font-medium uppercase tracking-[0.18em]">Imeisha stoo</div>
+                {% endif %}
+            </div>
+        </div>
+        {% endwith %}
+
+        <div class="max-w-xl mx-auto px-5 sm:px-8 py-10 sm:py-14 text-center space-y-3">
+            {% if product %}
+                {% if product.in_stock %}
+                <button type="button" @click="buyNow()" :disabled="busy"
+                        class="w-full py-3.5 rounded-full bg-[#073b35] text-white text-sm font-medium hover:bg-[#052e29] transition active:scale-[0.99] disabled:opacity-60">
+                    <span x-show="!busy">Nunua sasa</span>
+                    <span x-show="busy" x-cloak>Inafungua malipo...</span>
+                </button>
+                {% else %}
+                <button disabled class="w-full py-3.5 rounded-full bg-slate-100 text-slate-400 text-sm font-medium cursor-not-allowed">
+                    Bidhaa hii imeisha stoo
+                </button>
+                {% endif %}
+                <a href="{% url 'storefront:store_home' store.slug %}"
+                   class="block w-full py-3.5 rounded-full border border-slate-300 text-slate-950 text-sm font-medium hover:border-slate-950 transition active:scale-[0.99]">
+                    Tembelea duka
+                </a>
+                {% if store.whatsapp_number %}
+                <a href="https://wa.me/{{ store.whatsapp_number }}?text=Habari%20{{ store.name }},%20ninavutiwa%20na%20bidhaa%20hii:%20{{ product.name|urlencode }}%20(Bei:%20TZS%20{{ product.final_price|floatformat:0 }})"
+                   target="_blank" rel="noopener"
+                   class="inline-flex items-center gap-1.5 pt-2 text-sm font-medium text-[#0066cc] hover:underline">
+                    Uliza kuhusu bidhaa hii <span aria-hidden="true">&rsaquo;</span>
+                </a>
+                {% endif %}
+            {% else %}
+                <a href="{% url 'storefront:store_home' store.slug %}"
+                   class="block w-full py-3.5 rounded-full bg-[#073b35] text-white text-sm font-medium hover:bg-[#052e29] transition">
+                    Tembelea duka
+                </a>
+            {% endif %}
+        </div>
+
+        {% if post.caption %}
+        <div class="max-w-2xl mx-auto px-5 sm:px-8 pb-12 sm:pb-16">
+            <div class="border-t border-black/[0.06] pt-8 sm:pt-10">
+                <h2 class="text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">Maelezo</h2>
+                <p class="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed whitespace-pre-line">{{ post.caption }}</p>
+            </div>
+        </div>
+        {% endif %}
+
+        {% if related_products %}
+        <section aria-label="Bidhaa nyingine" class="bg-[#f5f5f7]">
+            <div class="max-w-6xl mx-auto px-4 sm:px-6 py-14 sm:py-20">
+                <div class="flex items-end justify-between gap-4">
+                    <h2 class="text-2xl sm:text-4xl font-semibold tracking-[-0.03em] text-slate-950">Bidhaa nyingine.</h2>
+                    <a href="{% url 'storefront:store_home' store.slug %}" class="text-sm font-medium text-[#0066cc] hover:underline whitespace-nowrap pb-1">
+                        Zote <span aria-hidden="true">&rsaquo;</span>
+                    </a>
+                </div>
+                <div class="mt-8 sm:mt-10">
+                    {% include 'storefront/partials/brand_grid.html' with grid_products=related_products %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </main>
+
+    {% include 'storefront/partials/brand_footer.html' %}
+</div>
+{% endblock %}

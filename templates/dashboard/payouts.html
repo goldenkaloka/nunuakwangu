@@ -10,7 +10,7 @@
         <div>
             <h2 class="text-2xl font-black text-slate-900 tracking-tight">Waleti & Malipo ya Mauzo</h2>
             <p class="text-xs text-slate-500 font-medium mt-0.5">
-                Nunua Kwangu hukata tozo nafuu ya <span class="font-bold text-slate-800">asilimia 1.5% tu</span> kwa mauzo yaliyokamilika. Malipo hutumwa moja kwa moja kila siku jioni.
+                Toa kuanzia <span class="font-bold text-slate-800">TZS {{ minimum_payout|floatformat:0 }}</span>. Usipotoa, malipo yanatumwa kiotomatiki saa 6:00 mchana na 6:00 usiku.
             </p>        </div>
 
         {% if can_request_payout %}
@@ -19,9 +19,19 @@
             <input type="hidden" name="action" value="request_payout">
             <button type="submit" class="inline-flex items-center space-x-2 px-5 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-black rounded-full shadow-sm transition active:scale-95">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
-                <span>Tuma Malipo Sasa (Disburse)</span>
+                <span>Toa TZS {{ available_balance|floatformat:0 }}</span>
             </button>
         </form>
+        {% else %}
+        <div class="text-right">
+            <span class="inline-flex items-center px-3 py-2 bg-slate-100 text-slate-600 text-[11px] font-bold rounded-full">
+                {% if pending_payout %}
+                    Malipo {{ pending_payout.payout_reference }} yanasindikwa
+                {% else %}
+                    Bado TZS {{ minimum_payout|floatformat:0 }} — una TZS {{ available_balance|floatformat:0 }}
+                {% endif %}
+            </span>
+        </div>
         {% endif %}
     </div>
 
@@ -31,8 +41,9 @@
             %
         </div>
         <div class="text-xs text-amber-900 leading-relaxed">
-            <strong class="font-extrabold">Mfumo wa Malipo ya Pamoja (1.5% Bulk Settlement):</strong>
-            Mteja akilipia oda mtandaoni kwa M-Pesa, Tigo Pesa au Airtel Money, fedha hukusanywa salama. Mfumo hukata tozo ya <span class="font-black text-slate-900">1.5% pekee</span>, na salio lako lililosalia (98.5%) hutumwa kila siku jioni moja kwa moja kwenye namba yako ya Lipa Namba au namba ya simu.
+            <strong class="font-extrabold">Malipo kwa Simu (Mobile Money):</strong>
+            Mteja akilipia oda mtandaoni, fedha hukusanywa salama. Mfumo hukata tozo ya <span class="font-black text-slate-900">1.5% pekee</span>, na salio lako (98.5%) hutumwa moja kwa moja kwenye namba yako ya simu.
+            Unaweza kutoa mwenyewe mara salio linapofikia <span class="font-black text-slate-900">TZS {{ minimum_payout|floatformat:0 }}</span>, au mfumo utatuma kiotomatiki saa <span class="font-black text-slate-900">6:00 mchana</span> na <span class="font-black text-slate-900">6:00 usiku</span>.
         </div>
     </div>
 
@@ -60,7 +71,7 @@
             <div class="text-2xl font-black text-slate-900">
                 TZS {{ wallet.pending_balance|floatformat:0 }}
             </div>
-            <p class="text-[11px] text-slate-400 font-medium mt-1">Salio halisi la kutumwa jioni hii (98.5%)</p>
+            <p class="text-[11px] text-slate-400 font-medium mt-1">Salio halisi linalosubiri malipo (98.5%)</p>
         </div>
 
         <!-- Total Paid Out -->
@@ -97,13 +108,13 @@
                 <div class="flex items-center justify-between mb-1">
                     <span class="text-[10px] font-black text-slate-400 uppercase tracking-wider">Akaunti ya Kupokelea</span>
                     <span class="text-[10px] bg-[#073b35] text-white font-black px-2 py-0.5 rounded-full">
-                        {{ store.lipa_namba_type|default:"Simu ya Mfanyabiashara" }}
+                        Mobile Money
                     </span>
                 </div>
                 <div class="text-lg font-black text-emerald-300 font-mono mt-1">
-                    {{ store.lipa_namba_number|default:store.whatsapp_number }}
+                    {{ store.whatsapp_number|default:store.phone_number }}
                 </div>
-                <p class="text-[11px] text-slate-400 font-medium truncate">{{ store.lipa_namba_name|default:store.name }}</p>
+                <p class="text-[11px] text-slate-400 font-medium truncate">{{ store.name }}</p>
             </div>
             <div class="mt-3 pt-2 border-t border-slate-800">
                 <a href="{% url 'dashboard:settings' %}" class="text-xs text-slate-300 hover:text-white font-bold flex items-center space-x-1">
@@ -119,8 +130,8 @@
     <div class="bg-white border border-slate-200 rounded-3xl p-6 shadow-sm">
         <div class="flex items-center justify-between mb-4">
             <div>
-                <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Oda Zilizolipwa Zinazosubiri Malipo ya Jioni</h3>
-                <p class="text-xs text-slate-500 font-medium">Mauzo haya yatalipwa kwenye namba yako wakati wa malipo ya pamoja.</p>
+                <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Oda Zilizolipwa Zinazosubiri Malipo</h3>
+                <p class="text-xs text-slate-500 font-medium">Mauzo haya yatalipwa kwenye namba yako mara salio lifikiapo TZS {{ minimum_payout|floatformat:0 }}.</p>
             </div>
             <span class="px-2.5 py-1 bg-amber-100 text-amber-800 text-xs font-black rounded-full">
                 {{ unsettled_orders.count }} Oda
@@ -161,7 +172,7 @@
         <div class="flex items-center justify-between mb-4">
             <div>
                 <h3 class="text-sm font-black text-slate-900 uppercase tracking-wider">Historia ya Malipo Uliyotumiwa</h3>
-                <p class="text-xs text-slate-500 font-medium">Orodha ya fedha zote zilizotumwa kwenye Lipa Namba au namba yako ya simu.</p>
+                <p class="text-xs text-slate-500 font-medium">Orodha ya fedha zote zilizotumwa kwenye namba yako ya simu.</p>
             </div>
             <span class="px-2.5 py-1 bg-slate-100 text-slate-700 text-xs font-black rounded-full">
                 {{ payouts.count }} Malipo

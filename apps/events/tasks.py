@@ -89,7 +89,9 @@ def task_send_payment_confirmed_notification(self, order_id):
             f"kwa oda #{order.order_number} yamepokelewa kikamilifu. "
             f"Duka la '{order.store.name}' linatayarisha mzigo wako!{otp_part}"
         )
-        sms_gateway.send_sms(order.customer_phone, msg)
+        result = sms_gateway.send_sms(order.customer_phone, msg)
+        if result.get('status') != 'success':
+            raise RuntimeError(f"Payment SMS not delivered: {result}")
         return {"status": "payment_sms_sent", "order_id": order_id}
     except Exception as exc:
         logger.error(f"Error sending payment confirmed SMS for #{order_id}: {exc}")

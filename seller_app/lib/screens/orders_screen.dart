@@ -5,6 +5,7 @@ import '../data/seller_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/order_card.dart';
+import '../widgets/responsive.dart';
 import '../widgets/sheets.dart';
 
 class OrdersScreen extends StatefulWidget {
@@ -62,92 +63,123 @@ class _OrdersScreenState extends State<OrdersScreen> {
         return RefreshIndicator(
           color: NK.green,
           onRefresh: widget.state.load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-            children: [
-              const ScreenHeader(eyebrow: 'Oda', title: 'Oda'),
-              TextField(
-                controller: _search,
-                onChanged: (_) => setState(() {}),
-                style: const TextStyle(fontSize: 12.5),
-                decoration: InputDecoration(
-                  hintText: 'Tafuta mteja, simu au namba ya oda...',
-                  hintStyle: const TextStyle(fontSize: 12.5, color: NK.muted),
-                  prefixIcon: const Icon(Icons.search_rounded, size: 19),
-                  prefixIconColor: NK.muted,
-                  filled: true,
-                  fillColor: Colors.white,
-                  contentPadding: const EdgeInsets.symmetric(vertical: 12),
-                  enabledBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(NK.radiusSm),
-                    borderSide: const BorderSide(color: NK.line),
-                  ),
-                  focusedBorder: OutlineInputBorder(
-                    borderRadius: BorderRadius.circular(NK.radiusSm),
-                    borderSide: const BorderSide(color: NK.green, width: 1.4),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 12),
-            _Tabs(
-              index: _tab,
-              newCount: widget.state.newOrderCount,
-              paidCount: widget.state.paidOrderCount,
-              doneCount: widget.state.deliveredCount,
-              cancelledCount: widget.state.cancelledCount,
-              onChanged: (value) => setState(() => _tab = value),
-            ),
-            const SizedBox(height: 12),
-            if (orders.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 36),
-                child: Center(
-                  child: Text(
-                    'Hakuna oda hapa bado.',
-                    style: TextStyle(fontSize: 12, color: NK.muted),
+          child: NkContent(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: NkResponsive.pagePadding(context),
+              children: [
+                const ScreenHeader(eyebrow: 'Oda', title: 'Oda'),
+                TextField(
+                  controller: _search,
+                  onChanged: (_) => setState(() {}),
+                  style: const TextStyle(fontSize: 12.5),
+                  decoration: InputDecoration(
+                    hintText: 'Tafuta mteja, simu au namba ya oda...',
+                    hintStyle:
+                        const TextStyle(fontSize: 12.5, color: NK.muted),
+                    prefixIcon: const Icon(Icons.search_rounded, size: 19),
+                    prefixIconColor: NK.muted,
+                    filled: true,
+                    fillColor: Colors.white,
+                    contentPadding: const EdgeInsets.symmetric(vertical: 12),
+                    enabledBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(NK.radiusSm),
+                      borderSide: const BorderSide(color: NK.line),
+                    ),
+                    focusedBorder: OutlineInputBorder(
+                      borderRadius: BorderRadius.circular(NK.radiusSm),
+                      borderSide:
+                          const BorderSide(color: NK.green, width: 1.4),
+                    ),
                   ),
                 ),
-              )
-            else
-              for (final order in orders) ...[
-                OrderCard(
-                  order: order,
-                  onDeliver: () async {
-                    try {
-                      await widget.state.markDelivered(order);
-                      if (context.mounted) {
-                        showNote(context, 'Oda imewekwa kama imewasilishwa.');
-                      }
-                    } on ApiException catch (exception) {
-                      if (context.mounted) {
-                        showNote(context, exception.message);
-                      }
-                    }
-                  },
-                  onView: () => showOrderSheet(context, widget.state, order),
-                  onContact: () => showContactSheet(context, order),
-                  onTap: () => showOrderSheet(context, widget.state, order),
+                const SizedBox(height: 12),
+                _Tabs(
+                  index: _tab,
+                  newCount: widget.state.newOrderCount,
+                  paidCount: widget.state.paidOrderCount,
+                  doneCount: widget.state.deliveredCount,
+                  cancelledCount: widget.state.cancelledCount,
+                  onChanged: (value) => setState(() => _tab = value),
                 ),
-                const SizedBox(height: 10),
+                const SizedBox(height: 12),
+                if (orders.isEmpty)
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 36),
+                    child: Center(
+                      child: Text(
+                        'Hakuna oda hapa bado.',
+                        style: TextStyle(fontSize: 12, color: NK.muted),
+                      ),
+                    ),
+                  )
+                else
+                  LayoutBuilder(
+                    builder: (context, constraints) {
+                      final twoColumns = constraints.maxWidth >= 760;
+                      final width = twoColumns
+                          ? (constraints.maxWidth - 10) / 2
+                          : constraints.maxWidth;
+                      return Wrap(
+                        spacing: 10,
+                        runSpacing: 10,
+                        children: [
+                          for (final order in orders)
+                            SizedBox(
+                              width: width,
+                              child: OrderCard(
+                                order: order,
+                                onDeliver: () async {
+                                  try {
+                                    await widget.state.markDelivered(order);
+                                    if (context.mounted) {
+                                      showNote(
+                                        context,
+                                        'Oda imewekwa kama imewasilishwa.',
+                                      );
+                                    }
+                                  } on ApiException catch (exception) {
+                                    if (context.mounted) {
+                                      showNote(context, exception.message);
+                                    }
+                                  }
+                                },
+                                onView: () => showOrderSheet(
+                                  context,
+                                  widget.state,
+                                  order,
+                                ),
+                                onContact: () =>
+                                    showContactSheet(context, order),
+                                onTap: () => showOrderSheet(
+                                  context,
+                                  widget.state,
+                                  order,
+                                ),
+                              ),
+                            ),
+                        ],
+                      );
+                    },
+                  ),
+                if (orders.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  const Padding(
+                    padding: EdgeInsets.symmetric(vertical: 10),
+                    child: Text(
+                      'Oda zilizorudishwa pesa hazionyeshwi hapa. '
+                      'Oda zilizoghairiwa ziko kwenye kichupo chao.',
+                      textAlign: TextAlign.center,
+                      style: TextStyle(
+                        fontSize: 10.5,
+                        color: NK.muted,
+                        height: 1.5,
+                      ),
+                    ),
+                  ),
+                ],
               ],
-            if (orders.isNotEmpty) ...[
-              const SizedBox(height: 2),
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 10),
-                child: Text(
-                  'Oda zilizorudishwa pesa hazionyeshwi hapa. '
-                  'Oda zilizoghairiwa ziko kwenye kichupo chao.',
-                  textAlign: TextAlign.center,
-                  style: TextStyle(
-                    fontSize: 10.5,
-                    color: NK.muted,
-                    height: 1.5,
-                  ),
-                ),
-              ),
-            ],
-          ],
+            ),
           ),
         );
       },

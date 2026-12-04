@@ -87,6 +87,41 @@ class CheckoutPaymentTests(TestCase):
         self.assertEqual(order.payment_method, 'mobile_money')
         self.assertEqual(order.payment_status, 'unpaid')
 
+    @override_settings(PAYMENT_GATEWAY_PROVIDER='mock')
+    def test_mock_gateway_marks_every_checkout_paid(self):
+        """Mock mode is for demos: a checkout must complete successfully."""
+        request = self.make_request({
+            'customer_name': 'Mteja wa Mock',
+            'customer_phone': '0712345678',
+            'delivery_address': 'Sinza Mori, Dar es Salaam',
+            'mobile_network': 'mpesa',
+        })
+
+        response = checkout_view(request, slug=self.store.slug)
+
+        self.assertEqual(response.status_code, 302)
+        order = Order.objects.latest('id')
+        self.assertEqual(order.payment_status, 'paid')
+        self.assertEqual(order.status, 'confirmed')
+        self.assertTrue(order.payment_reference.startswith('TZPAY-'))
+
+    def test_mobile_pay_button_submits_the_main_checkout_form(self):
+        """The sticky mobile button must post the filled form, not an empty one."""
+        response = checkout_view(self.make_request(), slug=self.store.slug)
+        html = response.content.decode('utf-8')
+
+        self.assertIn('id="checkoutForm"', html)
+        self.assertIn('form="checkoutForm"', html)
+        self.assertNotIn('main-checkout-form', html)
+
+    def test_checkout_shows_loading_state_on_pay(self):
+        response = checkout_view(self.make_request(), slug=self.store.slug)
+        html = response.content.decode('utf-8')
+
+        self.assertIn('data-checkout-submit', html)
+        self.assertIn('data-submit-spinner', html)
+        self.assertIn('Tunakamilisha malipo', html)
+
 
 class PlainStoreUrlTests(TestCase):
     """Store links use plain /store/<slug>/ URLs; old /@<slug>/ links redirect permanently."""

@@ -4,6 +4,7 @@ import '../data/seller_state.dart';
 import '../theme.dart';
 import '../widgets/common.dart';
 import '../widgets/nk_button.dart';
+import '../widgets/responsive.dart';
 import '../widgets/sheets.dart';
 
 class MoneyScreen extends StatelessWidget {
@@ -19,65 +20,87 @@ class MoneyScreen extends StatelessWidget {
         return RefreshIndicator(
           color: NK.green,
           onRefresh: state.load,
-          child: ListView(
-            physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(20, 10, 20, 28),
-            children: [
-            const ScreenHeader(eyebrow: 'Pesa', title: 'Pesa'),
-            _BalanceCard(state: state),
-            const SizedBox(height: 12),
-            Row(
+          child: NkContent(
+            child: ListView(
+              physics: const AlwaysScrollableScrollPhysics(),
+              padding: NkResponsive.pagePadding(context),
               children: [
-                Expanded(
-                  child: _MiniStat(
-                    label: 'INATUNZWA',
-                    value: tzs(state.protectedTotal),
-                    note: state.heldCount > 0
-                        ? 'Oda ${state.heldCount}'
-                        : 'Hakuna',
+                const ScreenHeader(eyebrow: 'Pesa', title: 'Pesa'),
+                NkTwoPane(
+                  first: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _BalanceCard(state: state),
+                      const SizedBox(height: 12),
+                      Row(
+                        children: [
+                          Expanded(
+                            child: _MiniStat(
+                              label: 'INATUNZWA',
+                              value: tzs(state.protectedTotal),
+                              note: state.heldCount > 0
+                                  ? 'Oda ${state.heldCount}'
+                                  : 'Hakuna',
+                            ),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(
+                            child: _MiniStat(
+                              label: 'ILIYOTOLEWA',
+                              value: tzs(state.totalWithdrawn),
+                              note: 'Jumla',
+                            ),
+                          ),
+                        ],
+                      ),
+                      const SizedBox(height: 12),
+                      NkButton(
+                        label: state.canWithdraw
+                            ? 'Toa pesa kwenda '
+                                '${state.lipaType.isEmpty ? 'M-Pesa' : state.lipaType}'
+                            : 'Angalia salio',
+                        icon: Icons.download_rounded,
+                        onPressed: () => showWithdrawSheet(context, state),
+                      ),
+                      const SizedBox(height: 6),
+                      const Text(
+                        'Pesa ya oda iliyolindwa inatunzwa kwa muda hadi '
+                        'mteja athibitishe kupokea bidhaa.',
+                        style: TextStyle(
+                          fontSize: 10.5,
+                          color: NK.muted,
+                          height: 1.5,
+                        ),
+                      ),
+                    ],
                   ),
-                ),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: _MiniStat(
-                    label: 'ILIYOTOLEWA',
-                    value: tzs(state.totalWithdrawn),
-                    note: 'Jumla',
+                  second: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      const SectionLabel('Historia'),
+                      if (state.payouts.isEmpty)
+                        const Padding(
+                          padding: EdgeInsets.symmetric(vertical: 22),
+                          child: Center(
+                            child: Text(
+                              'Hakuna utoaji wa pesa bado.',
+                              style: TextStyle(
+                                fontSize: 11.5,
+                                color: NK.muted,
+                              ),
+                            ),
+                          ),
+                        )
+                      else
+                        for (final payout in state.payouts) ...[
+                          _PayoutRow(payout: payout),
+                          const SizedBox(height: 8),
+                        ],
+                    ],
                   ),
                 ),
               ],
             ),
-            const SizedBox(height: 12),
-            NkButton(
-              label: state.canWithdraw
-                  ? 'Toa pesa kwenda ${state.lipaType.isEmpty ? 'M-Pesa' : state.lipaType}'
-                  : 'Angalia salio',
-              icon: Icons.download_rounded,
-              onPressed: () => showWithdrawSheet(context, state),
-            ),
-            const SizedBox(height: 6),
-            const Text(
-              'Pesa ya oda iliyolindwa inatunzwa kwa muda hadi mteja '
-              'athibitishe kupokea bidhaa.',
-              style: TextStyle(fontSize: 10.5, color: NK.muted, height: 1.5),
-            ),
-            const SectionLabel('Historia'),
-            if (state.payouts.isEmpty)
-              const Padding(
-                padding: EdgeInsets.symmetric(vertical: 22),
-                child: Center(
-                  child: Text(
-                    'Hakuna utoaji wa pesa bado.',
-                    style: TextStyle(fontSize: 11.5, color: NK.muted),
-                  ),
-                ),
-              )
-            else
-              for (final payout in state.payouts) ...[
-                _PayoutRow(payout: payout),
-                const SizedBox(height: 8),
-              ],
-          ],
           ),
         );
       },

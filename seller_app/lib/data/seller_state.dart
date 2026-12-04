@@ -857,6 +857,46 @@ class SellerState extends ChangeNotifier {
     notifyListeners();
   }
 
+  Future<Product?> publishPost({
+    required String caption,
+    int? productId,
+    UploadFile? photo,
+  }) async {
+    final api = _api;
+    if (api == null) {
+      if (productId == null) return null;
+      for (final product in products) {
+        if (product.id == productId) return product;
+      }
+      return null;
+    }
+    final data = await api.postMultipart(
+      '/api/seller/v1/posts/',
+      fields: {
+        'caption': caption,
+        if (productId != null) 'product_id': '$productId',
+      },
+      files: photo == null ? const [] : [photo],
+    );
+    final post = data['post'] as Map<String, dynamic>?;
+    final productJson = post?['product'] as Map<String, dynamic>?;
+    if (productJson == null) return null;
+    final product = Product.fromJson(
+      productJson,
+      art: _artForId((productJson['id'] as num?)?.toInt()),
+    );
+    _upsertProduct(product);
+    notifyListeners();
+    return product;
+  }
+
+  String _artForId(int? id) {
+    for (final product in products) {
+      if (product.id == id) return product.art;
+    }
+    return _nextArt();
+  }
+
   Future<void> uploadProductImage(Product product, UploadFile file) async {
     final api = _api;
     if (api == null) return;

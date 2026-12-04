@@ -173,6 +173,15 @@
                 </div>
             </div>
 
+            <!-- Desktop submit (the sticky bar is mobile-only) -->
+            <button type="submit"
+                    data-checkout-submit
+                    class="hidden sm:flex w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed">
+                <svg data-submit-icon class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+                <span data-submit-spinner class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span>
+                <span data-submit-label>Lipa Sasa — TZS {{ cart.get_total_price|floatformat:0 }}</span>
+            </button>
+
             <!-- Spacer so content is not hidden behind sticky button on mobile -->
             <div class="h-24 sm:h-0" aria-hidden="true"></div>
         </form>
@@ -185,17 +194,63 @@
             {% if store.experience == 'brand' %}bg-white border-t border-black/[0.07]{% else %}bg-[#f7f7ef] border-t border-slate-200{% endif %}
             safe-area-inset-bottom"
      x-data>
-    <form id="checkout-submit-form-mobile"
-          action="{{ request.path }}" method="post"
-          class="px-4 py-3"
-          onsubmit="document.getElementById('main-checkout-form').requestSubmit(); return false;">
-        {% csrf_token %}
+    <div class="px-4 py-3">
         <button type="submit"
-                onclick="document.getElementById('main-checkout-form').requestSubmit(); return false;"
-                class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] flex items-center justify-center space-x-2">
-            <svg class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
-            <span>Lipa Sasa — TZS {{ cart.get_total_price|floatformat:0 }}</span>
+                form="checkoutForm"
+                data-checkout-submit
+                class="w-full py-3.5 {% if store.experience == 'brand' %}bg-slate-950 hover:bg-slate-800 text-white{% else %}bg-[#073b35] hover:bg-[#052e29] text-white{% endif %} font-black rounded-full transition text-sm shadow-sm active:scale-[0.98] flex items-center justify-center space-x-2 disabled:opacity-70 disabled:cursor-not-allowed">
+            <svg data-submit-icon class="w-4 h-4 text-white" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+            <span data-submit-spinner class="hidden w-4 h-4 rounded-full border-2 border-white/40 border-t-white animate-spin" aria-hidden="true"></span>
+            <span data-submit-label>Lipa Sasa — TZS {{ cart.get_total_price|floatformat:0 }}</span>
         </button>
-    </form>
+    </div>
 </div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+    (function () {
+        var form = document.getElementById('checkoutForm');
+        if (!form) return;
+        var buttons = document.querySelectorAll('[data-checkout-submit]');
+        var submitting = false;
+
+        function reset() {
+            submitting = false;
+            buttons.forEach(function (button) {
+                button.disabled = false;
+                var icon = button.querySelector('[data-submit-icon]');
+                var spinner = button.querySelector('[data-submit-spinner]');
+                var label = button.querySelector('[data-submit-label]');
+                if (icon) icon.classList.remove('hidden');
+                if (spinner) spinner.classList.add('hidden');
+                if (label) label.textContent = label.dataset.original || label.textContent;
+            });
+        }
+
+        buttons.forEach(function (button) {
+            var label = button.querySelector('[data-submit-label]');
+            if (label) label.dataset.original = label.textContent;
+        });
+
+        form.addEventListener('submit', function () {
+            if (submitting) return;
+            submitting = true;
+            buttons.forEach(function (button) {
+                button.disabled = true;
+                var icon = button.querySelector('[data-submit-icon]');
+                var spinner = button.querySelector('[data-submit-spinner]');
+                var label = button.querySelector('[data-submit-label]');
+                if (icon) icon.classList.add('hidden');
+                if (spinner) spinner.classList.remove('hidden');
+                if (label) label.textContent = 'Tunakamilisha malipo…';
+            });
+        });
+
+        // If the buyer comes back with the browser Back button, re-enable the form.
+        window.addEventListener('pageshow', function (event) {
+            if (event.persisted) reset();
+        });
+    })();
+</script>
 {% endblock %}

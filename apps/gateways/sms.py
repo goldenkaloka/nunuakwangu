@@ -1,4 +1,5 @@
 import logging
+import time
 
 import requests
 from django.conf import settings
@@ -56,6 +57,8 @@ class BeemSMSGateway(BaseSMSGateway):
         self.sender_id = getattr(settings, 'BEEM_SENDER_ID', 'NUNUAKWANGU')
         base_url = str(getattr(settings, 'BEEM_BASE_URL', 'https://apisms.beem.africa')).rstrip('/')
         self.url = f"{base_url}/v1/send"
+        self.timeout = float(getattr(settings, 'BEEM_TIMEOUT', 30))
+        self.retries = max(1, int(getattr(settings, 'BEEM_RETRIES', 2)))
 
     def send_sms(self, to_phone: str, message: str) -> dict:
         if not self.api_key or not self.secret_key:
@@ -74,17 +77,29 @@ class BeemSMSGateway(BaseSMSGateway):
             "recipients": [{"recipient_id": 1, "dest_addr": phone}],
         }
 
-        try:
-            response = requests.post(
-                self.url,
-                json=payload,
-                auth=(self.api_key, self.secret_key),
-                headers={"Content-Type": "application/json"},
-                timeout=10,
-            )
-        except requests.RequestException as exc:
-            logger.error("Beem SMS request failed: %s", exc)
-            return {"status": "failed", "provider": "beem", "error": str(exc)}
+        response = None
+        last_error = None
+        for attempt in range(1, self.retries + 1):
+            try:
+                response = requests.post(
+                    self.url,
+                    json=payload,
+                    auth=(self.api_key, self.secret_key),
+                    headers={"Content-Type": "application/json"},
+                    timeout=self.timeout,
+                )
+                break
+            except requests.RequestException as exc:
+                last_error = str(exc)
+                logger.error(
+                    "Beem SMS request failed (attempt %s/%s): %s",
+                    attempt, self.retries, exc,
+                )
+                if attempt < self.retries:
+                    time.sleep(1)
+
+        if response is None:
+            return {"status": "failed", "provider": "beem", "error": last_error}
 
         try:
             data = response.json()

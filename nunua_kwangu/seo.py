@@ -7,6 +7,7 @@ from django.http import HttpResponse
 from django.urls import reverse
 from django.utils.safestring import mark_safe
 
+from apps.feed.models import Post
 from apps.products.models import Product
 from apps.stores.models import Store
 
@@ -62,6 +63,24 @@ class ProductSitemap(Sitemap):
         )
 
 
+class PostSitemap(Sitemap):
+    priority = 0.8
+    changefreq = 'daily'
+
+    def items(self):
+        return (
+            Post.objects.filter(is_published=True, store__is_active=True)
+            .select_related('store')
+            .order_by('-updated_at')
+        )
+
+    def lastmod(self, obj):
+        return obj.updated_at
+
+    def location(self, obj):
+        return reverse('feed:post_detail', args=[obj.pk])
+
+
 class PolicySitemap(Sitemap):
     priority = 0.3
     changefreq = 'monthly'
@@ -77,6 +96,7 @@ SITEMAPS = {
     'static': LandingSitemap,
     'stores': StoreSitemap,
     'products': ProductSitemap,
+    'posts': PostSitemap,
     'policies': PolicySitemap,
 }
 

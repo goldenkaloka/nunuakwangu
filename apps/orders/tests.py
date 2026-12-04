@@ -112,11 +112,11 @@ class NunuaSalamaProtectionTests(TestCase):
         self.product = Product.objects.create(
             store=self.store,
             name='Shati',
-            price=10000,
+            price=40000,
             stock=10,
         )
 
-    def make_order(self, payment_method='mobile_money'):
+    def make_order(self, payment_method='mobile_money', total=40000):
         from apps.orders.models import OrderItem
         order = Order.objects.create(
             store=self.store,
@@ -124,16 +124,16 @@ class NunuaSalamaProtectionTests(TestCase):
             customer_phone='0711222333',
             delivery_region='Dar es Salaam',
             delivery_address='Kinondoni',
-            total_amount=10000,
+            total_amount=total,
             payment_method=payment_method,
         )
         OrderItem.objects.create(
             order=order,
             product=self.product,
             product_name='Shati',
-            unit_price=10000,
+            unit_price=total,
             quantity=1,
-            subtotal=10000,
+            subtotal=total,
         )
         return order
 
@@ -235,6 +235,47 @@ class NunuaSalamaProtectionTests(TestCase):
         payout, err = self.settle()
         self.assertIsNone(payout)
         self.assertIsNotNone(err)
+
+    def test_failed_payout_reopens_orders_and_balance(self):
+        from apps.orders.models import Wallet
+        from apps.orders.services import confirm_order_receipt, fail_store_payout
+
+        order = self.pay(self.make_order())
+        order.status = 'delivered'
+        order.save()
+        confirm_order_receipt(order.pk)
+
+        payout, err = self.settle()
+        self.assertIsNone(err)
+
+        wallet = Wallet.objects.get(store=self.store)
+        balance_after_settle = wallet.pending_balance
+
+        fail_store_payout(payout, reason='mtandao umekataa')
+
+        order.refresh_from_db()
+        payout.refresh_from_db()
+        wallet.refresh_from_db()
+
+        self.assertEqual(payout.status, 'failed')
+        self.assertFalse(order.is_settled)
+        self.assertGreater(wallet.pending_balance, balance_after_settle)
+        self.assertEqual(wallet.total_withdrawn, 0)
+
+    def test_payout_requires_minimum_balance(self):
+        from apps.orders.services import confirm_order_receipt
+
+        order = self.pay(self.make_order(total=20000))
+        order.status = 'delivered'
+        order.save()
+        confirm_order_receipt(order.pk)
+
+        payout, err = self.settle()
+        order.refresh_from_db()
+
+        self.assertIsNone(payout)
+        self.assertIn('30,000', err)
+        self.assertFalse(order.is_settled)
 
     def test_buyer_can_confirm_receipt_from_tracking_session(self):
         from django.urls import reverse

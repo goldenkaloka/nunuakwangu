@@ -4,8 +4,9 @@ import logging
 import secrets
 from decimal import Decimal
 
+from django.conf import settings
 from django.db import transaction
-from django.db.models import F, Q
+from django.db.models import F, Q, Sum
 from django.utils import timezone
 
 from apps.products.models import Product
@@ -219,18 +220,37 @@ def refund_protected_order(order_id, reason=''):
         return order
 
 
-def settle_store_payout(store):
-    """
-    Hufanya uhamishaji wa fedha za mauzo ya siku (daily settlement)
-    kwa duka husika kwenda kwenye Lipa Namba au namba ya simu ya muuzaji.
+def payout_minimum():
+    """Kiwango cha chini cha kutoa (default TZS 30,000)."""
+    return Decimal(str(getattr(settings, 'MIN_PAYOUT_TZS', '30000')))
 
-    Oda za Nunua Salama zinazoshikiliwa hazilipwi hadi muuzaji aingize
-    OTP aliyopewa na mteja (au admin athibitishe).
-    """
-    wallet, _ = Wallet.objects.get_or_create(store=store)
-    unsettled_orders = payout_eligible_orders(store)
 
-    if not unsettled_orders.exists():
+def payout_available_balance(store):
+    """Kiasi halisi (baada ya tozo) kinachoweza kutolewa sasa."""
+    total = payout_eligible_orders(store).aggregate(total=Sum('seller_amount'))['total']
+    return total or Decimal('0.00')
+
+
+def pending_payout_for_store(store):
+    """Malipo ambayo bado hayajakamilika kwa duka hili."""
+    return Payout.objects.filter(
+        store=store, status__in=['pending', 'processing']
+    ).order_by('-created_at').first()
+
+
+def settle_store_payout(store, force=False):
+    """
+    Hufanya uhamishaji wa fedha za mauzo kwenda kwenye pochi ya simu ya muuzaji.
+
+    - Kiwango cha chini: settings.MIN_PAYOUT_TZS (default TZS 30,000).
+    - Oda zinawekwa `is_settled=True` tu baada ya gateway kukubali malipo.
+    - Gateway ikikataa, oda zinabaki wazi ili zilipwe tena baadaye.
+    - Oda za Nunua Salama zinazoshikiliwa hazilipwi hadi muuzaji aingize OTP.
+    """
+    minimum = payout_minimum()
+    unsettled_orders = list(payout_eligible_orders(store))
+
+    if not unsettled_orders:
         if protected_held_orders(store).exists():
             return None, (
                 "Malipo ya oda zilizolindwa yanasubiri OTP ya uthibitisho kutoka kwa mteja. "
@@ -238,12 +258,30 @@ def settle_store_payout(store):
             )
         return None, "Hakuna mauzo yanayosubiri kulipwa kwa sasa."
 
-    gross_amount = sum(o.total_amount for o in unsettled_orders)
-    platform_fee = sum(o.platform_fee for o in unsettled_orders)
-    net_amount = sum(o.seller_amount for o in unsettled_orders)
+    net_amount = sum((o.seller_amount for o in unsettled_orders), Decimal('0.00'))
 
-    channel = store.lipa_namba_type or "M-Pesa / Tigo Pesa Simu"
-    account_number = store.lipa_namba_number or store.whatsapp_number or store.phone_number or "Bila Namba"
+    if net_amount < minimum and not force:
+        return None, (
+            f"Kiwango cha chini cha kutoa ni TZS {minimum:,.0f}. "
+            f"Una TZS {net_amount:,.0f} inayoweza kutolewa kwa sasa; "
+            "salio litaendelea kukusanywa na litatumwa kiotomatiki saa 6:00 mchana "
+            "au 12:00 jioni likifika kiwango."
+        )
+
+    existing = pending_payout_for_store(store)
+    if existing and not force:
+        return None, (
+            f"Malipo ya TZS {existing.net_amount:,.0f} ({existing.payout_reference}) "
+            "bado yanasubiri kukamilika. Subiri hadi yamalizike."
+        )
+
+    gross_amount = sum((o.total_amount for o in unsettled_orders), Decimal('0.00'))
+    platform_fee = sum((o.platform_fee for o in unsettled_orders), Decimal('0.00'))
+
+    # Sasa tunatumia namba ya simu ya muuzaji (hakuna Lipa Namba).
+    account_number = (
+        store.whatsapp_number or store.phone_number or store.lipa_namba_number or ''
+    ).strip()
     recipient_name = store.lipa_namba_name or store.name
 
     payout = Payout.objects.create(
@@ -251,60 +289,125 @@ def settle_store_payout(store):
         gross_amount=gross_amount,
         platform_fee=platform_fee,
         net_amount=net_amount,
-        channel=channel,
-        account_number=account_number,
+        channel='Mobile Money (WisoPay)' if account_number else 'Simu',
+        account_number=account_number or 'Bila Namba',
         recipient_name=recipient_name,
-        status='completed',
-        processed_at=timezone.now(),
-        notes=f"Malipo ya jioni ya Nunua Kwangu kwa oda {unsettled_orders.count()} zilizokamilika."
+        status='pending',
+        notes=(
+            f"Malipo ya mauzo kwa oda {len(unsettled_orders)} zilizokamilika."
+        ),
     )
+    payout.orders.set(unsettled_orders)
 
-    if unsettled_orders.exists():
-        payout.orders.set(unsettled_orders)
-        unsettled_orders.update(is_settled=True)
-
-    # Ikiwa gateway imeunganishwa, anzisha disbursement kwenda namba ya muuzaji
+    gateway_result = {'status': 'completed', 'message': 'Malipo ya majaribio yamekamilika.'}
     try:
         from apps.gateways.payments import get_payment_gateway
         gw = get_payment_gateway()
         if hasattr(gw, 'disburse_payout'):
-            res = gw.disburse_payout(payout) or {}
-            new_status = res.get('status')
-            if new_status in ('processing', 'pending', 'failed') and payout.status != new_status:
-                payout.status = new_status
-                payout.save(update_fields=['status'])
-    except Exception:
-        pass
+            gateway_result = gw.disburse_payout(payout) or gateway_result
+    except Exception as exc:
+        logger.exception('Payout %s: hitilafu ya gateway', payout.payout_reference)
+        gateway_result = {'status': 'failed', 'message': str(exc)}
 
-    wallet.total_withdrawn += net_amount
-    wallet.pending_balance = max(Decimal('0.00'), wallet.pending_balance - net_amount)
-    wallet.save(update_fields=['total_withdrawn', 'pending_balance', 'updated_at'])
+    status = str(gateway_result.get('status') or 'pending').lower()
+    message = str(gateway_result.get('message') or '')
 
-    return payout, None
+    if status in ('completed', 'processing'):
+        completed = status == 'completed'
+        payout.status = 'completed' if completed else 'processing'
+        if completed:
+            payout.processed_at = timezone.now()
+        payout.save(update_fields=['status', 'processed_at'])
+
+        with transaction.atomic():
+            Order.objects.filter(pk__in=[o.pk for o in unsettled_orders]).update(
+                is_settled=True, updated_at=timezone.now()
+            )
+            wallet = Wallet.objects.select_for_update().get_or_create(store=store)[0]
+            wallet.total_withdrawn += net_amount
+            wallet.pending_balance = max(Decimal('0.00'), wallet.pending_balance - net_amount)
+            wallet.save(update_fields=['total_withdrawn', 'pending_balance', 'updated_at'])
+
+        return payout, None
+
+    payout.status = 'failed' if status == 'failed' else 'pending'
+    if message:
+        payout.notes = f"{payout.notes}\nGateway: {message}".strip()
+    payout.save(update_fields=['status', 'notes'])
+
+    if status == 'failed':
+        return None, f"Malipo hayakufanikiwa: {message or 'jaribu tena baadaye.'}"
+
+    return None, message or (
+        "Malipo yanasubiri uthibitisho wa mkono kwa sababu gateway haijakamilika."
+    )
+
+
+def fail_store_payout(payout, reason=''):
+    """
+    Hurejesha oda na salio la muuzaji baada ya payout kushindikana au kurudishwa.
+
+    Inatumika kwenye webhook ya payout.failed / payout.reversed ili oda
+    zilizokuwa zimefungwa zilipwe tena.
+    """
+    with transaction.atomic():
+        payout = Payout.objects.select_for_update().get(pk=payout.pk)
+        if payout.status not in ('processing', 'completed'):
+            return payout
+
+        settled_orders = list(payout.orders.all())
+        if settled_orders:
+            Order.objects.filter(pk__in=[o.pk for o in settled_orders]).update(
+                is_settled=False, updated_at=timezone.now()
+            )
+            wallet, _ = Wallet.objects.select_for_update().get_or_create(store=payout.store)
+            wallet.total_withdrawn = max(
+                Decimal('0.00'), wallet.total_withdrawn - payout.net_amount
+            )
+            wallet.pending_balance += payout.net_amount
+            wallet.save(update_fields=['total_withdrawn', 'pending_balance', 'updated_at'])
+
+        payout.status = 'failed'
+        payout.processed_at = timezone.now()
+        if reason:
+            payout.notes = f"{payout.notes}\n[FAILED] {reason}".strip()
+        payout.save(update_fields=['status', 'processed_at', 'notes'])
+        return payout
+
 
 def settle_all_pending_payouts():
     """
-    Hupitia maduka yote yenye mauzo yanayosubiri malipo na kufanya
-    malipo ya pamoja ya jioni (Bulk Settlement).
+    Hupitia maduka yote yenye salio linalofikia kiwango cha chini
+    na kutuma malipo (automatic payout batch).
     """
     from apps.stores.models import Store
 
+    minimum = payout_minimum()
     results = []
+    skipped = []
     total_gross = Decimal('0.00')
     total_fees = Decimal('0.00')
     total_net = Decimal('0.00')
 
-    stores = Store.objects.filter(is_active=True)
-    for store in stores:
-        has_unsettled = payout_eligible_orders(store).exists()
+    for store in Store.objects.filter(is_active=True):
+        available = payout_available_balance(store)
+        if available < minimum:
+            if available > Decimal('0.00'):
+                skipped.append({
+                    'store': store,
+                    'available': available,
+                    'reason': f'Chini ya kiwango cha TZS {minimum:,.0f}',
+                })
+            continue
 
-        if has_unsettled:
-            payout, err = settle_store_payout(store)
-            if payout:
-                results.append(payout)
-                total_gross += payout.gross_amount
-                total_fees += payout.platform_fee
-                total_net += payout.net_amount
+        payout, err = settle_store_payout(store)
+        if payout:
+            results.append(payout)
+            total_gross += payout.gross_amount
+            total_fees += payout.platform_fee
+            total_net += payout.net_amount
+        elif err:
+            skipped.append({'store': store, 'available': available, 'reason': err})
 
     return {
         'total_payouts': len(results),
@@ -312,6 +415,7 @@ def settle_all_pending_payouts():
         'total_fees': total_fees,
         'total_net': total_net,
         'payouts': results,
+        'skipped': skipped,
     }
 
 def generate_bulk_payout_csv(payouts):

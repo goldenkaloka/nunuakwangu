@@ -11,6 +11,7 @@ import '../theme.dart';
 import 'common.dart';
 import 'nk_button.dart';
 import 'order_card.dart';
+import 'responsive.dart';
 import 'share_sheet.dart';
 
 InputDecoration nkField(String label) => InputDecoration(
@@ -261,6 +262,7 @@ Future<void> showProductSheet(
 
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (ctx) {
       return StatefulBuilder(
@@ -724,6 +726,7 @@ Future<void> showProductDetailSheet(
 ) async {
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (sheetContext) {
       return ListenableBuilder(
@@ -1094,6 +1097,7 @@ Future<void> showOrderSheet(
   try {
     await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (ctx) {
       return StatefulBuilder(
@@ -1500,6 +1504,7 @@ Future<void> showContactSheet(BuildContext context, SellerOrder order) async {
   final phone = order.phone;
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     builder: (ctx) {
       return Padding(
         padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
@@ -1583,6 +1588,7 @@ Future<void> showWithdrawSheet(BuildContext context, SellerState state) async {
 
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     builder: (ctx) {
       return StatefulBuilder(
         builder: (ctx, setSheetState) {
@@ -1733,6 +1739,7 @@ Future<void> showShopSettingsSheet(
 
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (ctx) {
       return StatefulBuilder(
@@ -2002,6 +2009,7 @@ Future<void> showCategoriesSheet(
 
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (ctx) {
       return StatefulBuilder(
@@ -2200,6 +2208,7 @@ Future<void> showBannersSheet(BuildContext context, SellerState state) async {
 
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (ctx) {
       return StatefulBuilder(

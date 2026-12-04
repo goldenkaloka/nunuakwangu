@@ -8,6 +8,7 @@ import 'package:flutter/services.dart';
 import '../data/seller_state.dart';
 import '../theme.dart';
 import 'common.dart';
+import 'responsive.dart';
 
 // ── Android share channel ────────────────────────────────────────────────────
 const _kShareChannel = MethodChannel('nunua/share');
@@ -756,6 +757,7 @@ Future<void> _showShareSheet(
 
   await showModalBottomSheet<void>(
     context: context,
+    constraints: NkResponsive.sheetConstraints(context),
     isScrollControlled: true,
     builder: (ctx) {
       return StatefulBuilder(

@@ -7,7 +7,10 @@ from apps.stores.models import Store
 
 
 class Command(BaseCommand):
-    help = "Hufanya malipo ya jioni ya mauzo kwa maduka (Daily Evening Bulk Payouts) baada ya tozo ya 1.5%"
+    help = (
+        "Hufanya malipo ya mauzo kwa maduka yenye salio la kutosha "
+        "(kiwango cha chini TZS 30,000; batch za saa 6:00 mchana na 6:00 usiku)."
+    )
 
     def add_arguments(self, parser):
         parser.add_argument(
@@ -52,7 +55,9 @@ class Command(BaseCommand):
                 self.stdout.write(f"  - Jumla ya Mauzo Ghafi: TZS {gross:,.2f}")
                 self.stdout.write(f"  - Tozo ya Nunua Kwangu (1.5%): TZS {fee:,.2f}")
                 self.stdout.write(f"  - Kiasi cha Kutumwa kwa Muuzaji (98.5%): TZS {net:,.2f}")
-                self.stdout.write(f"  - Namba ya Kupokelea: {store.lipa_namba_number or store.whatsapp_number}")
+                self.stdout.write(
+                    f"  - Namba ya Kupokelea: {store.whatsapp_number or store.phone_number}"
+                )
                 return
 
             payout, err = settle_store_payout(store)
@@ -81,15 +86,22 @@ class Command(BaseCommand):
                     n = sum(o.seller_amount for o in unsettled) or wallet.pending_balance
                     total_net += n
                     total_fee += f
-                    self.stdout.write(f"• {s.name}: Mauzo Ghafi TZS {g:,.0f} | Tozo TZS {f:,.0f} | Muuzaji Atapata TZS {n:,.0f} -> {s.lipa_namba_number or s.whatsapp_number}")
+                    self.stdout.write(f"• {s.name}: Mauzo Ghafi TZS {g:,.0f} | Tozo TZS {f:,.0f} | Muuzaji Atapata TZS {n:,.0f} -> {s.whatsapp_number or s.phone_number}")
             self.stdout.write(self.style.WARNING(f"\n[DRY-RUN JUMLA] Maduka: {count} | Jumla ya Kutuma: TZS {total_net:,.2f} | Tozo Zilizokusanywa (1.5%): TZS {total_fee:,.2f}"))
             return
 
         res = settle_all_pending_payouts()
         payouts = res['payouts']
 
+        if res.get('skipped'):
+            self.stdout.write(self.style.WARNING("\nMaduka yaliyosubiri (salio chini ya kiwango):"))
+            for item in res['skipped']:
+                self.stdout.write(
+                    f"  • {item['store'].name}: TZS {item['available']:,.0f} — {item['reason']}"
+                )
+
         if not payouts:
-            self.stdout.write(self.style.NOTICE("Hakuna mauzo mapya yanayosubiri malipo ya jioni."))
+            self.stdout.write(self.style.NOTICE("Hakuna duka lililofikia kiwango cha kutoa."))
             return
 
         self.stdout.write(self.style.SUCCESS(f"\n✓ Imekamilika! Maduka {res['total_payouts']} yamelipwa kikamilifu:"))

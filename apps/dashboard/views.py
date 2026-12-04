@@ -234,20 +234,37 @@ def payouts_view(request):
     wallet, _ = Wallet.objects.get_or_create(store=store)
     payouts = store.payouts.all()
 
-    from apps.orders.services import payout_eligible_orders, protected_held_orders
+    from apps.orders.services import (
+        payout_available_balance,
+        payout_eligible_orders,
+        payout_minimum,
+        pending_payout_for_store,
+        protected_held_orders,
+    )
+
     unsettled_orders = payout_eligible_orders(store)
     held_orders = protected_held_orders(store)
     held_total = sum(o.seller_amount for o in held_orders)
+    available_balance = payout_available_balance(store)
+    minimum_payout = payout_minimum()
+    pending_payout = pending_payout_for_store(store)
 
     if request.method == 'POST' and request.POST.get('action') == 'request_payout':
         from apps.orders.services import settle_store_payout
+
         payout, err = settle_store_payout(store)
         if err:
             messages.warning(request, err)
-        else:
+        elif payout.status == 'completed':
             messages.success(
                 request,
-                f"Malipo ya TZS {payout.net_amount:,.0f} yametumwa kikamilifu kwenye {payout.channel} ({payout.account_number})! Rejea: {payout.payout_reference}"
+                f"Malipo ya TZS {payout.net_amount:,.0f} yametumwa kikamilifu kwenye {payout.account_number}! Rejea: {payout.payout_reference}"
+            )
+        else:
+            messages.info(
+                request,
+                f"Malipo ya TZS {payout.net_amount:,.0f} yametumwa na yanasindikwa "
+                f"({payout.payout_reference}). Utapokea SMS baada ya kukamilika."
             )
         return redirect('dashboard:payouts')
 
@@ -258,7 +275,12 @@ def payouts_view(request):
         'unsettled_orders': unsettled_orders,
         'held_orders': held_orders,
         'held_total': held_total,
-        'can_request_payout': unsettled_orders.exists(),
+        'available_balance': available_balance,
+        'minimum_payout': minimum_payout,
+        'pending_payout': pending_payout,
+        'can_request_payout': (
+            available_balance >= minimum_payout and pending_payout is None
+        ),
     }
     return render(request, 'dashboard/payouts.html', context)
 

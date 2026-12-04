@@ -9,6 +9,7 @@ from django.utils import timezone
 from PIL import Image
 
 from apps.accounts.models import User
+from apps.feed.models import Post
 from apps.orders.models import Order, OrderItem, Payout, Wallet
 from apps.products.models import Product
 from apps.stores.models import Store
@@ -476,3 +477,90 @@ class SellerApiTest(TestCase):
         self.assertFalse(payload['otp_required'])
         self.assertFalse(payload['protection_holding'])
         self.assertEqual(payload['status'], 'delivered')
+
+class SellerPostApiTest(TestCase):
+    def setUp(self):
+        self.user = User.objects.create_user(
+            username='asha', password='asha123', first_name='Asha',
+            phone_number='0712000111',
+        )
+        self.store = Store.objects.create(
+            owner=self.user, name='Asha Style', slug='asha-style',
+            whatsapp_number='255712000111',
+        )
+        self.token = ApiToken.issue(self.user)
+        self.client.defaults['HTTP_AUTHORIZATION'] = f'Bearer {self.token.key}'
+        self.product = Product.objects.create(
+            store=self.store, name='Shati la Kitenge', price=Decimal('30000'), stock=5,
+        )
+
+    def test_publish_multipart_post_with_photo_and_product(self):
+        response = self.client.post(
+            '/api/seller/v1/posts/',
+            {
+                'caption': 'Shati jipya leo',
+                'product_id': str(self.product.pk),
+                'images': image_upload('post.png'),
+            },
+        )
+        self.assertEqual(response.status_code, 201)
+        payload = response.json()['post']
+        self.assertEqual(payload['caption'], 'Shati jipya leo')
+        self.assertEqual(payload['product']['id'], self.product.pk)
+        self.assertIsNotNone(payload['image'])
+        self.assertIn('/post/', payload['url'])
+
+    def test_publish_requires_photo_or_product(self):
+        response = self.client.post(
+            '/api/seller/v1/posts/',
+            json.dumps({'caption': 'Tupu'}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_publish_rejects_other_stores_product(self):
+        other_user = User.objects.create_user(
+            username='other', password='other123', phone_number='0712000222',
+        )
+        other_store = Store.objects.create(
+            owner=other_user, name='Other Store', slug='other-store',
+        )
+        foreign = Product.objects.create(
+            store=other_store, name='Foreign', price=Decimal('1000'), stock=1,
+        )
+        response = self.client.post(
+            '/api/seller/v1/posts/',
+            json.dumps({'product_id': foreign.pk}),
+            content_type='application/json',
+        )
+        self.assertEqual(response.status_code, 400)
+
+    def test_list_update_share_and_delete_post(self):
+        created = self.client.post(
+            '/api/seller/v1/posts/',
+            json.dumps({'caption': 'Awali', 'product_id': self.product.pk}),
+            content_type='application/json',
+        )
+        post_id = created.json()['post']['id']
+
+        listed = self.client.get('/api/seller/v1/posts/')
+        self.assertEqual(listed.status_code, 200)
+        self.assertIn(post_id, [p['id'] for p in listed.json()['posts']])
+
+        updated = self.client.post(
+            f'/api/seller/v1/posts/{post_id}/',
+            json.dumps({'caption': 'Mpya', 'is_published': False}),
+            content_type='application/json',
+        )
+        self.assertEqual(updated.status_code, 200)
+        self.assertEqual(updated.json()['post']['caption'], 'Mpya')
+        self.assertFalse(updated.json()['post']['is_published'])
+
+        share = self.client.get(f'/api/seller/v1/posts/{post_id}/share/')
+        self.assertEqual(share.status_code, 200)
+        self.assertIn(self.product.name, share.json()['message'])
+        self.assertTrue(share.json()['short_url'])
+
+        deleted = self.client.post(f'/api/seller/v1/posts/{post_id}/delete/')
+        self.assertEqual(deleted.status_code, 200)
+        self.assertFalse(Post.objects.filter(pk=post_id).exists())

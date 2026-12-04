@@ -1,6 +1,6 @@
 from django.urls import path
 
-from . import views
+from . import posts, views
 
 app_name = 'seller_api'
 
@@ -31,4 +31,8 @@ urlpatterns = [
     path('v1/orders/<int:pk>/cancel/', views.cancel_order_view, name='order_cancel'),
     path('v1/money/', views.money_view, name='money'),
     path('v1/money/withdraw/', views.withdraw_view, name='withdraw'),
+    path('v1/posts/', posts.posts_view, name='posts'),
+    path('v1/posts/<int:pk>/', posts.post_detail_view, name='post_detail'),
+    path('v1/posts/<int:pk>/delete/', posts.post_delete_view, name='post_delete'),
+    path('v1/posts/<int:pk>/share/', posts.post_share_link_view, name='post_share'),
 ]

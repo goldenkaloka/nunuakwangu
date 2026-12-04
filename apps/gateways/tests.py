@@ -4,6 +4,7 @@ import json
 from decimal import Decimal
 from unittest import mock
 
+import requests
 from django.contrib.auth import get_user_model
 from django.test import Client, TestCase, override_settings
 
@@ -212,6 +213,20 @@ class BeemSMSGatewayTests(TestCase):
 
         self.assertEqual(result['status'], 'failed')
         self.assertIn('Invalid sender', result['error'])
+
+    def test_retries_after_timeout_and_uses_generous_timeout(self):
+        response = mock.Mock(status_code=200, text='{"successful": true, "request_id": 7}')
+        response.json.return_value = {'successful': True, 'request_id': 7}
+
+        with mock.patch(
+            'apps.gateways.sms.requests.post',
+            side_effect=[requests.exceptions.Timeout('slow'), response],
+        ) as post, mock.patch('apps.gateways.sms.time.sleep'):
+            result = self._gateway().send_sms('0712345678', 'Habari')
+
+        self.assertEqual(result['status'], 'success')
+        self.assertEqual(post.call_count, 2)
+        self.assertEqual(post.call_args.kwargs['timeout'], 30)
 
 
 class OperationalSMSToggleTests(TestCase):

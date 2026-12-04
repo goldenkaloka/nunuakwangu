@@ -1,7 +1,9 @@
 import os
 import socket
+from decimal import Decimal
 from pathlib import Path
 
+from celery.schedules import crontab
 from django.core.exceptions import ImproperlyConfigured
 from dotenv import load_dotenv
 
@@ -53,6 +55,7 @@ INSTALLED_APPS = [
     'django.contrib.messages',
     'django.contrib.staticfiles',
     'django.contrib.sitemaps',
+    'django.contrib.humanize',
 
     # Third-party
     'axes',
@@ -67,6 +70,7 @@ INSTALLED_APPS = [
     'apps.dashboard',
     'apps.storefront',
     'apps.api',
+    'apps.feed',
 ]
 
 MIDDLEWARE = [
@@ -255,6 +259,20 @@ CELERY_TIMEZONE = TIME_ZONE
 # If Celery worker is unavailable in local dev, execute tasks eagerly (synchronously without crashing)
 CELERY_TASK_ALWAYS_EAGER = os.getenv('CELERY_ALWAYS_EAGER', 'False') == 'True'
 
+# --- Seller payouts ---
+# Muuzaji anaweza kutoa kuanzia kiasi hiki; chini ya hapo salio linakusanywa.
+MIN_PAYOUT_TZS = Decimal(os.getenv('MIN_PAYOUT_TZS', '30000'))
+# Saa za kutuma malipo kiotomatiki (Africa/Dar_es_Salaam): 6:00 mchana na 6:00 usiku.
+SELLER_PAYOUT_HOURS = (12, 18)
+
+CELERY_BEAT_SCHEDULE = {
+    f'seller-payout-{hour:02d}00': {
+        'task': 'apps.orders.tasks.task_process_scheduled_payouts',
+        'schedule': crontab(hour=hour, minute=0),
+    }
+    for hour in SELLER_PAYOUT_HOURS
+}
+
 # Gateway Configurations
 SMS_GATEWAY_PROVIDER = os.getenv('SMS_GATEWAY_PROVIDER', 'console')
 PAYMENT_GATEWAY_PROVIDER = os.getenv('PAYMENT_GATEWAY_PROVIDER', 'malipopay')
@@ -264,6 +282,8 @@ BEEM_API_KEY = os.getenv('BEEM_API_KEY', '')
 BEEM_SECRET_KEY = os.getenv('BEEM_SECRET_KEY', '')
 BEEM_SENDER_ID = os.getenv('BEEM_SENDER_ID', 'NUNUAKWANGU')
 BEEM_BASE_URL = os.getenv('BEEM_BASE_URL', 'https://apisms.beem.africa')
+BEEM_TIMEOUT = float(os.getenv('BEEM_TIMEOUT', '30'))
+BEEM_RETRIES = int(os.getenv('BEEM_RETRIES', '2'))
 
 # Send order/dispatch SMS only when enabled (each message costs credits).
 SMS_OPERATIONAL_ENABLED = os.getenv('SMS_OPERATIONAL_ENABLED', 'True') == 'True'

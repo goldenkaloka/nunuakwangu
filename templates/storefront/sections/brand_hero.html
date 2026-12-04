@@ -18,7 +18,7 @@
          x-init="start()"
          @mouseenter="stop()"
          @mouseleave="start()">
-        <div class="relative rounded-2xl sm:rounded-3xl overflow-hidden bg-[#f7f7f5] min-h-[240px] sm:min-h-[360px] aspect-[16/10] sm:aspect-[21/9]">
+        <div class="relative w-full rounded-2xl sm:rounded-3xl overflow-hidden bg-[#f7f7f5] min-h-[240px] sm:min-h-[360px] aspect-[16/10] sm:aspect-[21/9]">
             {% for banner in banners %}
             <div :class="active === {{ forloop.counter0 }} ? 'opacity-100 z-10' : 'opacity-0 z-0 pointer-events-none'"
                  class="absolute inset-0 transition-opacity duration-500 ease-out {% if forloop.first %}opacity-100 z-10{% else %}opacity-0 z-0 pointer-events-none{% endif %}">

@@ -17,6 +17,7 @@ from apps.orders.models import Wallet
 from apps.orders.services import (
     confirm_order_payment,
     payout_eligible_orders,
+    payout_minimum,
     protected_held_orders,
     settle_store_payout,
     verify_order_delivery_otp,
@@ -788,12 +789,14 @@ def money_view(request):
         (order.seller_amount for order in unsettled),
         Decimal('0.00'),
     )
+    minimum_payout = payout_minimum()
     return ok({
         'held_total': int(held_total),
         'held_count': len(held_orders),
         'wallet_pending': int(wallet.pending_balance),
         'total_withdrawn': int(wallet.total_withdrawn),
-        'can_withdraw': unsettled.exists(),
+        'min_payout': int(minimum_payout),
+        'can_withdraw': unsettled_total >= minimum_payout,
         'unsettled_total': int(unsettled_total),
         'unsettled_count': unsettled.count(),
         'payouts': [_payout(p) for p in store.payouts.all()[:20]],
